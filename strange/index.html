@@ -1,1573 +1,1714 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Doctor Strange: The Three Lost Relics</title>
   <style>
-/* style.css */
-/* ============================================================
+    /* style.css */
+    /* ============================================================
    DOCTOR STRANGE: THE THREE LOST RELICS
    Massive Cinematic VFX & Spectacular Marvel Experience
    ============================================================ */
 
-:root {
-  --bg-dark: #020408;
-  --gold-primary: #f5c452;
-  --gold-glow: rgba(245, 196, 82, 0.85);
-  --green-time: #00ff88;
-  --green-glow: rgba(0, 255, 136, 0.9);
-  --purple-cosmic: #c540ff;
-  --purple-glow: rgba(197, 64, 255, 0.85);
-  --cyan-mystic: #3df0d5;
-  --red-rift: #ff2a5f;
-  
-  --font-title: 'Cinzel', serif, -apple-system, BlinkMacSystemFont;
-  --font-hud: 'Rajdhani', sans-serif, -apple-system, BlinkMacSystemFont;
-}
+    :root {
+      --bg-dark: #020408;
+      --gold-primary: #f5c452;
+      --gold-glow: rgba(245, 196, 82, 0.85);
+      --green-time: #00ff88;
+      --green-glow: rgba(0, 255, 136, 0.9);
+      --purple-cosmic: #c540ff;
+      --purple-glow: rgba(197, 64, 255, 0.85);
+      --cyan-mystic: #3df0d5;
+      --red-rift: #ff2a5f;
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  user-select: none;
-  -webkit-user-select: none;
-}
+      --font-title: 'Cinzel', serif, -apple-system, BlinkMacSystemFont;
+      --font-hud: 'Rajdhani', sans-serif, -apple-system, BlinkMacSystemFont;
+    }
 
-html, body {
-  width: 100%;
-  height: 100%;
-  background-color: var(--bg-dark);
-  overflow: hidden;
-  font-family: var(--font-hud);
-  color: #ffffff;
-}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-/* 16:9 CINEMATIC VIEWPORT CONTAINER */
-#game-wrapper {
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at center, #080d1a 0%, #010205 100%);
-  position: relative;
-  overflow: hidden;
-}
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-dark);
+      overflow: hidden;
+      font-family: var(--font-hud);
+      color: #ffffff;
+    }
 
-#game-viewport {
-  width: 100%;
-  max-width: 177.78vh; /* 16:9 Aspect Ratio */
-  height: 100%;
-  max-height: 56.25vw;
-  aspect-ratio: 16 / 9;
-  position: relative;
-  box-shadow: 0 0 80px rgba(0, 0, 0, 0.98), 0 0 30px rgba(0, 255, 136, 0.25);
-  overflow: hidden;
-  border-radius: 4px;
-  background-color: #000;
-  transition: transform 0.05s linear;
-}
+    /* 16:9 CINEMATIC VIEWPORT CONTAINER */
+    #game-wrapper {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #080d1a 0%, #010205 100%);
+      position: relative;
+      overflow: hidden;
+    }
 
-#game-viewport.screen-shake {
-  animation: viewportShake 0.25s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
-}
+    #game-viewport {
+      width: 100%;
+      max-width: 177.78vh;
+      /* 16:9 Aspect Ratio */
+      height: 100%;
+      max-height: 56.25vw;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.98), 0 0 30px rgba(0, 255, 136, 0.25);
+      overflow: hidden;
+      border-radius: 4px;
+      background-color: #000;
+      transition: transform 0.05s linear;
+    }
 
-@keyframes viewportShake {
-  0% { transform: translate(0, 0); }
-  25% { transform: translate(-3px, 2px); }
-  50% { transform: translate(3px, -2px); }
-  75% { transform: translate(-2px, -3px); }
-  100% { transform: translate(2px, 3px); }
-}
+    #game-viewport.screen-shake {
+      animation: viewportShake 0.25s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+    }
 
-/* ------------------------------------------------------------
+    @keyframes viewportShake {
+      0% {
+        transform: translate(0, 0);
+      }
+
+      25% {
+        transform: translate(-3px, 2px);
+      }
+
+      50% {
+        transform: translate(3px, -2px);
+      }
+
+      75% {
+        transform: translate(-2px, -3px);
+      }
+
+      100% {
+        transform: translate(2px, 3px);
+      }
+    }
+
+    /* ------------------------------------------------------------
    PARALLAX BACKGROUNDS & TRANSITIONS
    ------------------------------------------------------------ */
-#bg-container {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
-}
+    #bg-container {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+    }
 
-.bg-sublayer {
-  position: absolute;
-  inset: -2%;
-  background-size: cover;
-  background-position: center;
-  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: opacity;
-}
+    .bg-sublayer {
+      position: absolute;
+      inset: -2%;
+      background-size: cover;
+      background-position: center;
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity;
+    }
 
-#bg-far {
-  opacity: 1;
-  background-image: url('assets/backgrounds/sanctum_chamber.jpg');
-}
+    #bg-far {
+      opacity: 1;
+      background-image: url('assets/backgrounds/sanctum_chamber.jpg');
+    }
 
-#bg-restored {
-  opacity: 0;
-  background-image: url('assets/backgrounds/sanctum_restored.jpg');
-}
+    #bg-restored {
+      opacity: 0;
+      background-image: url('assets/backgrounds/sanctum_restored.jpg');
+    }
 
-#reality-rift-overlay {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 65% 45%, rgba(255, 42, 95, 0.4) 0%, transparent 75%);
-  mix-blend-mode: screen;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.8s ease;
-}
+    #reality-rift-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 65% 45%, rgba(255, 42, 95, 0.4) 0%, transparent 75%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
 
-/* ------------------------------------------------------------
+    /* ------------------------------------------------------------
    PARTICLE & FX CANVAS (Full resolution)
    ------------------------------------------------------------ */
-#fx-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 15;
-  pointer-events: none;
-}
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 15;
+      pointer-events: none;
+    }
 
-/* ------------------------------------------------------------
+    /* ------------------------------------------------------------
    2.5D STAGE: STRANGE & RELICS
    ------------------------------------------------------------ */
-#stage-3d {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  perspective: 1200px;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
+    #stage-3d {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
 
-/* DOCTOR STRANGE CHARACTER RIG */
-#strange-rig {
-  position: absolute;
-  left: 4%;
-  bottom: 0%;
-  width: 360px;
-  height: 570px;
-  transform-origin: bottom center;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
-  will-change: transform;
-  z-index: 15;
-}
+    /* DOCTOR STRANGE CHARACTER RIG */
+    #strange-rig {
+      position: absolute;
+      left: 4%;
+      bottom: 0%;
+      width: 360px;
+      height: 570px;
+      transform-origin: bottom center;
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+      will-change: transform;
+      z-index: 15;
+    }
 
-.strange-shadow {
-  position: absolute;
-  bottom: 4px;
-  left: 10%;
-  width: 80%;
-  height: 38px;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, transparent 70%);
-  filter: blur(8px);
-  transform: rotateX(75deg);
-}
+    .strange-shadow {
+      position: absolute;
+      bottom: 4px;
+      left: 10%;
+      width: 80%;
+      height: 38px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, transparent 70%);
+      filter: blur(8px);
+      transform: rotateX(75deg);
+    }
 
-.strange-sprite {
-  position: absolute;
-  inset: 0;
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: bottom center;
-}
+    .strange-sprite {
+      position: absolute;
+      inset: 0;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: bottom center;
+    }
 
-.idle-sprite {
-  background-image: url('assets/characters/doctor_strange_casting_cutout.png');
-  filter: drop-shadow(0 15px 35px rgba(0, 0, 0, 0.95));
-  animation: strangeIdleBreathe 3.6s ease-in-out infinite alternate;
-}
+    .idle-sprite {
+      background-image: url('assets/characters/doctor_strange_casting_cutout.png');
+      filter: drop-shadow(0 15px 35px rgba(0, 0, 0, 0.95));
+      animation: strangeIdleBreathe 3.6s ease-in-out infinite alternate;
+    }
 
-@keyframes strangeIdleBreathe {
-  0% { transform: translateY(0px) scale(1); }
-  100% { transform: translateY(-6px) scale(1.008); }
-}
+    @keyframes strangeIdleBreathe {
+      0% {
+        transform: translateY(0px) scale(1);
+      }
 
-/* EYE OF AGAMOTTO AMULET GLOW ON CHEST */
-.chest-eye-glow {
-  position: absolute;
-  left: 56%;
-  top: 28%;
-  width: 28px;
-  height: 28px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, #ffffff 0%, var(--green-time) 55%, transparent 80%);
-  opacity: 0.8;
-  filter: blur(4px) drop-shadow(0 0 25px var(--green-time));
-  pointer-events: none;
-  z-index: 6;
-  transition: all 0.3s ease;
-}
+      100% {
+        transform: translateY(-6px) scale(1.008);
+      }
+    }
 
-#strange-rig.casting .chest-eye-glow,
-#strange-rig.window-open .chest-eye-glow {
-  opacity: 1;
-  filter: blur(5px) drop-shadow(0 0 45px var(--green-time));
-  transform: translate(-50%, -50%) scale(2.4);
-  animation: eyeChestPulse 0.5s ease-in-out infinite alternate;
-}
+    /* EYE OF AGAMOTTO AMULET GLOW ON CHEST */
+    .chest-eye-glow {
+      position: absolute;
+      left: 56%;
+      top: 28%;
+      width: 28px;
+      height: 28px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, var(--green-time) 55%, transparent 80%);
+      opacity: 0.8;
+      filter: blur(4px) drop-shadow(0 0 25px var(--green-time));
+      pointer-events: none;
+      z-index: 6;
+      transition: all 0.3s ease;
+    }
 
-@keyframes eyeChestPulse {
-  0% { transform: translate(-50%, -50%) scale(2.2); opacity: 0.85; }
-  100% { transform: translate(-50%, -50%) scale(2.8); opacity: 1; }
-}
+    #strange-rig.casting .chest-eye-glow,
+    #strange-rig.window-open .chest-eye-glow {
+      opacity: 1;
+      filter: blur(5px) drop-shadow(0 0 45px var(--green-time));
+      transform: translate(-50%, -50%) scale(2.4);
+      animation: eyeChestPulse 0.5s ease-in-out infinite alternate;
+    }
 
-/* DISTINCT SPELLS MAPPED TO THE CHARACTER'S TWO HAND POSES */
-.tao-mandala {
-  position: absolute;
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  pointer-events: none;
-  border-radius: 50%;
-  z-index: 8;
-  opacity: 0.65;
-  transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease;
-}
+    @keyframes eyeChestPulse {
+      0% {
+        transform: translate(-50%, -50%) scale(2.2);
+        opacity: 0.85;
+      }
 
-/* RAISED HAND: warm eldritch ring, placed over the visible raised palm */
-.tao-mandala.left-hand {
-  background-image: url('assets/effects/eldritch_mandala.png');
-  left: 65%;
-  top: 6.5%;
-  width: 170px;
-  height: 170px;
-  transform: translate(-50%, -50%) rotate(0deg);
-  animation: mandalaSpinIdle 12s linear infinite;
-  filter: drop-shadow(0 0 22px rgba(255, 165, 60, 0.9)) drop-shadow(0 0 48px rgba(255, 112, 34, 0.55));
-}
+      100% {
+        transform: translate(-50%, -50%) scale(2.8);
+        opacity: 1;
+      }
+    }
 
-/* FORWARD HAND: green time Tao mandala, centered on the outstretched palm */
-.tao-mandala.right-hand {
-  background-image: url('assets/effects/tao_mandala_green.png');
-  left: 32%;
-  top: 36%;
-  width: 160px;
-  height: 160px;
-  transform: translate(-50%, -50%) rotate(0deg);
-  animation: mandalaSpinReverseIdle 10s linear infinite;
-  filter: drop-shadow(0 0 25px var(--green-time)) drop-shadow(0 0 50px rgba(0, 255, 136, 0.65));
-  display: none; /* The selected cutout already includes this palm's orange spell. */
-}
+    /* DISTINCT SPELLS MAPPED TO THE CHARACTER'S TWO HAND POSES */
+    .tao-mandala {
+      position: absolute;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      pointer-events: none;
+      border-radius: 50%;
+      z-index: 8;
+      opacity: 0.65;
+      transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease;
+    }
 
-/* ACTIVE CASTING / TIMELINE SCRUBBING */
-#strange-rig.casting .tao-mandala,
-#strange-rig.window-open .tao-mandala {
-  opacity: 1.0;
-}
+    /* RAISED HAND: warm eldritch ring, placed over the visible raised palm */
+    .tao-mandala.left-hand {
+      background-image: url('assets/effects/eldritch_mandala.png');
+      left: 65%;
+      top: 6.5%;
+      width: 170px;
+      height: 170px;
+      transform: translate(-50%, -50%) rotate(0deg);
+      animation: mandalaSpinIdle 12s linear infinite;
+      filter: drop-shadow(0 0 22px rgba(255, 165, 60, 0.9)) drop-shadow(0 0 48px rgba(255, 112, 34, 0.55));
+    }
 
-#strange-rig.casting .tao-mandala.left-hand,
-#strange-rig.window-open .tao-mandala.left-hand {
-  filter: drop-shadow(0 0 36px rgba(255, 174, 67, 0.95)) drop-shadow(0 0 76px rgba(255, 112, 34, 0.85));
-}
+    /* FORWARD HAND: green time Tao mandala, centered on the outstretched palm */
+    .tao-mandala.right-hand {
+      background-image: url('assets/effects/tao_mandala_green.png');
+      left: 32%;
+      top: 36%;
+      width: 160px;
+      height: 160px;
+      transform: translate(-50%, -50%) rotate(0deg);
+      animation: mandalaSpinReverseIdle 10s linear infinite;
+      filter: drop-shadow(0 0 25px var(--green-time)) drop-shadow(0 0 50px rgba(0, 255, 136, 0.65));
+      display: none;
+      /* The selected cutout already includes this palm's orange spell. */
+    }
 
-#strange-rig.casting .tao-mandala.right-hand,
-#strange-rig.window-open .tao-mandala.right-hand {
-  filter: drop-shadow(0 0 40px var(--green-time)) drop-shadow(0 0 80px rgba(0, 255, 136, 0.95)) drop-shadow(0 0 120px rgba(61, 240, 213, 0.7));
-}
+    /* ACTIVE CASTING / TIMELINE SCRUBBING */
+    #strange-rig.casting .tao-mandala,
+    #strange-rig.window-open .tao-mandala {
+      opacity: 1.0;
+    }
 
-#strange-rig.casting .tao-mandala.left-hand {
-  animation: mandalaSpinFast 3.0s linear infinite;
-}
+    #strange-rig.casting .tao-mandala.left-hand,
+    #strange-rig.window-open .tao-mandala.left-hand {
+      filter: drop-shadow(0 0 36px rgba(255, 174, 67, 0.95)) drop-shadow(0 0 76px rgba(255, 112, 34, 0.85));
+    }
 
-#strange-rig.casting .tao-mandala.right-hand {
-  animation: mandalaSpinReverseFast 2.4s linear infinite;
-}
+    #strange-rig.casting .tao-mandala.right-hand,
+    #strange-rig.window-open .tao-mandala.right-hand {
+      filter: drop-shadow(0 0 40px var(--green-time)) drop-shadow(0 0 80px rgba(0, 255, 136, 0.95)) drop-shadow(0 0 120px rgba(61, 240, 213, 0.7));
+    }
 
-#strange-rig.window-open .tao-mandala {
-  animation: mandalaPulseResonance 0.7s ease-in-out infinite alternate;
-}
+    #strange-rig.casting .tao-mandala.left-hand {
+      animation: mandalaSpinFast 3.0s linear infinite;
+    }
 
-@keyframes mandalaSpinIdle {
-  0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.95); }
-  100% { transform: translate(-50%, -50%) rotate(360deg) scale(0.95); }
-}
+    #strange-rig.casting .tao-mandala.right-hand {
+      animation: mandalaSpinReverseFast 2.4s linear infinite;
+    }
 
-@keyframes mandalaSpinReverseIdle {
-  0% { transform: translate(-50%, -50%) rotate(360deg) scale(0.9); }
-  100% { transform: translate(-50%, -50%) rotate(0deg) scale(0.9); }
-}
+    #strange-rig.window-open .tao-mandala {
+      animation: mandalaPulseResonance 0.7s ease-in-out infinite alternate;
+    }
 
-@keyframes mandalaSpinFast {
-  0% { transform: translate(-50%, -50%) rotate(0deg) scale(1.15); }
-  100% { transform: translate(-50%, -50%) rotate(360deg) scale(1.15); }
-}
+    @keyframes mandalaSpinIdle {
+      0% {
+        transform: translate(-50%, -50%) rotate(0deg) scale(0.95);
+      }
 
-@keyframes mandalaSpinReverseFast {
-  0% { transform: translate(-50%, -50%) rotate(360deg) scale(1.12); }
-  100% { transform: translate(-50%, -50%) rotate(0deg) scale(1.12); }
-}
+      100% {
+        transform: translate(-50%, -50%) rotate(360deg) scale(0.95);
+      }
+    }
 
-@keyframes mandalaPulseResonance {
-  0% { transform: translate(-50%, -50%) rotate(0deg) scale(1.1); filter: drop-shadow(0 0 30px var(--green-time)); }
-  100% { transform: translate(-50%, -50%) rotate(40deg) scale(1.25); filter: drop-shadow(0 0 60px #fff) drop-shadow(0 0 100px var(--green-time)); }
-}
+    @keyframes mandalaSpinReverseIdle {
+      0% {
+        transform: translate(-50%, -50%) rotate(360deg) scale(0.9);
+      }
 
-/* ------------------------------------------------------------
+      100% {
+        transform: translate(-50%, -50%) rotate(0deg) scale(0.9);
+      }
+    }
+
+    @keyframes mandalaSpinFast {
+      0% {
+        transform: translate(-50%, -50%) rotate(0deg) scale(1.15);
+      }
+
+      100% {
+        transform: translate(-50%, -50%) rotate(360deg) scale(1.15);
+      }
+    }
+
+    @keyframes mandalaSpinReverseFast {
+      0% {
+        transform: translate(-50%, -50%) rotate(360deg) scale(1.12);
+      }
+
+      100% {
+        transform: translate(-50%, -50%) rotate(0deg) scale(1.12);
+      }
+    }
+
+    @keyframes mandalaPulseResonance {
+      0% {
+        transform: translate(-50%, -50%) rotate(0deg) scale(1.1);
+        filter: drop-shadow(0 0 30px var(--green-time));
+      }
+
+      100% {
+        transform: translate(-50%, -50%) rotate(40deg) scale(1.25);
+        filter: drop-shadow(0 0 60px #fff) drop-shadow(0 0 100px var(--green-time));
+      }
+    }
+
+    /* ------------------------------------------------------------
    RELIC STAGE & SOLID STONE ALTAR PEDESTAL (GRAND SCALE)
    ------------------------------------------------------------ */
-#relic-stage {
-  position: absolute;
-  right: 10%;
-  bottom: 7%;
-  width: 520px;
-  height: 560px;
-  transform-style: preserve-3d;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
+    #relic-stage {
+      position: absolute;
+      right: 10%;
+      bottom: 7%;
+      width: 520px;
+      height: 560px;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
 
-#relic-pedestal {
-  position: absolute;
-  bottom: 0;
-  width: 480px;
-  height: 140px;
-  pointer-events: none;
-}
+    #relic-pedestal {
+      position: absolute;
+      bottom: 0;
+      width: 480px;
+      height: 140px;
+      pointer-events: none;
+    }
 
-.pedestal-stone-img {
-  position: absolute;
-  inset: 0;
-  background-image: url('assets/effects/altar_pedestal_stone.png');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: bottom center;
-  filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.95));
-}
+    .pedestal-stone-img {
+      position: absolute;
+      inset: 0;
+      background-image: url('assets/effects/altar_pedestal_stone.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: bottom center;
+      filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.95));
+    }
 
-.pedestal-glow {
-  position: absolute;
-  top: 20px;
-  left: 15%;
-  width: 70%;
-  height: 45px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 255, 136, 0.35) 0%, transparent 75%);
-  filter: blur(10px);
-}
+    .pedestal-glow {
+      position: absolute;
+      top: 20px;
+      left: 15%;
+      width: 70%;
+      height: 45px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 255, 136, 0.35) 0%, transparent 75%);
+      filter: blur(10px);
+    }
 
-/* RELIC ASSEMBLY CONTAINERS */
-.relic-assembly {
-  position: absolute;
-  bottom: 55px; /* Sits directly on top of the stone pedestal table */
-  width: 440px;
-  height: 440px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.5s ease;
-  transform-style: preserve-3d;
-}
+    /* RELIC ASSEMBLY CONTAINERS */
+    .relic-assembly {
+      position: absolute;
+      bottom: 55px;
+      /* Sits directly on top of the stone pedestal table */
+      width: 440px;
+      height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      transform-style: preserve-3d;
+    }
 
-.relic-assembly.active {
-  opacity: 1;
-  pointer-events: auto;
-}
+    .relic-assembly.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
 
-/* ------------------------------------------------------------
+    /* ------------------------------------------------------------
    RELIC 1: GRAND ANCIENT VASE (320x480 Scale Ming Porcelain Shards)
    ------------------------------------------------------------ */
-.vase-shards-container {
-  position: absolute;
-  width: 320px;
-  height: 480px;
-  bottom: 5px;
-  transform-style: preserve-3d;
-}
+    .vase-shards-container {
+      position: absolute;
+      width: 320px;
+      height: 480px;
+      bottom: 5px;
+      transform-style: preserve-3d;
+    }
 
-.vase-shard-piece {
-  position: absolute;
-  inset: 0;
-  width: 320px;
-  height: 480px;
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  transition: transform 0.08s linear, opacity 0.08s linear;
-  will-change: transform, opacity;
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 15px rgba(0, 255, 136, 0.35));
-  pointer-events: none !important;
-}
+    .vase-shard-piece {
+      position: absolute;
+      inset: 0;
+      width: 320px;
+      height: 480px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      transition: transform 0.08s linear, opacity 0.08s linear;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 15px rgba(0, 255, 136, 0.35));
+      pointer-events: none !important;
+    }
 
-/* ------------------------------------------------------------
+    /* ------------------------------------------------------------
    RELIC 2: GRAND MAGICAL CLOCK (380x380 Astronomical Face & Cogs)
    ------------------------------------------------------------ */
-.clock-housing {
-  position: absolute;
-  width: 380px;
-  height: 380px;
-  bottom: 15px;
-  border-radius: 50%;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95), 0 0 35px rgba(245, 196, 82, 0.3);
-  pointer-events: none !important;
-}
+    .clock-housing {
+      position: absolute;
+      width: 380px;
+      height: 380px;
+      bottom: 15px;
+      border-radius: 50%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95), 0 0 35px rgba(245, 196, 82, 0.3);
+      pointer-events: none !important;
+    }
 
-.clock-face-img {
-  position: absolute;
-  inset: 0;
-  background-image: url('assets/relics/clock_grand_face.png');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  filter: drop-shadow(0 0 30px rgba(245, 196, 82, 0.45));
-}
+    .clock-face-img {
+      position: absolute;
+      inset: 0;
+      background-image: url('assets/relics/clock_grand_face.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      filter: drop-shadow(0 0 30px rgba(245, 196, 82, 0.45));
+    }
 
-.clock-hands {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
+    .clock-hands {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
 
-.clock-hand {
-  position: absolute;
-  bottom: 50%;
-  left: calc(50% - 3.5px);
-  width: 7px;
-  background: linear-gradient(to top, #ffd700, #fff);
-  border-radius: 4px;
-  transform-origin: bottom center;
-  box-shadow: 0 0 15px rgba(255, 215, 0, 0.95);
-  z-index: 10;
-}
+    .clock-hand {
+      position: absolute;
+      bottom: 50%;
+      left: calc(50% - 3.5px);
+      width: 7px;
+      background: linear-gradient(to top, #ffd700, #fff);
+      border-radius: 4px;
+      transform-origin: bottom center;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.95);
+      z-index: 10;
+    }
 
-.hour-hand {
-  height: 105px;
-}
+    .hour-hand {
+      height: 105px;
+    }
 
-.minute-hand {
-  height: 150px;
-  width: 5px;
-  left: calc(50% - 2.5px);
-}
+    .minute-hand {
+      height: 150px;
+      width: 5px;
+      left: calc(50% - 2.5px);
+    }
 
-.clock-gears-container {
-  position: absolute;
-  width: 420px;
-  height: 420px;
-  bottom: 0;
-  pointer-events: none;
-  transform-style: preserve-3d;
-}
+    .clock-gears-container {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      bottom: 0;
+      pointer-events: none;
+      transform-style: preserve-3d;
+    }
 
-.clock-cog-piece {
-  position: absolute;
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 15px rgba(245, 196, 82, 0.35));
-  will-change: transform;
-  pointer-events: none !important;
-}
+    .clock-cog-piece {
+      position: absolute;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 15px rgba(245, 196, 82, 0.35));
+      will-change: transform;
+      pointer-events: none !important;
+    }
 
-/* ------------------------------------------------------------
+    /* ------------------------------------------------------------
    RELIC 3: GRAND COSMIC ORB (Thick Crystal Prism Shell)
    ------------------------------------------------------------ */
-.orb-inner-singularity {
-  position: absolute;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, rgba(197, 64, 255, 0.55) 0%, rgba(61, 240, 213, 0.35) 45%, transparent 75%);
-  filter: blur(14px);
-  pointer-events: none;
-  animation: singularityPulse 3s ease-in-out infinite alternate;
-}
+    .orb-inner-singularity {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(197, 64, 255, 0.55) 0%, rgba(61, 240, 213, 0.35) 45%, transparent 75%);
+      filter: blur(14px);
+      pointer-events: none;
+      animation: singularityPulse 3s ease-in-out infinite alternate;
+    }
 
-@keyframes singularityPulse {
-  0% { transform: scale(0.95); opacity: 0.7; }
-  100% { transform: scale(1.15); opacity: 1; }
-}
+    @keyframes singularityPulse {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.7;
+      }
 
-.orb-facets-container {
-  position: absolute;
-  width: 360px;
-  height: 360px;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
+      100% {
+        transform: scale(1.15);
+        opacity: 1;
+      }
+    }
 
-.orb-facet-piece {
-  position: absolute;
-  width: 250px;
-  height: 250px;
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  will-change: transform, opacity;
-  filter: drop-shadow(0 0 20px rgba(197, 64, 255, 0.6));
-  pointer-events: none !important;
-}
+    .orb-facets-container {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
 
-/* ------------------------------------------------------------
+    .orb-facet-piece {
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 0 20px rgba(197, 64, 255, 0.6));
+      pointer-events: none !important;
+    }
+
+    /* ------------------------------------------------------------
    COLLECTIBLE MAGICAL ELEMENTS (GRAND SCALE & MASSIVE BLOOM)
    ------------------------------------------------------------ */
-.collectible-element {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(0.6);
-  width: 180px;
-  height: 180px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-  cursor: pointer;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
+    .collectible-element {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.6);
+      width: 180px;
+      height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      cursor: pointer;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
 
-.collectible-element.in-window {
-  opacity: 1;
-  pointer-events: auto !important;
-  transform: translate(-50%, -50%) scale(1);
-}
+    .collectible-element.in-window {
+      opacity: 1;
+      pointer-events: auto !important;
+      transform: translate(-50%, -50%) scale(1);
+    }
 
-.collectible-element.collected {
-  pointer-events: none !important;
-  animation: elementAbsorbed 1.0s forwards cubic-bezier(0.1, 0.9, 0.2, 1);
-}
+    .collectible-element.collected {
+      pointer-events: none !important;
+      animation: elementAbsorbed 1.0s forwards cubic-bezier(0.1, 0.9, 0.2, 1);
+    }
 
-@keyframes elementAbsorbed {
-  0% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: translate(-280px, 10px) scale(1.7);
-    opacity: 0.95;
-    filter: brightness(3.0) drop-shadow(0 0 60px #fff);
-  }
-  100% {
-    transform: translate(-420px, 30px) scale(0.1);
-    opacity: 0;
-  }
-}
+    @keyframes elementAbsorbed {
+      0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
 
-/* TIME CRYSTAL (GREEN) */
-.time-crystal .crystal-core {
-  width: 120px;
-  height: 120px;
-  background-image: url('assets/relics/crystal_time.svg');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  filter: drop-shadow(0 0 35px var(--green-time));
-  animation: elementFloatBob 2.8s ease-in-out infinite alternate;
-}
+      50% {
+        transform: translate(-280px, 10px) scale(1.7);
+        opacity: 0.95;
+        filter: brightness(3.0) drop-shadow(0 0 60px #fff);
+      }
 
-.time-crystal .crystal-aura {
-  position: absolute;
-  width: 170px;
-  height: 170px;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, rgba(0, 255, 136, 0.5) 0%, transparent 75%);
-  animation: pulseAura 1.6s ease-in-out infinite alternate;
-}
+      100% {
+        transform: translate(-420px, 30px) scale(0.1);
+        opacity: 0;
+      }
+    }
 
-/* ETERNITY GEAR (GOLD) */
-.eternity-gear .gear-core {
-  width: 130px;
-  height: 130px;
-  background-image: url('assets/relics/gear_eternity.svg');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  filter: drop-shadow(0 0 40px var(--gold-primary));
-  animation: gearSpinIdle 7s linear infinite;
-}
+    /* TIME CRYSTAL (GREEN) */
+    .time-crystal .crystal-core {
+      width: 120px;
+      height: 120px;
+      background-image: url('assets/relics/crystal_time.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      filter: drop-shadow(0 0 35px var(--green-time));
+      animation: elementFloatBob 2.8s ease-in-out infinite alternate;
+    }
 
-@keyframes gearSpinIdle {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+    .time-crystal .crystal-aura {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(0, 255, 136, 0.5) 0%, transparent 75%);
+      animation: pulseAura 1.6s ease-in-out infinite alternate;
+    }
 
-.eternity-gear .gear-aura {
-  position: absolute;
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, rgba(245, 196, 82, 0.55) 0%, transparent 75%);
-  animation: pulseAura 1.6s ease-in-out infinite alternate;
-}
+    /* ETERNITY GEAR (GOLD) */
+    .eternity-gear .gear-core {
+      width: 130px;
+      height: 130px;
+      background-image: url('assets/relics/gear_eternity.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      filter: drop-shadow(0 0 40px var(--gold-primary));
+      animation: gearSpinIdle 7s linear infinite;
+    }
 
-/* COSMIC CORE (PURPLE) */
-.cosmic-core .core-nucleus {
-  width: 130px;
-  height: 130px;
-  background-image: url('assets/relics/core_cosmic.svg');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  filter: drop-shadow(0 0 45px var(--purple-cosmic));
-  animation: elementFloatBob 2.5s ease-in-out infinite alternate;
-}
+    @keyframes gearSpinIdle {
+      0% {
+        transform: rotate(0deg);
+      }
 
-.cosmic-core .core-aura {
-  position: absolute;
-  width: 190px;
-  height: 190px;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, rgba(197, 64, 255, 0.55) 0%, rgba(61, 240, 213, 0.3) 50%, transparent 80%);
-  animation: pulseAura 1.6s ease-in-out infinite alternate;
-}
+      100% {
+        transform: rotate(360deg);
+      }
+    }
 
-@keyframes elementFloatBob {
-  0% { transform: translateY(-8px) scale(1); }
-  100% { transform: translateY(8px) scale(1.08); }
-}
+    .eternity-gear .gear-aura {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(245, 196, 82, 0.55) 0%, transparent 75%);
+      animation: pulseAura 1.6s ease-in-out infinite alternate;
+    }
 
-@keyframes pulseAura {
-  0% { transform: scale(0.9); opacity: 0.6; }
-  100% { transform: scale(1.25); opacity: 1; }
-}
+    /* COSMIC CORE (PURPLE) */
+    .cosmic-core .core-nucleus {
+      width: 130px;
+      height: 130px;
+      background-image: url('assets/relics/core_cosmic.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      filter: drop-shadow(0 0 45px var(--purple-cosmic));
+      animation: elementFloatBob 2.5s ease-in-out infinite alternate;
+    }
 
-/* COLLECT RETICLE TARGET PROMPT */
-.collect-reticle {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(3, 5, 14, 0.94);
-  padding: 6px 18px;
-  border-radius: 24px;
-  border: 2px solid var(--gold-primary);
-  box-shadow: 0 0 25px rgba(245, 196, 82, 0.6);
-  font-family: var(--font-hud);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: var(--gold-primary);
-  white-space: nowrap;
-  animation: reticlePulse 1.4s ease-in-out infinite alternate;
-}
+    .cosmic-core .core-aura {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(197, 64, 255, 0.55) 0%, rgba(61, 240, 213, 0.3) 50%, transparent 80%);
+      animation: pulseAura 1.6s ease-in-out infinite alternate;
+    }
 
-@keyframes reticlePulse {
-  0% { transform: scale(0.95); box-shadow: 0 0 15px rgba(245, 196, 82, 0.4); }
-  100% { transform: scale(1.05); box-shadow: 0 0 35px rgba(245, 196, 82, 0.85); }
-}
+    @keyframes elementFloatBob {
+      0% {
+        transform: translateY(-8px) scale(1);
+      }
 
-.reticle-bolt {
-  color: #fff;
-  font-size: 14px;
-}
+      100% {
+        transform: translateY(8px) scale(1.08);
+      }
+    }
 
-/* ------------------------------------------------------------
+    @keyframes pulseAura {
+      0% {
+        transform: scale(0.9);
+        opacity: 0.6;
+      }
+
+      100% {
+        transform: scale(1.25);
+        opacity: 1;
+      }
+    }
+
+    /* COLLECT RETICLE TARGET PROMPT */
+    .collect-reticle {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(3, 5, 14, 0.94);
+      padding: 6px 18px;
+      border-radius: 24px;
+      border: 2px solid var(--gold-primary);
+      box-shadow: 0 0 25px rgba(245, 196, 82, 0.6);
+      font-family: var(--font-hud);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold-primary);
+      white-space: nowrap;
+      animation: reticlePulse 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes reticlePulse {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 15px rgba(245, 196, 82, 0.4);
+      }
+
+      100% {
+        transform: scale(1.05);
+        box-shadow: 0 0 35px rgba(245, 196, 82, 0.85);
+      }
+    }
+
+    .reticle-bolt {
+      color: #fff;
+      font-size: 14px;
+    }
+
+    /* ------------------------------------------------------------
    FINALE ALTAR CONVERGENCE (MASSIVE SCALE 460px)
    ------------------------------------------------------------ */
-#relic-finale-altar {
-  width: 460px;
-  height: 460px;
-  bottom: 25px;
-}
+    #relic-finale-altar {
+      width: 460px;
+      height: 460px;
+      bottom: 25px;
+    }
 
-.altar-tri-seal {
-  position: absolute;
-  width: 420px;
-  height: 420px;
-  background-image: url('assets/effects/tao_mandala_grand.png');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  opacity: 0.92;
-  filter: drop-shadow(0 0 45px var(--green-glow));
-  animation: altarSpin 20s linear infinite;
-}
+    .altar-tri-seal {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      background-image: url('assets/effects/tao_mandala_grand.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      opacity: 0.92;
+      filter: drop-shadow(0 0 45px var(--green-glow));
+      animation: altarSpin 20s linear infinite;
+    }
 
-@keyframes altarSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+    @keyframes altarSpin {
+      0% {
+        transform: rotate(0deg);
+      }
 
-.altar-socket {
-  position: absolute;
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  border: 2.5px dashed rgba(255, 255, 255, 0.6);
-  box-shadow: 0 0 25px rgba(0, 0, 0, 0.85);
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.4s ease;
-}
+      100% {
+        transform: rotate(360deg);
+      }
+    }
 
-.socket-crystal {
-  top: 12px;
-  left: calc(50% - 45px);
-}
+    .altar-socket {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 2.5px dashed rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.85);
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.4s ease;
+    }
 
-.socket-gear {
-  bottom: 45px;
-  left: 30px;
-}
+    .socket-crystal {
+      top: 12px;
+      left: calc(50% - 45px);
+    }
 
-.socket-core {
-  bottom: 45px;
-  right: 30px;
-}
+    .socket-gear {
+      bottom: 45px;
+      left: 30px;
+    }
 
-.altar-socket.filled {
-  border-style: solid;
-  transform: scale(1.22);
-}
+    .socket-core {
+      bottom: 45px;
+      right: 30px;
+    }
 
-.altar-socket.filled.socket-crystal {
-  background-image: url('assets/relics/crystal_time.svg');
-  border-color: var(--green-time);
-  box-shadow: 0 0 55px var(--green-glow);
-}
+    .altar-socket.filled {
+      border-style: solid;
+      transform: scale(1.22);
+    }
 
-.altar-socket.filled.socket-gear {
-  background-image: url('assets/relics/gear_eternity.svg');
-  border-color: var(--gold-primary);
-  box-shadow: 0 0 55px var(--gold-glow);
-}
+    .altar-socket.filled.socket-crystal {
+      background-image: url('assets/relics/crystal_time.svg');
+      border-color: var(--green-time);
+      box-shadow: 0 0 55px var(--green-glow);
+    }
 
-.altar-socket.filled.socket-core {
-  background-image: url('assets/relics/core_cosmic.svg');
-  border-color: var(--purple-cosmic);
-  box-shadow: 0 0 55px var(--purple-glow);
-}
+    .altar-socket.filled.socket-gear {
+      background-image: url('assets/relics/gear_eternity.svg');
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 55px var(--gold-glow);
+    }
 
-.barrier-generator {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.98) 0%, rgba(0, 255, 136, 0.9) 30%, rgba(245, 196, 82, 0.65) 55%, rgba(197, 64, 255, 0.45) 75%, transparent 100%);
-  transform: translate(-50%, -50%) scale(0);
-  pointer-events: none;
-  opacity: 0;
-  z-index: 25;
-}
+    .altar-socket.filled.socket-core {
+      background-image: url('assets/relics/core_cosmic.svg');
+      border-color: var(--purple-cosmic);
+      box-shadow: 0 0 55px var(--purple-glow);
+    }
 
-.barrier-generator.expanding {
-  opacity: 1;
-  animation: shieldExpand 2.2s cubic-bezier(0.1, 0.7, 0.1, 1) forwards;
-}
+    .barrier-generator {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.98) 0%, rgba(0, 255, 136, 0.9) 30%, rgba(245, 196, 82, 0.65) 55%, rgba(197, 64, 255, 0.45) 75%, transparent 100%);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 25;
+    }
 
-@keyframes shieldExpand {
-  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  60% { transform: translate(-50%, -50%) scale(380); opacity: 0.95; }
-  100% { transform: translate(-50%, -50%) scale(450); opacity: 0; }
-}
+    .barrier-generator.expanding {
+      opacity: 1;
+      animation: shieldExpand 2.2s cubic-bezier(0.1, 0.7, 0.1, 1) forwards;
+    }
 
-/* ------------------------------------------------------------
+    @keyframes shieldExpand {
+      0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+
+      60% {
+        transform: translate(-50%, -50%) scale(380);
+        opacity: 0.95;
+      }
+
+      100% {
+        transform: translate(-50%, -50%) scale(450);
+        opacity: 0;
+      }
+    }
+
+    /* ------------------------------------------------------------
    PERSISTENT HUD LAYER
    ------------------------------------------------------------ */
-#hud-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 16px 24px;
-  pointer-events: none;
-}
+    #hud-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 24px;
+      pointer-events: none;
+    }
 
-.bug-window-toggle {
-  position: absolute;
-  top: 100px;
-  right: 24px;
-  z-index: 55;
-  padding: 9px 16px;
-  border: 1px solid rgba(245, 196, 82, 0.7);
-  border-radius: 999px;
-  background: rgba(4, 8, 18, 0.88);
-  color: #f5c452;
-  font: 700 12px var(--font-hud);
-  letter-spacing: 2px;
-  cursor: pointer;
-  pointer-events: auto;
-  box-shadow: 0 0 18px rgba(245, 196, 82, 0.18);
-}
+    .bug-window-toggle {
+      position: absolute;
+      top: 100px;
+      right: 24px;
+      z-index: 55;
+      padding: 9px 16px;
+      border: 1px solid rgba(245, 196, 82, 0.7);
+      border-radius: 999px;
+      background: rgba(4, 8, 18, 0.88);
+      color: #f5c452;
+      font: 700 12px var(--font-hud);
+      letter-spacing: 2px;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 0 18px rgba(245, 196, 82, 0.18);
+    }
 
-.bug-window-toggle:hover,
-.bug-window-toggle:focus-visible {
-  background: rgba(245, 196, 82, 0.16);
-  outline: 2px solid rgba(245, 196, 82, 0.65);
-  outline-offset: 2px;
-}
+    .bug-window-toggle:hover,
+    .bug-window-toggle:focus-visible {
+      background: rgba(245, 196, 82, 0.16);
+      outline: 2px solid rgba(245, 196, 82, 0.65);
+      outline-offset: 2px;
+    }
 
-.bug-window {
-  position: absolute;
-  inset: 0;
-  z-index: 70;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(2, 3, 7, 0.72);
-  backdrop-filter: blur(8px);
-  pointer-events: auto;
-}
+    .bug-window {
+      position: absolute;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 3, 7, 0.72);
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+    }
 
-.bug-window.open {
-  display: flex;
-}
+    .bug-window.open {
+      display: flex;
+    }
 
-.bug-window-card {
-  padding: 24px;
-  border: 1px solid rgba(245, 196, 82, 0.8);
-  border-radius: 18px;
-  background: radial-gradient(circle at center, rgba(18, 28, 48, 0.98), rgba(4, 7, 16, 0.98));
-  box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), 0 0 28px rgba(245, 196, 82, 0.22);
-}
+    .bug-window-card {
+      padding: 24px;
+      border: 1px solid rgba(245, 196, 82, 0.8);
+      border-radius: 18px;
+      background: radial-gradient(circle at center, rgba(18, 28, 48, 0.98), rgba(4, 7, 16, 0.98));
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), 0 0 28px rgba(245, 196, 82, 0.22);
+    }
 
-/* TOP HUD BAR */
-#hud-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  width: 100%;
-}
+    /* TOP HUD BAR */
+    #hud-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+    }
 
-.hud-brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
 
-.eye-icon-mini {
-  width: 44px;
-  height: 44px;
-  background-image: url('assets/effects/eye_of_agamotto.jpg');
-  background-size: cover;
-  background-position: center;
-  border-radius: 50%;
-  border: 2px solid var(--gold-primary);
-  box-shadow: 0 0 15px var(--gold-glow);
-}
+    .eye-icon-mini {
+      width: 44px;
+      height: 44px;
+      background-image: url('assets/effects/eye_of_agamotto.jpg');
+      background-size: cover;
+      background-position: center;
+      border-radius: 50%;
+      border: 2px solid var(--gold-primary);
+      box-shadow: 0 0 15px var(--gold-glow);
+    }
 
-.brand-text h1 {
-  font-family: var(--font-title);
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: 3px;
-  color: #fff;
-  text-shadow: 0 0 15px rgba(0, 0, 0, 0.9);
-}
+    .brand-text h1 {
+      font-family: var(--font-title);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #fff;
+      text-shadow: 0 0 15px rgba(0, 0, 0, 0.9);
+    }
 
-.marvel-tag {
-  display: inline-block;
-  background-color: #e23636;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 900;
-  padding: 1px 6px;
-  border-radius: 2px;
-  letter-spacing: 1px;
-  margin-bottom: 2px;
-}
+    .marvel-tag {
+      display: inline-block;
+      background-color: #e23636;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 2px;
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
 
-.sub-title {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 4px;
-  color: var(--gold-primary);
-  text-transform: uppercase;
-}
+    .sub-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+    }
 
-/* TRACKER SLOTS (0/3 to 3/3) */
-.tracker-box {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  background: rgba(4, 7, 16, 0.88);
-  border: 1px solid rgba(245, 196, 82, 0.35);
-  padding: 8px 18px;
-  border-radius: 12px;
-  backdrop-filter: blur(12px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.85);
-}
+    /* TRACKER SLOTS (0/3 to 3/3) */
+    .tracker-box {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: rgba(4, 7, 16, 0.88);
+      border: 1px solid rgba(245, 196, 82, 0.35);
+      padding: 8px 18px;
+      border-radius: 12px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.85);
+    }
 
-.tracker-slots {
-  display: flex;
-  gap: 14px;
-}
+    .tracker-slots {
+      display: flex;
+      gap: 14px;
+    }
 
-.relic-slot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.3s ease;
-}
+    .relic-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
 
-.slot-icon {
-  width: 34px;
-  height: 34px;
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  filter: grayscale(1) opacity(0.35);
-  transition: all 0.3s ease;
-}
+    .slot-icon {
+      width: 34px;
+      height: 34px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      filter: grayscale(1) opacity(0.35);
+      transition: all 0.3s ease;
+    }
 
-.icon-crystal { background-image: url('assets/relics/crystal_time.svg'); }
-.icon-gear { background-image: url('assets/relics/gear_eternity.svg'); }
-.icon-core { background-image: url('assets/relics/core_cosmic.svg'); }
+    .icon-crystal {
+      background-image: url('assets/relics/crystal_time.svg');
+    }
 
-.slot-meta {
-  display: flex;
-  flex-direction: column;
-}
+    .icon-gear {
+      background-image: url('assets/relics/gear_eternity.svg');
+    }
 
-.slot-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #ccc;
-}
+    .icon-core {
+      background-image: url('assets/relics/core_cosmic.svg');
+    }
 
-.slot-status {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  color: #777;
-}
+    .slot-meta {
+      display: flex;
+      flex-direction: column;
+    }
 
-/* SECURED SLOTS */
-.relic-slot[data-status="secured"] {
-  background: rgba(245, 196, 82, 0.14);
-  border-color: var(--gold-primary);
-}
+    .slot-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #ccc;
+    }
 
-.relic-slot[data-status="secured"].slot-crystal-secured {
-  border-color: var(--green-time);
-  background: rgba(0, 255, 136, 0.16);
-}
+    .slot-status {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #777;
+    }
 
-.relic-slot[data-status="secured"].slot-gear-secured {
-  border-color: var(--gold-primary);
-  background: rgba(245, 196, 82, 0.16);
-}
+    /* SECURED SLOTS */
+    .relic-slot[data-status="secured"] {
+      background: rgba(245, 196, 82, 0.14);
+      border-color: var(--gold-primary);
+    }
 
-.relic-slot[data-status="secured"].slot-core-secured {
-  border-color: var(--purple-cosmic);
-  background: rgba(197, 64, 255, 0.2);
-}
+    .relic-slot[data-status="secured"].slot-crystal-secured {
+      border-color: var(--green-time);
+      background: rgba(0, 255, 136, 0.16);
+    }
 
-.relic-slot[data-status="secured"] .slot-icon {
-  filter: grayscale(0) opacity(1);
-}
+    .relic-slot[data-status="secured"].slot-gear-secured {
+      border-color: var(--gold-primary);
+      background: rgba(245, 196, 82, 0.16);
+    }
 
-.relic-slot[data-status="secured"] .slot-status {
-  color: var(--green-time);
-  font-weight: 700;
-}
+    .relic-slot[data-status="secured"].slot-core-secured {
+      border-color: var(--purple-cosmic);
+      background: rgba(197, 64, 255, 0.2);
+    }
 
-.tracker-progress {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border-left: 1px solid rgba(255, 255, 255, 0.15);
-  padding-left: 16px;
-}
+    .relic-slot[data-status="secured"] .slot-icon {
+      filter: grayscale(0) opacity(1);
+    }
 
-.prog-label {
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: #aaa;
-}
+    .relic-slot[data-status="secured"] .slot-status {
+      color: var(--green-time);
+      font-weight: 700;
+    }
 
-.prog-counter {
-  font-family: var(--font-title);
-  font-size: 22px;
-  font-weight: 900;
-  color: var(--gold-primary);
-  text-shadow: 0 0 10px var(--gold-glow);
-}
+    .tracker-progress {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-left: 1px solid rgba(255, 255, 255, 0.15);
+      padding-left: 16px;
+    }
 
-/* EXPOSURE ALERT (Positioned right above bottom scrubber, never blocking the stage) */
-#exposure-alert {
-  position: absolute;
-  bottom: 88px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(3, 5, 14, 0.95);
-  border: 1.5px solid var(--green-time);
-  padding: 6px 24px;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  box-shadow: 0 0 25px var(--green-glow);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  pointer-events: none;
-  z-index: 40;
-}
+    .prog-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #aaa;
+    }
 
-#exposure-alert.hidden {
-  opacity: 0;
-  transform: translate(-50%, 12px);
-}
+    .prog-counter {
+      font-family: var(--font-title);
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold-primary);
+      text-shadow: 0 0 10px var(--gold-glow);
+    }
 
-.alert-icon {
-  color: var(--green-time);
-  font-size: 14px;
-}
+    /* EXPOSURE ALERT (Positioned right above bottom scrubber, never blocking the stage) */
+    #exposure-alert {
+      position: absolute;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(3, 5, 14, 0.95);
+      border: 1.5px solid var(--green-time);
+      padding: 6px 24px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 0 25px var(--green-glow);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+      z-index: 40;
+    }
 
-.alert-text {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: #ffffff;
-  text-shadow: 0 0 8px var(--green-time);
-}
+    #exposure-alert.hidden {
+      opacity: 0;
+      transform: translate(-50%, 12px);
+    }
 
-/* BOTTOM HUD BAR */
-#hud-bottom {
-  display: grid;
-  grid-template-columns: 280px 1fr 340px;
-  align-items: center;
-  gap: 24px;
-  width: 100%;
-  background: rgba(3, 5, 12, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  padding: 12px 20px;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.92);
-  pointer-events: auto;
-}
+    .alert-icon {
+      color: var(--green-time);
+      font-size: 14px;
+    }
 
-/* TIME DIAL WIDGET */
-.time-dial-widget {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
+    .alert-text {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 0 8px var(--green-time);
+    }
 
-.eye-dial-frame {
-  position: relative;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: #111;
-  border: 2px solid var(--gold-primary);
-  box-shadow: 0 0 15px var(--gold-glow);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+    /* BOTTOM HUD BAR */
+    #hud-bottom {
+      display: grid;
+      grid-template-columns: 280px 1fr 340px;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+      background: rgba(3, 5, 12, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.92);
+      pointer-events: auto;
+    }
 
-.eye-dial-outer-ring {
-  position: absolute;
-  inset: 2px;
-  border-radius: 50%;
-  border: 2px dashed rgba(245, 196, 82, 0.45);
-  animation: dialSpin 12s linear infinite;
-}
+    /* TIME DIAL WIDGET */
+    .time-dial-widget {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
 
-@keyframes dialSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+    .eye-dial-frame {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #111;
+      border: 2px solid var(--gold-primary);
+      box-shadow: 0 0 15px var(--gold-glow);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-.eye-dial-iris {
-  width: 26px;
-  height: 26px;
-  background: radial-gradient(circle at center, var(--green-time) 0%, rgba(0, 150, 80, 0.8) 60%, #000 100%);
-  border-radius: 50%;
-  box-shadow: 0 0 15px var(--green-time);
-  transition: transform 0.25s ease, filter 0.25s ease;
-}
+    .eye-dial-outer-ring {
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      border: 2px dashed rgba(245, 196, 82, 0.45);
+      animation: dialSpin 12s linear infinite;
+    }
 
-.dial-mode-readout {
-  display: flex;
-  flex-direction: column;
-}
+    @keyframes dialSpin {
+      0% {
+        transform: rotate(0deg);
+      }
 
-.dial-caption {
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: #999;
-}
+      100% {
+        transform: rotate(360deg);
+      }
+    }
 
-.dial-state {
-  font-family: var(--font-title);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: var(--green-time);
-  text-shadow: 0 0 10px var(--green-glow);
-}
+    .eye-dial-iris {
+      width: 26px;
+      height: 26px;
+      background: radial-gradient(circle at center, var(--green-time) 0%, rgba(0, 150, 80, 0.8) 60%, #000 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 15px var(--green-time);
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
 
-/* TIMELINE SCRUBBER TRACK */
-/* TIMELINE SCRUBBER TRACK (Hidden per user request: "dont show the bar") */
-.timeline-scrubber-container {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-  min-width: 320px;
-}
+    .dial-mode-readout {
+      display: flex;
+      flex-direction: column;
+    }
 
-.scrubber-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: #888;
-  align-items: center;
-  justify-content: center;
-}
+    .dial-caption {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #999;
+    }
 
-.scrub-bound {
-  display: none !important;
-}
+    .dial-state {
+      font-family: var(--font-title);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--green-time);
+      text-shadow: 0 0 10px var(--green-glow);
+    }
 
-.scrub-title {
-  color: var(--gold-primary);
-  font-size: 13px;
-  letter-spacing: 2px;
-  font-family: var(--font-hud);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 2.5px;
-  text-shadow: 0 0 15px rgba(245, 196, 82, 0.55);
-  text-transform: uppercase;
-}
+    /* TIMELINE SCRUBBER TRACK */
+    /* TIMELINE SCRUBBER TRACK (Hidden per user request: "dont show the bar") */
+    .timeline-scrubber-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      min-width: 320px;
+    }
 
-.scrubber-track {
-  position: relative;
-  width: 100%;
-  height: 14px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
-  overflow: visible;
-  cursor: pointer;
-  display: none !important;
-}
+    .scrubber-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #888;
+      align-items: center;
+      justify-content: center;
+    }
 
-.window-zone {
-  position: absolute;
-  top: -2px;
-  bottom: -2px;
-  left: 38%;
-  width: 24%;
-  background: rgba(0, 255, 136, 0.28);
-  border-left: 2px solid var(--green-time);
-  border-right: 2px solid var(--green-time);
-  border-radius: 4px;
-  box-shadow: 0 0 15px var(--green-glow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+    .scrub-bound {
+      display: none !important;
+    }
 
-.window-tag {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--green-time);
-  text-shadow: 0 0 6px #000;
-  pointer-events: none;
-}
+    .scrub-title {
+      color: var(--gold-primary);
+      font-size: 13px;
+      letter-spacing: 2px;
+      font-family: var(--font-hud);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-shadow: 0 0 15px rgba(245, 196, 82, 0.55);
+      text-transform: uppercase;
+    }
 
-.scrubber-head {
-  position: absolute;
-  top: -6px;
-  left: 100%;
-  width: 10px;
-  height: 26px;
-  background: #ffffff;
-  border-radius: 5px;
-  border: 2px solid var(--gold-primary);
-  box-shadow: 0 0 15px var(--gold-glow);
-  transform: translateX(-50%);
-  transition: left 0.05s linear;
-  will-change: left;
-}
+    .scrubber-track {
+      position: relative;
+      width: 100%;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+      overflow: visible;
+      cursor: pointer;
+      display: none !important;
+    }
 
-.head-pointer {
-  position: absolute;
-  bottom: -6px;
-  left: calc(50% - 4px);
-  width: 0;
-  height: 0;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-top: 6px solid #fff;
-}
+    .window-zone {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      left: 38%;
+      width: 24%;
+      background: rgba(0, 255, 136, 0.28);
+      border-left: 2px solid var(--green-time);
+      border-right: 2px solid var(--green-time);
+      border-radius: 4px;
+      box-shadow: 0 0 15px var(--green-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-/* CONTROLS KEYPAD LEGEND */
-.controls-legend {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-}
+    .window-tag {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--green-time);
+      text-shadow: 0 0 6px #000;
+      pointer-events: none;
+    }
 
-.key-indicator {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  cursor: pointer;
-  user-select: none;
-  transition: transform 0.1s ease;
-}
+    .scrubber-head {
+      position: absolute;
+      top: -6px;
+      left: 100%;
+      width: 10px;
+      height: 26px;
+      background: #ffffff;
+      border-radius: 5px;
+      border: 2px solid var(--gold-primary);
+      box-shadow: 0 0 15px var(--gold-glow);
+      transform: translateX(-50%);
+      transition: left 0.05s linear;
+      will-change: left;
+    }
 
-.key-indicator:hover kbd {
-  background: #2b3750;
-  border-color: var(--gold-primary);
-  box-shadow: 0 0 10px rgba(245, 196, 82, 0.4);
-}
+    .head-pointer {
+      position: absolute;
+      bottom: -6px;
+      left: calc(50% - 4px);
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 6px solid #fff;
+    }
 
-.key-indicator:active kbd {
-  transform: translateY(2px);
-  border-bottom-width: 1px;
-}
+    /* CONTROLS KEYPAD LEGEND */
+    .controls-legend {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
 
-.key-indicator kbd, .key-indicator .mouse-icon {
-  background: #1e2638;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-bottom: 3px solid rgba(0, 0, 0, 0.8);
-  padding: 3px 8px;
-  border-radius: 5px;
-  font-family: var(--font-hud);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--gold-primary);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
-  transition: all 0.15s ease;
-}
+    .key-indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease;
+    }
 
-.key-indicator span {
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  color: #888;
-}
+    .key-indicator:hover kbd {
+      background: #2b3750;
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 10px rgba(245, 196, 82, 0.4);
+    }
 
-.key-indicator.active kbd {
-  background: var(--green-time);
-  color: #000;
-  border-color: #fff;
-  box-shadow: 0 0 15px var(--green-time);
-  transform: translateY(2px);
-}
+    .key-indicator:active kbd {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+    }
 
-/* ------------------------------------------------------------
+    .key-indicator kbd,
+    .key-indicator .mouse-icon {
+      background: #1e2638;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-bottom: 3px solid rgba(0, 0, 0, 0.8);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-family: var(--font-hud);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-primary);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+      transition: all 0.15s ease;
+    }
+
+    .key-indicator span {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #888;
+    }
+
+    .key-indicator.active kbd {
+      background: var(--green-time);
+      color: #000;
+      border-color: #fff;
+      box-shadow: 0 0 15px var(--green-time);
+      transform: translateY(2px);
+    }
+
+    /* ------------------------------------------------------------
    CINEMATIC MODALS & STORY CARDS
    ------------------------------------------------------------ */
-.modal-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 50;
-  background: rgba(2, 3, 7, 0.88);
-  backdrop-filter: blur(16px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.4s ease;
-}
+    .modal-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 3, 7, 0.88);
+      backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.4s ease;
+    }
 
-.modal-layer.hidden {
-  opacity: 0;
-  pointer-events: none;
-}
+    .modal-layer.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
 
-.story-card {
-  width: 90%;
-  max-width: 680px;
-  background: radial-gradient(circle at center, #0d1222 0%, #05070e 100%);
-  border: 2px solid var(--gold-primary);
-  border-radius: 16px;
-  padding: 36px 44px;
-  box-shadow: 0 0 60px rgba(0, 0, 0, 0.95), 0 0 30px var(--gold-glow);
-  position: relative;
-  text-align: center;
-}
+    .story-card {
+      width: 90%;
+      max-width: 680px;
+      background: radial-gradient(circle at center, #0d1222 0%, #05070e 100%);
+      border: 2px solid var(--gold-primary);
+      border-radius: 16px;
+      padding: 36px 44px;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.95), 0 0 30px var(--gold-glow);
+      position: relative;
+      text-align: center;
+    }
 
-.speaker-tag {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 3px;
-  color: var(--green-time);
-  margin-bottom: 10px;
-  text-transform: uppercase;
-}
+    .speaker-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--green-time);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
 
-.story-card h2 {
-  font-family: var(--font-title);
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: 2px;
-  color: #fff;
-  margin-bottom: 18px;
-  text-shadow: 0 0 15px rgba(245, 196, 82, 0.3);
-}
+    .story-card h2 {
+      font-family: var(--font-title);
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff;
+      margin-bottom: 18px;
+      text-shadow: 0 0 15px rgba(245, 196, 82, 0.3);
+    }
 
-.story-content p {
-  font-size: 16px;
-  line-height: 1.6;
-  color: #d0d6e6;
-  margin-bottom: 14px;
-}
+    .story-content p {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #d0d6e6;
+      margin-bottom: 14px;
+    }
 
-.highlight-text {
-  font-style: italic;
-  color: var(--gold-primary) !important;
-  font-size: 17px !important;
-}
+    .highlight-text {
+      font-style: italic;
+      color: var(--gold-primary) !important;
+      font-size: 17px !important;
+    }
 
-.tutorial-instructions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 24px 0;
-  text-align: left;
-  background: rgba(255, 255, 255, 0.03);
-  padding: 16px 20px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
+    .tutorial-instructions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 24px 0;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 16px 20px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
 
-.tut-step {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 14px;
-  color: #e5ebf5;
-}
+    .tut-step {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      color: #e5ebf5;
+    }
 
-.step-badge {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--gold-primary);
-  color: #000;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--gold-primary);
+      color: #000;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
 
-.key-label {
-  background: #1f273b;
-  padding: 2px 8px;
-  border-radius: 4px;
-  border: 1px solid #5a6e9a;
-  color: var(--green-time);
-}
+    .key-label {
+      background: #1f273b;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid #5a6e9a;
+      color: var(--green-time);
+    }
 
-.card-actions {
-  margin-top: 24px;
-}
+    .card-actions {
+      margin-top: 24px;
+    }
 
-.btn-mystic {
-  background: linear-gradient(135deg, #1b2640 0%, #0c1424 100%);
-  border: 2px solid var(--gold-primary);
-  color: #fff;
-  font-family: var(--font-hud);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  padding: 12px 32px;
-  border-radius: 30px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  box-shadow: 0 0 25px rgba(245, 196, 82, 0.4);
-  transition: all 0.25s ease;
-}
+    .btn-mystic {
+      background: linear-gradient(135deg, #1b2640 0%, #0c1424 100%);
+      border: 2px solid var(--gold-primary);
+      color: #fff;
+      font-family: var(--font-hud);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 12px 32px;
+      border-radius: 30px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 0 25px rgba(245, 196, 82, 0.4);
+      transition: all 0.25s ease;
+    }
 
-.btn-mystic:hover {
-  background: var(--gold-primary);
-  color: #000;
-  box-shadow: 0 0 40px var(--gold-glow);
-  transform: scale(1.05);
-}
+    .btn-mystic:hover {
+      background: var(--gold-primary);
+      color: #000;
+      box-shadow: 0 0 40px var(--gold-glow);
+      transform: scale(1.05);
+    }
 
-.btn-kbd {
-  background: rgba(0, 0, 0, 0.4);
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
+    .btn-kbd {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
 
-/* RECOVERY TOAST */
-.toast-layer {
-  position: absolute;
-  top: 90px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 45;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
+    /* RECOVERY TOAST */
+    .toast-layer {
+      position: absolute;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
 
-.toast-layer.hidden {
-  opacity: 0;
-  transform: translate(-50%, -20px);
-  pointer-events: none;
-}
+    .toast-layer.hidden {
+      opacity: 0;
+      transform: translate(-50%, -20px);
+      pointer-events: none;
+    }
 
-.toast-box {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background: rgba(4, 8, 18, 0.95);
-  border: 2px solid var(--green-time);
-  padding: 12px 26px;
-  border-radius: 12px;
-  box-shadow: 0 0 35px var(--green-glow);
-  backdrop-filter: blur(10px);
-}
+    .toast-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(4, 8, 18, 0.95);
+      border: 2px solid var(--green-time);
+      padding: 12px 26px;
+      border-radius: 12px;
+      box-shadow: 0 0 35px var(--green-glow);
+      backdrop-filter: blur(10px);
+    }
 
-.toast-gem-icon {
-  width: 44px;
-  height: 44px;
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-}
+    .toast-gem-icon {
+      width: 44px;
+      height: 44px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
 
-.toast-text h3 {
-  font-family: var(--font-title);
-  font-size: 18px;
-  font-weight: 900;
-  color: #fff;
-  letter-spacing: 2px;
-}
+    .toast-text h3 {
+      font-family: var(--font-title);
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 2px;
+    }
 
-.toast-sup {
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--green-time);
-  font-weight: 700;
-}
+    .toast-sup {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--green-time);
+      font-weight: 700;
+    }
 
-.toast-text p {
-  font-size: 12px;
-  color: #aaa;
-}
+    .toast-text p {
+      font-size: 12px;
+      color: #aaa;
+    }
 
-/* VICTORY MODAL */
-.victory-card {
-  width: 90%;
-  max-width: 720px;
-  background: radial-gradient(circle at center, #111a33 0%, #030611 100%);
-  border: 3px solid var(--gold-primary);
-  border-radius: 20px;
-  padding: 44px 52px;
-  text-align: center;
-  box-shadow: 0 0 80px rgba(0, 0, 0, 0.95), 0 0 50px var(--gold-glow);
-}
+    /* VICTORY MODAL */
+    .victory-card {
+      width: 90%;
+      max-width: 720px;
+      background: radial-gradient(circle at center, #111a33 0%, #030611 100%);
+      border: 3px solid var(--gold-primary);
+      border-radius: 20px;
+      padding: 44px 52px;
+      text-align: center;
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.95), 0 0 50px var(--gold-glow);
+    }
 
-.victory-symbol {
-  width: 90px;
-  height: 90px;
-  margin: 0 auto 18px auto;
-  background-image: url('assets/effects/eye_of_agamotto.jpg');
-  background-size: cover;
-  background-position: center;
-  border-radius: 50%;
-  border: 3px solid var(--green-time);
-  box-shadow: 0 0 35px var(--green-glow);
-  animation: eyeTriumphPulse 2s ease-in-out infinite alternate;
-}
+    .victory-symbol {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 18px auto;
+      background-image: url('assets/effects/eye_of_agamotto.jpg');
+      background-size: cover;
+      background-position: center;
+      border-radius: 50%;
+      border: 3px solid var(--green-time);
+      box-shadow: 0 0 35px var(--green-glow);
+      animation: eyeTriumphPulse 2s ease-in-out infinite alternate;
+    }
 
-@keyframes eyeTriumphPulse {
-  0% { transform: scale(1); box-shadow: 0 0 25px var(--green-glow); }
-  100% { transform: scale(1.1); box-shadow: 0 0 50px var(--gold-glow); }
-}
+    @keyframes eyeTriumphPulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 25px var(--green-glow);
+      }
 
-.victory-headline {
-  font-family: var(--font-title);
-  font-size: 38px;
-  font-weight: 900;
-  letter-spacing: 4px;
-  color: var(--gold-primary);
-  text-shadow: 0 0 25px var(--gold-glow);
-}
+      100% {
+        transform: scale(1.1);
+        box-shadow: 0 0 50px var(--gold-glow);
+      }
+    }
 
-.victory-subheadline {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 3px;
-  color: #fff;
-  margin-top: 6px;
-}
+    .victory-headline {
+      font-family: var(--font-title);
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--gold-primary);
+      text-shadow: 0 0 25px var(--gold-glow);
+    }
 
-.victory-divider {
-  width: 140px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
-  margin: 20px auto;
-}
+    .victory-subheadline {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #fff;
+      margin-top: 6px;
+    }
 
-.victory-quote {
-  font-size: 16px;
-  font-style: italic;
-  color: #cbd5e1;
-  line-height: 1.6;
-  margin-bottom: 26px;
-}
+    .victory-divider {
+      width: 140px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+      margin: 20px auto;
+    }
 
-.recovered-elements-row {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  margin-bottom: 28px;
-}
+    .victory-quote {
+      font-size: 16px;
+      font-style: italic;
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 26px;
+    }
 
-.recovered-pill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 8px 18px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
+    .recovered-elements-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
 
-.recovered-pill.green { border-color: var(--green-time); color: var(--green-time); }
-.recovered-pill.gold { border-color: var(--gold-primary); color: var(--gold-primary); }
-.recovered-pill.purple { border-color: var(--purple-cosmic); color: var(--purple-cosmic); }
+    .recovered-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
 
-.pill-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 8px currentColor;
-}
+    .recovered-pill.green {
+      border-color: var(--green-time);
+      color: var(--green-time);
+    }
 
-</style>
+    .recovered-pill.gold {
+      border-color: var(--gold-primary);
+      color: var(--gold-primary);
+    }
+
+    .recovered-pill.purple {
+      border-color: var(--purple-cosmic);
+      color: var(--purple-cosmic);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+  </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Rajdhani:wght@500;600;700&display=swap"
+    rel="stylesheet">
 </head>
+
 <body>
   <div id="game-wrapper">
     <div id="game-viewport">
@@ -1589,10 +1730,10 @@ html, body {
         <div id="strange-rig" class="character-rig idle">
           <div class="strange-shadow"></div>
           <div class="strange-sprite idle-sprite"></div>
-          
+
           <!-- EYE OF AGAMOTTO AMULET GLOW ON CHEST -->
           <div class="chest-eye-glow"></div>
-          
+
           <!-- RAISED HAND: WARM ELDRITCH RING; FORWARD PALM: GREEN TIME MANDALA -->
           <div class="tao-mandala left-hand"></div>
           <div class="tao-mandala right-hand"></div>
@@ -1609,9 +1750,10 @@ html, body {
           <!-- RELIC 1: THE ANCIENT VASE -->
           <div id="relic-vase" class="relic-assembly">
             <div class="vase-shards-container" id="vase-shards"></div>
-            
+
             <!-- COLLECTIBLE ELEMENT: TIME CRYSTAL -->
-            <div id="collectible-crystal" class="collectible-element time-crystal" data-relic="crystal" title="Click to collect Time Crystal">
+            <div id="collectible-crystal" class="collectible-element time-crystal" data-relic="crystal"
+              title="Click to collect Time Crystal">
               <div class="crystal-aura"></div>
               <div class="crystal-core"></div>
               <div class="collect-reticle">
@@ -1631,9 +1773,10 @@ html, body {
               </div>
             </div>
             <div class="clock-gears-container" id="clock-gears"></div>
-            
+
             <!-- COLLECTIBLE ELEMENT: ETERNITY GEAR -->
-            <div id="collectible-gear" class="collectible-element eternity-gear" data-relic="gear" title="Click to collect Eternity Gear">
+            <div id="collectible-gear" class="collectible-element eternity-gear" data-relic="gear"
+              title="Click to collect Eternity Gear">
               <div class="gear-aura"></div>
               <div class="gear-core"></div>
               <div class="collect-reticle">
@@ -1647,9 +1790,10 @@ html, body {
           <div id="relic-orb" class="relic-assembly">
             <div class="orb-inner-singularity"></div>
             <div class="orb-facets-container" id="orb-facets"></div>
-            
+
             <!-- COLLECTIBLE ELEMENT: COSMIC CORE -->
-            <div id="collectible-core" class="collectible-element cosmic-core" data-relic="core" title="Click to collect Cosmic Core">
+            <div id="collectible-core" class="collectible-element cosmic-core" data-relic="core"
+              title="Click to collect Cosmic Core">
               <div class="core-aura"></div>
               <div class="core-nucleus"></div>
               <div class="collect-reticle">
@@ -1732,7 +1876,8 @@ html, body {
         <!-- DYNAMIC EXPOSURE BANNER (Positioned above bottom controls, never blocking the relic) -->
         <div id="exposure-alert" class="hidden">
           <span class="alert-icon">⚡</span>
-          <span class="alert-text">MAGICAL ELEMENT EXPOSED — RELEASE CONTROLS TO FREEZE TIME &amp; CLICK TO COLLECT</span>
+          <span class="alert-text">MAGICAL ELEMENT EXPOSED — RELEASE CONTROLS TO FREEZE TIME &amp; CLICK TO
+            COLLECT</span>
         </div>
 
         <!-- BOTTOM BAR: AGAMOTTO TIME DIAL & SCRUBBER -->
@@ -1757,7 +1902,7 @@ html, body {
               <span class="scrub-title" id="active-relic-name">RELIC 1: THE ANCIENT VASE</span>
               <span class="scrub-bound right">PRESENT (DESTROYED)</span>
             </div>
-            
+
             <div class="scrubber-track" id="timeline-track">
               <!-- HIGHLIGHTED VISIBILITY WINDOW ZONE -->
               <div class="window-zone" id="timeline-window-zone">
@@ -1794,11 +1939,13 @@ html, body {
 
       </div> <!-- /#hud-layer -->
 
-      <button id="bug-window-toggle" class="bug-window-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bug-window">
+      <button id="bug-window-toggle" class="bug-window-toggle" type="button" aria-haspopup="dialog"
+        aria-expanded="false" aria-controls="bug-window">
         BUGS
       </button>
 
-      <div id="bug-window" class="bug-window" role="dialog" aria-modal="true" aria-label="Bug window" aria-hidden="true">
+      <div id="bug-window" class="bug-window" role="dialog" aria-modal="true" aria-label="Bug window"
+        aria-hidden="true">
         <div class="bug-window-card">
           <button id="solve-bug-btn" class="btn-mystic" type="button">SOLVE BUG</button>
         </div>
@@ -1810,21 +1957,28 @@ html, body {
           <div class="speaker-tag">DOCTOR STRANGE — MASTER OF THE MYSTIC ARTS</div>
           <h2 id="modal-title">THE FABRIC OF REALITY IS SHATTERING</h2>
           <div class="story-content" id="modal-body">
-            <p>A catastrophic multidimensional collapse has severed three primal relics from their points of origin, scattering their magical elements across fractured moments in time.</p>
-            <p class="highlight-text">"The Eye of Agamotto can bend their timelines backwards. When each relic reconstructs, a temporal window opens where its magical element becomes visible. Freeze time and reclaim it."</p>
+            <p>A catastrophic multidimensional collapse has severed three primal relics from their points of origin,
+              scattering their magical elements across fractured moments in time.</p>
+            <p class="highlight-text">"The Eye of Agamotto can bend their timelines backwards. When each relic
+              reconstructs, a temporal window opens where its magical element becomes visible. Freeze time and reclaim
+              it."</p>
             <div class="tutorial-instructions">
               <div class="tut-step">
                 <div class="step-badge">1</div>
-                <div>Hold <strong class="key-label">Q</strong> to reverse time. Broken pieces reconstruct into the past.</div>
+                <div>Hold <strong class="key-label">Q</strong> to reverse time. Broken pieces reconstruct into the past.
+                </div>
               </div>
               <div class="tut-step">
                 <div class="step-badge">2</div>
-                <div>Watch the highlighted <strong>Exposure Window</strong>. When the magical element glows, release <strong class="key-label">Q</strong> to freeze time.</div>
-                <div>Watch the relic reconstruct closely. When the magical element flashes into view (a rapid <strong>0.2s Window</strong>), release <strong class="key-label">Q</strong> to freeze time.</div>
+                <div>Watch the highlighted <strong>Exposure Window</strong>. When the magical element glows, release
+                  <strong class="key-label">Q</strong> to freeze time.</div>
+                <div>Watch the relic reconstruct closely. When the magical element flashes into view (a rapid
+                  <strong>0.2s Window</strong>), release <strong class="key-label">Q</strong> to freeze time.</div>
               </div>
               <div class="tut-step">
                 <div class="step-badge">3</div>
-                <div>Click the floating element to collect it. If you overshoot, hold <strong class="key-label">E</strong> to move forward.</div>
+                <div>Click the floating element to collect it. If you overshoot, hold <strong
+                    class="key-label">E</strong> to move forward.</div>
               </div>
             </div>
           </div>
@@ -1856,7 +2010,8 @@ html, body {
           <h1 class="victory-headline">WORLD PROTECTED</h1>
           <h2 class="victory-subheadline">ALL THREE MAGICAL ELEMENTS RECOVERED</h2>
           <div class="victory-divider"></div>
-          <p class="victory-quote">"Reality has been restored across the multiverse. The temporal fabric stands united under the shield of Agamotto."</p>
+          <p class="victory-quote">"Reality has been restored across the multiverse. The temporal fabric stands united
+            under the shield of Agamotto."</p>
           <div class="recovered-elements-row">
             <div class="recovered-pill green">
               <span class="pill-dot"></span>
@@ -1875,7 +2030,8 @@ html, body {
             <button id="btn-replay" class="btn-mystic gold-style">
               <span>REPLAY TIMELINE ADVENTURE</span>
             </button>
-            <a href="../hulk webescape/index.html" class="btn-mystic gold-style" style="text-decoration:none; display:inline-flex; align-items:center;">
+            <a href="../hulk webescape/index.html" class="btn-mystic gold-style"
+              style="text-decoration:none; display:inline-flex; align-items:center;">
               <span>NEXT MISSION: HULK →</span>
             </a>
           </div>
@@ -1886,1162 +2042,1163 @@ html, body {
   </div> <!-- /#game-wrapper -->
 
   <script>
-// script.js
-/* ============================================================
-   DOCTOR STRANGE: THE THREE LOST RELICS
-   Massive Cinematic VFX, Fast Scene Transitions & Grand Artifacts
-   ============================================================ */
+    // script.js
+    /* ============================================================
+       DOCTOR STRANGE: THE THREE LOST RELICS
+       Massive Cinematic VFX, Fast Scene Transitions & Grand Artifacts
+       ============================================================ */
 
-(function () {
-  'use strict';
+    (function () {
+      'use strict';
 
-  // ------------------------------------------------------------
-  // GAME CONFIGURATION & RELIC DEFINITIONS
-  // ------------------------------------------------------------
-  const CONFIG = {
-    timelineDuration: 10.0, // Exactly 10.0s timeline duration
-    sceneTransitionDelay: 1000, // Reduced to 1.0s as requested ("reduce seen time to 1s")
-    toastDuration: 1000, // 1.0s quick celebration
-    relics: [
-      {
-        id: 'crystal',
-        name: 'RELIC 1: THE ANCIENT VASE',
-        elementName: 'TIME CRYSTAL',
-        color: '#00ff88',
-        windowMin: 0.45,
-        windowMax: 0.55, // Exactly 1.0s window (0.10 * 10s)
-        windowMin: 0.49,
-        windowMax: 0.51, // Exactly 0.2s window (0.02 * 10.0s)
-        bgImage: 'assets/backgrounds/vault_kamar_taj.jpg',
-        relicElId: 'relic-vase',
-        collectibleId: 'collectible-crystal',
-        slotId: 'slot-crystal',
-        slotClass: 'slot-crystal-secured',
-        toastTitle: 'TIME CRYSTAL COLLECTED',
-        toastDesc: 'The emerald essence of Agamotto resonates within you.'
-      },
-      {
-        id: 'gear',
-        name: 'RELIC 2: THE MAGICAL CLOCK',
-        elementName: 'ETERNITY GEAR',
-        color: '#f5c452',
-        windowMin: 0.45,
-        windowMax: 0.55, // Exactly 1.0s window (0.10 * 10s)
-        windowMin: 0.49,
-        windowMax: 0.51, // Exactly 0.2s window (0.02 * 10.0s)
-        bgImage: 'assets/backgrounds/clock_tower.jpg',
-        relicElId: 'relic-clock',
-        collectibleId: 'collectible-gear',
-        slotId: 'slot-gear',
-        slotClass: 'slot-gear-secured',
-        toastTitle: 'ETERNITY GEAR COLLECTED',
-        toastDesc: 'The celestial clockwork of the cosmos stabilizes in your grasp.'
-      },
-      {
-        id: 'core',
-        name: 'RELIC 3: THE COSMIC ORB',
-        elementName: 'COSMIC CORE',
-        color: '#c540ff',
-        windowMin: 0.45,
-        windowMax: 0.55, // Exactly 1.0s window (0.10 * 10s)
-        windowMin: 0.49,
-        windowMax: 0.51, // Exactly 0.2s window (0.02 * 10.0s)
-        bgImage: 'assets/backgrounds/cosmic_rift.jpg',
-        relicElId: 'relic-orb',
-        collectibleId: 'collectible-core',
-        slotId: 'slot-core',
-        slotClass: 'slot-core-secured',
-        toastTitle: 'COSMIC CORE COLLECTED',
-        toastDesc: 'Pure multidimensional astral energy hums in unison.'
-      }
-    ]
-  };
+      // ------------------------------------------------------------
+      // GAME CONFIGURATION & RELIC DEFINITIONS
+      // ------------------------------------------------------------
+      const CONFIG = {
+        timelineDuration: 10.0, // Exactly 10.0s timeline duration
+        sceneTransitionDelay: 1000, // Reduced to 1.0s as requested ("reduce seen time to 1s")
+        toastDuration: 1000, // 1.0s quick celebration
+        relics: [
+          {
+            id: 'crystal',
+            name: 'RELIC 1: THE ANCIENT VASE',
+            elementName: 'TIME CRYSTAL',
+            color: '#00ff88',
+            windowMin: 0.45,
+            windowMax: 0.55, // Exactly 1.0s window (0.10 * 10s)
+            windowMin: 0.49,
+            windowMax: 0.51, // Exactly 0.2s window (0.02 * 10.0s)
+            bgImage: 'assets/backgrounds/vault_kamar_taj.jpg',
+            relicElId: 'relic-vase',
+            collectibleId: 'collectible-crystal',
+            slotId: 'slot-crystal',
+            slotClass: 'slot-crystal-secured',
+            toastTitle: 'TIME CRYSTAL COLLECTED',
+            toastDesc: 'The emerald essence of Agamotto resonates within you.'
+          },
+          {
+            id: 'gear',
+            name: 'RELIC 2: THE MAGICAL CLOCK',
+            elementName: 'ETERNITY GEAR',
+            color: '#f5c452',
+            windowMin: 0.45,
+            windowMax: 0.55, // Exactly 1.0s window (0.10 * 10s)
+            windowMin: 0.49,
+            windowMax: 0.51, // Exactly 0.2s window (0.02 * 10.0s)
+            bgImage: 'assets/backgrounds/clock_tower.jpg',
+            relicElId: 'relic-clock',
+            collectibleId: 'collectible-gear',
+            slotId: 'slot-gear',
+            slotClass: 'slot-gear-secured',
+            toastTitle: 'ETERNITY GEAR COLLECTED',
+            toastDesc: 'The celestial clockwork of the cosmos stabilizes in your grasp.'
+          },
+          {
+            id: 'core',
+            name: 'RELIC 3: THE COSMIC ORB',
+            elementName: 'COSMIC CORE',
+            color: '#c540ff',
+            windowMin: 0.45,
+            windowMax: 0.55, // Exactly 1.0s window (0.10 * 10s)
+            windowMin: 0.49,
+            windowMax: 0.51, // Exactly 0.2s window (0.02 * 10.0s)
+            bgImage: 'assets/backgrounds/cosmic_rift.jpg',
+            relicElId: 'relic-orb',
+            collectibleId: 'collectible-core',
+            slotId: 'slot-core',
+            slotClass: 'slot-core-secured',
+            toastTitle: 'COSMIC CORE COLLECTED',
+            toastDesc: 'Pure multidimensional astral energy hums in unison.'
+          }
+        ]
+      };
 
-  // ------------------------------------------------------------
-  // ENGINE STATE
-  // ------------------------------------------------------------
-  const state = {
-    phase: 'INTRO', // INTRO | RELIC_1 | RELIC_2 | RELIC_3 | FINALE | VICTORY
-    currentRelicIndex: 0,
-    t: 1.0, // normalized timeline 0.0 (past/intact) to 1.0 (present/shattered)
-    isReversing: false,
-    isForwarding: false,
-    isPaused: true,
-    collected: {
-      crystal: false,
-      gear: false,
-      core: false
-    },
-    collectedCount: 0,
-    lastTime: performance.now(),
-    relicTransitioning: false,
-    screenShakeTimer: 0
-  };
+      // ------------------------------------------------------------
+      // ENGINE STATE
+      // ------------------------------------------------------------
+      const state = {
+        phase: 'INTRO', // INTRO | RELIC_1 | RELIC_2 | RELIC_3 | FINALE | VICTORY
+        currentRelicIndex: 0,
+        t: 1.0, // normalized timeline 0.0 (past/intact) to 1.0 (present/shattered)
+        isReversing: false,
+        isForwarding: false,
+        isPaused: true,
+        collected: {
+          crystal: false,
+          gear: false,
+          core: false
+        },
+        collectedCount: 0,
+        lastTime: performance.now(),
+        relicTransitioning: false,
+        screenShakeTimer: 0
+      };
 
-  // Expose on window for inspection & testing
-  window.__gameState = state;
+      // Expose on window for inspection & testing
+      window.__gameState = state;
 
-  // ------------------------------------------------------------
-  // DOM REFERENCES
-  // ------------------------------------------------------------
-  const DOM = {
-    viewport: document.getElementById('game-viewport'),
-    bgFar: document.getElementById('bg-far'),
-    bgRestored: document.getElementById('bg-restored'),
-    riftOverlay: document.getElementById('reality-rift-overlay'),
-    fxCanvas: document.getElementById('fx-canvas'),
-    strangeRig: document.getElementById('strange-rig'),
-    relicStage: document.getElementById('relic-stage'),
-    activeRelicName: document.getElementById('active-relic-name'),
-    timelineTrack: document.getElementById('timeline-track'),
-    timelineHead: document.getElementById('timeline-head'),
-    timelineWindowZone: document.getElementById('timeline-window-zone'),
-    timeStateLabel: document.getElementById('time-state-label'),
-    eyeIris: document.getElementById('eye-iris'),
-    exposureAlert: document.getElementById('exposure-alert'),
-    progressText: document.getElementById('progress-text'),
-    keyQ: document.getElementById('key-q'),
-    keyE: document.getElementById('key-e'),
-    keyPause: document.getElementById('key-pause'),
-    storyModal: document.getElementById('story-modal'),
-    modalContinueBtn: document.getElementById('modal-continue-btn'),
-    bugWindowToggle: document.getElementById('bug-window-toggle'),
-    bugWindow: document.getElementById('bug-window'),
-    solveBugBtn: document.getElementById('solve-bug-btn'),
-    relicToast: document.getElementById('relic-toast'),
-    toastIcon: document.getElementById('toast-icon'),
-    toastTitle: document.getElementById('toast-title'),
-    toastDesc: document.getElementById('toast-desc'),
-    victoryModal: document.getElementById('victory-modal'),
-    btnReplay: document.getElementById('btn-replay'),
-    // Relic containers
-    relicVase: document.getElementById('relic-vase'),
-    relicClock: document.getElementById('relic-clock'),
-    relicOrb: document.getElementById('relic-orb'),
-    relicFinaleAltar: document.getElementById('relic-finale-altar')
-  };
+      // ------------------------------------------------------------
+      // DOM REFERENCES
+      // ------------------------------------------------------------
+      const DOM = {
+        viewport: document.getElementById('game-viewport'),
+        bgFar: document.getElementById('bg-far'),
+        bgRestored: document.getElementById('bg-restored'),
+        riftOverlay: document.getElementById('reality-rift-overlay'),
+        fxCanvas: document.getElementById('fx-canvas'),
+        strangeRig: document.getElementById('strange-rig'),
+        relicStage: document.getElementById('relic-stage'),
+        activeRelicName: document.getElementById('active-relic-name'),
+        timelineTrack: document.getElementById('timeline-track'),
+        timelineHead: document.getElementById('timeline-head'),
+        timelineWindowZone: document.getElementById('timeline-window-zone'),
+        timeStateLabel: document.getElementById('time-state-label'),
+        eyeIris: document.getElementById('eye-iris'),
+        exposureAlert: document.getElementById('exposure-alert'),
+        progressText: document.getElementById('progress-text'),
+        keyQ: document.getElementById('key-q'),
+        keyE: document.getElementById('key-e'),
+        keyPause: document.getElementById('key-pause'),
+        storyModal: document.getElementById('story-modal'),
+        modalContinueBtn: document.getElementById('modal-continue-btn'),
+        bugWindowToggle: document.getElementById('bug-window-toggle'),
+        bugWindow: document.getElementById('bug-window'),
+        solveBugBtn: document.getElementById('solve-bug-btn'),
+        relicToast: document.getElementById('relic-toast'),
+        toastIcon: document.getElementById('toast-icon'),
+        toastTitle: document.getElementById('toast-title'),
+        toastDesc: document.getElementById('toast-desc'),
+        victoryModal: document.getElementById('victory-modal'),
+        btnReplay: document.getElementById('btn-replay'),
+        // Relic containers
+        relicVase: document.getElementById('relic-vase'),
+        relicClock: document.getElementById('relic-clock'),
+        relicOrb: document.getElementById('relic-orb'),
+        relicFinaleAltar: document.getElementById('relic-finale-altar')
+      };
 
-  // ------------------------------------------------------------
-  // MASSIVE & SPECTACULAR PARTICLE & SHADER SYSTEM (Canvas 2D)
-  // ------------------------------------------------------------
-  const fx = {
-    ctx: DOM.fxCanvas.getContext('2d'),
-    width: 0,
-    height: 0,
-    particles: [],
-    shockwaves: [],
-    lightningArcs: [],
-    beams: [],
+      // ------------------------------------------------------------
+      // MASSIVE & SPECTACULAR PARTICLE & SHADER SYSTEM (Canvas 2D)
+      // ------------------------------------------------------------
+      const fx = {
+        ctx: DOM.fxCanvas.getContext('2d'),
+        width: 0,
+        height: 0,
+        particles: [],
+        shockwaves: [],
+        lightningArcs: [],
+        beams: [],
 
-    init() {
-      this.resize();
-      window.addEventListener('resize', () => this.resize());
-    },
+        init() {
+          this.resize();
+          window.addEventListener('resize', () => this.resize());
+        },
 
-    resize() {
-      const rect = DOM.viewport.getBoundingClientRect();
-      this.width = DOM.fxCanvas.width = rect.width;
-      this.height = DOM.fxCanvas.height = rect.height;
-    },
+        resize() {
+          const rect = DOM.viewport.getBoundingClientRect();
+          this.width = DOM.fxCanvas.width = rect.width;
+          this.height = DOM.fxCanvas.height = rect.height;
+        },
 
-    // Massive stream of temporal particles mapped to Strange's hands and Eye of Agamotto
-    spawnTimeParticles(direction, color) {
-      const strangeRect = DOM.strangeRig.getBoundingClientRect();
-      const viewRect = DOM.viewport.getBoundingClientRect();
+        // Massive stream of temporal particles mapped to Strange's hands and Eye of Agamotto
+        spawnTimeParticles(direction, color) {
+          const strangeRect = DOM.strangeRig.getBoundingClientRect();
+          const viewRect = DOM.viewport.getBoundingClientRect();
 
-      // Precision mapping to Doctor Strange's hero anatomy:
-      // 1. Eye of Agamotto on chest (55.2%, 31.3%)
-      const eyeX = (strangeRect.left + strangeRect.width * 0.552) - viewRect.left;
-      const eyeY = (strangeRect.top + strangeRect.height * 0.313) - viewRect.top;
+          // Precision mapping to Doctor Strange's hero anatomy:
+          // 1. Eye of Agamotto on chest (55.2%, 31.3%)
+          const eyeX = (strangeRect.left + strangeRect.width * 0.552) - viewRect.left;
+          const eyeY = (strangeRect.top + strangeRect.height * 0.313) - viewRect.top;
 
-      // 2. Right forward casting palm (30.2%, 44.8%)
-      const rightHandX = (strangeRect.left + strangeRect.width * 0.302) - viewRect.left;
-      const rightHandY = (strangeRect.top + strangeRect.height * 0.448) - viewRect.top;
+          // 2. Right forward casting palm (30.2%, 44.8%)
+          const rightHandX = (strangeRect.left + strangeRect.width * 0.302) - viewRect.left;
+          const rightHandY = (strangeRect.top + strangeRect.height * 0.448) - viewRect.top;
 
-      // 3. Left raised sling-ring mudra (69.8%, 13.8%)
-      const leftHandX = (strangeRect.left + strangeRect.width * 0.698) - viewRect.left;
-      const leftHandY = (strangeRect.top + strangeRect.height * 0.138) - viewRect.top;
+          // 3. Left raised sling-ring mudra (69.8%, 13.8%)
+          const leftHandX = (strangeRect.left + strangeRect.width * 0.698) - viewRect.left;
+          const leftHandY = (strangeRect.top + strangeRect.height * 0.138) - viewRect.top;
 
-      const relicRect = DOM.relicStage.getBoundingClientRect();
-      const targetX = (relicRect.left + relicRect.width * 0.5) - viewRect.left;
-      const targetY = (relicRect.top + relicRect.height * 0.45) - viewRect.top;
+          const relicRect = DOM.relicStage.getBoundingClientRect();
+          const targetX = (relicRect.left + relicRect.width * 0.5) - viewRect.left;
+          const targetY = (relicRect.top + relicRect.height * 0.45) - viewRect.top;
 
-      const origins = [
-        { x: eyeX, y: eyeY },
-        { x: rightHandX, y: rightHandY },
-        { x: leftHandX, y: leftHandY }
+          const origins = [
+            { x: eyeX, y: eyeY },
+            { x: rightHandX, y: rightHandY },
+            { x: leftHandX, y: leftHandY }
+          ];
+
+          // Spawn 5-8 particles per tick from hands and eye
+          const count = 5 + Math.floor(Math.random() * 4);
+          for (let k = 0; k < count; k++) {
+            const randOrig = origins[Math.floor(Math.random() * origins.length)];
+            const fromX = direction < 0 ? targetX + (Math.random() - 0.5) * 120 : randOrig.x;
+            const fromY = direction < 0 ? targetY + (Math.random() - 0.5) * 120 : randOrig.y;
+            const toX = direction < 0 ? randOrig.x : targetX + (Math.random() - 0.5) * 120;
+            const toY = direction < 0 ? randOrig.y : targetY + (Math.random() - 0.5) * 120;
+
+            this.particles.push({
+              x: fromX,
+              y: fromY,
+              startX: fromX,
+              startY: fromY,
+              targetX: toX,
+              targetY: toY,
+              progress: 0,
+              speed: 0.025 + Math.random() * 0.035,
+              size: 3 + Math.random() * 5,
+              color: color || '#00ff88',
+              curve: (Math.random() - 0.5) * 120,
+              tail: []
+            });
+          }
+
+          // Crackling temporal lightning arcs between casting hands and relic fragments
+          if (Math.random() < 0.35) {
+            this.lightningArcs.push({
+              x1: rightHandX + (Math.random() - 0.5) * 25,
+              y1: rightHandY + (Math.random() - 0.5) * 25,
+              x2: targetX + (Math.random() - 0.5) * 140,
+              y2: targetY + (Math.random() - 0.5) * 140,
+              color: color || '#00ff88',
+              life: 6
+            });
+          }
+        },
+
+        // Massive Nova Shockwave Burst on Element Collection
+        spawnNovaShockwave(x, y, color) {
+          // 1. Expanding shockwave ring
+          this.shockwaves.push({
+            x: x,
+            y: y,
+            radius: 10,
+            maxRadius: 280,
+            color: color,
+            alpha: 1.0,
+            lineWidth: 8
+          });
+
+          // 2. Exploding sparks
+          for (let i = 0; i < 70; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 4 + Math.random() * 12;
+            this.particles.push({
+              x: x,
+              y: y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              isRadial: true,
+              size: 3 + Math.random() * 5,
+              color: color,
+              alpha: 1.0,
+              decay: 0.02 + Math.random() * 0.025
+            });
+          }
+
+          // Screen shake
+          state.screenShakeTimer = 18;
+        },
+
+        updateAndRender() {
+          this.ctx.clearRect(0, 0, this.width, this.height);
+
+          const strangeRect = DOM.strangeRig.getBoundingClientRect();
+          const viewRect = DOM.viewport.getBoundingClientRect();
+
+          // Precision mapping to Doctor Strange's hero anatomy:
+          const eyeX = (strangeRect.left + strangeRect.width * 0.552) - viewRect.left;
+          const eyeY = (strangeRect.top + strangeRect.height * 0.313) - viewRect.top;
+
+          const rightHandX = (strangeRect.left + strangeRect.width * 0.302) - viewRect.left;
+          const rightHandY = (strangeRect.top + strangeRect.height * 0.448) - viewRect.top;
+
+          const leftHandX = (strangeRect.left + strangeRect.width * 0.698) - viewRect.left;
+          const leftHandY = (strangeRect.top + strangeRect.height * 0.138) - viewRect.top;
+
+          const relicRect = DOM.relicStage.getBoundingClientRect();
+          const targetX = (relicRect.left + relicRect.width * 0.5) - viewRect.left;
+          const targetY = (relicRect.top + relicRect.height * 0.45) - viewRect.top;
+
+          // Draw Agamotto and Hand Magic Beams connecting Strange to Relic when reversing/forwarding
+          if (state.isReversing || state.isForwarding || (!state.isPaused && state.phase.startsWith('RELIC_'))) {
+            const beamColor = state.isReversing ? '#00ff88' : '#f5c452';
+            this.ctx.save();
+
+            // 1. Concentrated laser beam from Eye of Agamotto
+            this.ctx.beginPath();
+            this.ctx.moveTo(eyeX, eyeY);
+            this.ctx.lineTo(targetX, targetY);
+            this.ctx.strokeStyle = beamColor;
+            this.ctx.shadowColor = beamColor;
+            this.ctx.shadowBlur = 35;
+            this.ctx.lineWidth = 6 + Math.sin(performance.now() * 0.015) * 3;
+            this.ctx.globalAlpha = 0.6 + Math.random() * 0.3;
+            this.ctx.stroke();
+
+            // 2. Arcane stream from right forward casting hand
+            this.ctx.beginPath();
+            this.ctx.moveTo(rightHandX, rightHandY);
+            this.ctx.quadraticCurveTo(
+              (rightHandX + targetX) * 0.5,
+              (rightHandY + targetY) * 0.5 - 55,
+              targetX,
+              targetY
+            );
+            this.ctx.strokeStyle = '#3df0d5';
+            this.ctx.shadowColor = '#00ff88';
+            this.ctx.shadowBlur = 25;
+            this.ctx.lineWidth = 3.5 + Math.sin(performance.now() * 0.02) * 2;
+            this.ctx.globalAlpha = 0.55 + Math.random() * 0.25;
+            this.ctx.stroke();
+
+            // Inner laser core
+            this.ctx.beginPath();
+            this.ctx.moveTo(eyeX, eyeY);
+            this.ctx.lineTo(targetX, targetY);
+            this.ctx.strokeStyle = '#ffffff';
+            this.ctx.lineWidth = 2;
+            this.ctx.globalAlpha = 0.85;
+            this.ctx.stroke();
+            this.ctx.restore();
+          }
+
+          // Update & Render Lightning Arcs
+          for (let i = this.lightningArcs.length - 1; i >= 0; i--) {
+            const arc = this.lightningArcs[i];
+            arc.life--;
+            if (arc.life <= 0) {
+              this.lightningArcs.splice(i, 1);
+              continue;
+            }
+            this.ctx.save();
+            this.ctx.beginPath();
+            this.ctx.moveTo(arc.x1, arc.y1);
+            const midX = (arc.x1 + arc.x2) * 0.5 + (Math.random() - 0.5) * 30;
+            const midY = (arc.y1 + arc.y2) * 0.5 + (Math.random() - 0.5) * 30;
+            this.ctx.lineTo(midX, midY);
+            this.ctx.lineTo(arc.x2, arc.y2);
+            this.ctx.strokeStyle = '#ffffff';
+            this.ctx.shadowColor = arc.color;
+            this.ctx.shadowBlur = 20;
+            this.ctx.lineWidth = 2.5;
+            this.ctx.globalAlpha = (arc.life / 6);
+            this.ctx.stroke();
+            this.ctx.restore();
+          }
+
+          // Update & Render Shockwaves
+          for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            const sw = this.shockwaves[i];
+            sw.radius += 12;
+            sw.alpha -= 0.045;
+            if (sw.alpha <= 0 || sw.radius >= sw.maxRadius) {
+              this.shockwaves.splice(i, 1);
+              continue;
+            }
+            this.ctx.save();
+            this.ctx.beginPath();
+            this.ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+            this.ctx.strokeStyle = sw.color;
+            this.ctx.shadowColor = '#ffffff';
+            this.ctx.shadowBlur = 30;
+            this.ctx.lineWidth = sw.lineWidth * sw.alpha;
+            this.ctx.globalAlpha = sw.alpha;
+            this.ctx.stroke();
+            this.ctx.restore();
+          }
+
+          // Update & Render Particles
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+
+            if (p.isRadial) {
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vx *= 0.95;
+              p.vy *= 0.95;
+              p.alpha -= p.decay;
+              if (p.alpha <= 0) {
+                this.particles.splice(i, 1);
+                continue;
+              }
+              this.ctx.save();
+              this.ctx.beginPath();
+              this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+              this.ctx.fillStyle = p.color;
+              this.ctx.shadowColor = p.color;
+              this.ctx.shadowBlur = 18;
+              this.ctx.globalAlpha = p.alpha;
+              this.ctx.fill();
+              this.ctx.restore();
+              continue;
+            }
+
+            p.progress += p.speed;
+            if (p.progress >= 1.0) {
+              this.particles.splice(i, 1);
+              continue;
+            }
+
+            const midX = (p.startX + p.targetX) * 0.5;
+            const midY = (p.startY + p.targetY) * 0.5 + p.curve;
+            const t = p.progress;
+            const curX = (1 - t) * (1 - t) * p.startX + 2 * (1 - t) * t * midX + t * t * p.targetX;
+            const curY = (1 - t) * (1 - t) * p.startY + 2 * (1 - t) * t * midY + t * t * p.targetY;
+
+            this.ctx.save();
+            this.ctx.beginPath();
+            this.ctx.arc(curX, curY, p.size, 0, Math.PI * 2);
+            this.ctx.fillStyle = p.color;
+            this.ctx.shadowColor = p.color;
+            this.ctx.shadowBlur = 16;
+            this.ctx.globalAlpha = Math.sin(p.progress * Math.PI);
+            this.ctx.fill();
+            this.ctx.restore();
+          }
+
+          // Render energy beams in finale
+          if (this.beams.length > 0) {
+            for (const beam of this.beams) {
+              this.ctx.save();
+              this.ctx.beginPath();
+              this.ctx.moveTo(beam.x1, beam.y1);
+              this.ctx.lineTo(beam.x2, beam.y2);
+              this.ctx.strokeStyle = beam.color;
+              this.ctx.shadowColor = beam.color;
+              this.ctx.shadowBlur = 35;
+              this.ctx.lineWidth = 6 + Math.sin(performance.now() * 0.015) * 3;
+              this.ctx.globalAlpha = beam.alpha || 0.9;
+              this.ctx.stroke();
+
+              // Laser core
+              this.ctx.beginPath();
+              this.ctx.moveTo(beam.x1, beam.y1);
+              this.ctx.lineTo(beam.x2, beam.y2);
+              this.ctx.strokeStyle = '#ffffff';
+              this.ctx.lineWidth = 2.5;
+              this.ctx.stroke();
+              this.ctx.restore();
+            }
+          }
+        }
+      };
+
+      // ------------------------------------------------------------
+      // RELIC 1: GRAND ANCIENT VASE SHARDS (280x400 Authentic Cutouts)
+      // ------------------------------------------------------------
+      const vaseShardsConfig = [
+        // 0: Rim / Top Neck - hovers high in window, falls backward when broken
+        { expX: 0, expY: -115, expRot: 28, expZ: 70, windowY: -75 },
+        // 1: Upper Left Shoulder - floats outward
+        { expX: -75, expY: -65, expRot: -38, expZ: 50, windowY: -45 },
+        // 2: Upper Right Shoulder - floats outward
+        { expX: 75, expY: -60, expRot: 35, expZ: 50, windowY: -45 },
+        // 3: Mid Body Left - tilts down onto altar
+        { expX: -85, expY: 40, expRot: -48, expZ: 25, windowY: 0 },
+        // 4: Mid Body Right - tilts down onto altar
+        { expX: 90, expY: 35, expRot: 45, expZ: -25, windowY: 0 },
+        // 5: Lower Body Left - slides on altar surface
+        { expX: -55, expY: 65, expRot: -22, expZ: 15, windowY: 0 },
+        // 6: Lower Body Right - slides on altar surface
+        { expX: 60, expY: 65, expRot: 28, expZ: -15, windowY: 0 },
+        // 7: Pedestal Foot Base - stays anchored on the altar
+        { expX: 0, expY: 18, expRot: 0, expZ: 0, windowY: 0 }
       ];
 
-      // Spawn 5-8 particles per tick from hands and eye
-      const count = 5 + Math.floor(Math.random() * 4);
-      for (let k = 0; k < count; k++) {
-        const randOrig = origins[Math.floor(Math.random() * origins.length)];
-        const fromX = direction < 0 ? targetX + (Math.random() - 0.5) * 120 : randOrig.x;
-        const fromY = direction < 0 ? targetY + (Math.random() - 0.5) * 120 : randOrig.y;
-        const toX = direction < 0 ? randOrig.x : targetX + (Math.random() - 0.5) * 120;
-        const toY = direction < 0 ? randOrig.y : targetY + (Math.random() - 0.5) * 120;
-
-        this.particles.push({
-          x: fromX,
-          y: fromY,
-          startX: fromX,
-          startY: fromY,
-          targetX: toX,
-          targetY: toY,
-          progress: 0,
-          speed: 0.025 + Math.random() * 0.035,
-          size: 3 + Math.random() * 5,
-          color: color || '#00ff88',
-          curve: (Math.random() - 0.5) * 120,
-          tail: []
+      function buildVaseShards() {
+        const container = document.getElementById('vase-shards');
+        container.innerHTML = '';
+        vaseShardsConfig.forEach((cfg, idx) => {
+          const el = document.createElement('div');
+          el.className = 'vase-shard-piece';
+          el.id = `v-shard-${idx}`;
+          el.style.backgroundImage = `url('assets/relics/vase_grand_shard_${idx}.png')`;
+          container.appendChild(el);
         });
       }
 
-      // Crackling temporal lightning arcs between casting hands and relic fragments
-      if (Math.random() < 0.35) {
-        this.lightningArcs.push({
-          x1: rightHandX + (Math.random() - 0.5) * 25,
-          y1: rightHandY + (Math.random() - 0.5) * 25,
-          x2: targetX + (Math.random() - 0.5) * 140,
-          y2: targetY + (Math.random() - 0.5) * 140,
-          color: color || '#00ff88',
-          life: 6
-        });
-      }
-    },
+      // ------------------------------------------------------------
+      // RELIC 2: GRAND MAGICAL CLOCK (360x360 Astronomical Face & Cogs)
+      // ------------------------------------------------------------
+      const clockCogsConfig = [
+        { id: 'cog-large', file: 'clock_cog_large.png', size: 105, x: -45, y: 35, expX: -125, expY: -65, ratio: 1.5 },
+        { id: 'cog-med', file: 'clock_cog_med.png', size: 80, x: 275, y: 15, expX: 135, expY: -75, ratio: -2.2 },
+        { id: 'cog-small', file: 'clock_cog_small.png', size: 62, x: 285, y: 245, expX: 140, expY: 95, ratio: 3.0 },
+        { id: 'cog-pinion', file: 'clock_cog_pinion.png', size: 48, x: -30, y: 235, expX: -115, expY: 90, ratio: -3.8 }
+      ];
 
-    // Massive Nova Shockwave Burst on Element Collection
-    spawnNovaShockwave(x, y, color) {
-      // 1. Expanding shockwave ring
-      this.shockwaves.push({
-        x: x,
-        y: y,
-        radius: 10,
-        maxRadius: 280,
-        color: color,
-        alpha: 1.0,
-        lineWidth: 8
-      });
-
-      // 2. Exploding sparks
-      for (let i = 0; i < 70; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 4 + Math.random() * 12;
-        this.particles.push({
-          x: x,
-          y: y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          isRadial: true,
-          size: 3 + Math.random() * 5,
-          color: color,
-          alpha: 1.0,
-          decay: 0.02 + Math.random() * 0.025
+      function buildClockCogs() {
+        const container = document.getElementById('clock-gears');
+        container.innerHTML = '';
+        clockCogsConfig.forEach((cfg, idx) => {
+          const el = document.createElement('div');
+          el.className = 'clock-cog-piece';
+          el.id = `c-cog-${idx}`;
+          el.style.width = cfg.size + 'px';
+          el.style.height = cfg.size + 'px';
+          el.style.left = cfg.x + 'px';
+          el.style.top = cfg.y + 'px';
+          el.style.backgroundImage = `url('assets/relics/${cfg.file}')`;
+          container.appendChild(el);
         });
       }
 
-      // Screen shake
-      state.screenShakeTimer = 18;
-    },
+      // ------------------------------------------------------------
+      // RELIC 3: GRAND COSMIC ORB (Thick Crystal Prism Shell)
+      // ------------------------------------------------------------
+      const orbFacetsConfig = [
+        { angle: 0, distExp: 160, rotExp: 45 },
+        { angle: 45, distExp: 165, rotExp: -50 },
+        { angle: 90, distExp: 155, rotExp: 60 },
+        { angle: 135, distExp: 170, rotExp: -40 },
+        { angle: 180, distExp: 160, rotExp: 55 },
+        { angle: 225, distExp: 165, rotExp: -65 },
+        { angle: 270, distExp: 155, rotExp: 45 },
+        { angle: 315, distExp: 170, rotExp: -55 }
+      ];
 
-    updateAndRender() {
-      this.ctx.clearRect(0, 0, this.width, this.height);
-
-      const strangeRect = DOM.strangeRig.getBoundingClientRect();
-      const viewRect = DOM.viewport.getBoundingClientRect();
-
-      // Precision mapping to Doctor Strange's hero anatomy:
-      const eyeX = (strangeRect.left + strangeRect.width * 0.552) - viewRect.left;
-      const eyeY = (strangeRect.top + strangeRect.height * 0.313) - viewRect.top;
-
-      const rightHandX = (strangeRect.left + strangeRect.width * 0.302) - viewRect.left;
-      const rightHandY = (strangeRect.top + strangeRect.height * 0.448) - viewRect.top;
-
-      const leftHandX = (strangeRect.left + strangeRect.width * 0.698) - viewRect.left;
-      const leftHandY = (strangeRect.top + strangeRect.height * 0.138) - viewRect.top;
-
-      const relicRect = DOM.relicStage.getBoundingClientRect();
-      const targetX = (relicRect.left + relicRect.width * 0.5) - viewRect.left;
-      const targetY = (relicRect.top + relicRect.height * 0.45) - viewRect.top;
-
-      // Draw Agamotto and Hand Magic Beams connecting Strange to Relic when reversing/forwarding
-      if (state.isReversing || state.isForwarding || (!state.isPaused && state.phase.startsWith('RELIC_'))) {
-        const beamColor = state.isReversing ? '#00ff88' : '#f5c452';
-        this.ctx.save();
-
-        // 1. Concentrated laser beam from Eye of Agamotto
-        this.ctx.beginPath();
-        this.ctx.moveTo(eyeX, eyeY);
-        this.ctx.lineTo(targetX, targetY);
-        this.ctx.strokeStyle = beamColor;
-        this.ctx.shadowColor = beamColor;
-        this.ctx.shadowBlur = 35;
-        this.ctx.lineWidth = 6 + Math.sin(performance.now() * 0.015) * 3;
-        this.ctx.globalAlpha = 0.6 + Math.random() * 0.3;
-        this.ctx.stroke();
-
-        // 2. Arcane stream from right forward casting hand
-        this.ctx.beginPath();
-        this.ctx.moveTo(rightHandX, rightHandY);
-        this.ctx.quadraticCurveTo(
-          (rightHandX + targetX) * 0.5,
-          (rightHandY + targetY) * 0.5 - 55,
-          targetX,
-          targetY
-        );
-        this.ctx.strokeStyle = '#3df0d5';
-        this.ctx.shadowColor = '#00ff88';
-        this.ctx.shadowBlur = 25;
-        this.ctx.lineWidth = 3.5 + Math.sin(performance.now() * 0.02) * 2;
-        this.ctx.globalAlpha = 0.55 + Math.random() * 0.25;
-        this.ctx.stroke();
-
-        // Inner laser core
-        this.ctx.beginPath();
-        this.ctx.moveTo(eyeX, eyeY);
-        this.ctx.lineTo(targetX, targetY);
-        this.ctx.strokeStyle = '#ffffff';
-        this.ctx.lineWidth = 2;
-        this.ctx.globalAlpha = 0.85;
-        this.ctx.stroke();
-        this.ctx.restore();
+      function buildOrbFacets() {
+        const container = document.getElementById('orb-facets');
+        container.innerHTML = '';
+        orbFacetsConfig.forEach((cfg, idx) => {
+          const el = document.createElement('div');
+          el.className = 'orb-facet-piece';
+          el.id = `o-facet-${idx}`;
+          el.style.backgroundImage = `url('assets/relics/orb_grand_prism_${idx}.png')`;
+          el.style.left = '55px';
+          el.style.top = '55px';
+          container.appendChild(el);
+        });
       }
 
-      // Update & Render Lightning Arcs
-      for (let i = this.lightningArcs.length - 1; i >= 0; i--) {
-        const arc = this.lightningArcs[i];
-        arc.life--;
-        if (arc.life <= 0) {
-          this.lightningArcs.splice(i, 1);
-          continue;
-        }
-        this.ctx.save();
-        this.ctx.beginPath();
-        this.ctx.moveTo(arc.x1, arc.y1);
-        const midX = (arc.x1 + arc.x2) * 0.5 + (Math.random() - 0.5) * 30;
-        const midY = (arc.y1 + arc.y2) * 0.5 + (Math.random() - 0.5) * 30;
-        this.ctx.lineTo(midX, midY);
-        this.ctx.lineTo(arc.x2, arc.y2);
-        this.ctx.strokeStyle = '#ffffff';
-        this.ctx.shadowColor = arc.color;
-        this.ctx.shadowBlur = 20;
-        this.ctx.lineWidth = 2.5;
-        this.ctx.globalAlpha = (arc.life / 6);
-        this.ctx.stroke();
-        this.ctx.restore();
-      }
+      // ------------------------------------------------------------
+      // TIMELINE VISUAL INTERPOLATION (0.0 Past -> 1.0 Present)
+      // ------------------------------------------------------------
+      function updateRelicVisuals(t) {
+        const relic = CONFIG.relics[state.currentRelicIndex];
+        if (!relic) return;
 
-      // Update & Render Shockwaves
-      for (let i = this.shockwaves.length - 1; i >= 0; i--) {
-        const sw = this.shockwaves[i];
-        sw.radius += 12;
-        sw.alpha -= 0.045;
-        if (sw.alpha <= 0 || sw.radius >= sw.maxRadius) {
-          this.shockwaves.splice(i, 1);
-          continue;
-        }
-        this.ctx.save();
-        this.ctx.beginPath();
-        this.ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-        this.ctx.strokeStyle = sw.color;
-        this.ctx.shadowColor = '#ffffff';
-        this.ctx.shadowBlur = 30;
-        this.ctx.lineWidth = sw.lineWidth * sw.alpha;
-        this.ctx.globalAlpha = sw.alpha;
-        this.ctx.stroke();
-        this.ctx.restore();
-      }
+        // Check if within window
+        const inWindow = (t >= relic.windowMin && t <= relic.windowMax);
+        const collectible = document.getElementById(relic.collectibleId);
 
-      // Update & Render Particles
-      for (let i = this.particles.length - 1; i >= 0; i--) {
-        const p = this.particles[i];
-
-        if (p.isRadial) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vx *= 0.95;
-          p.vy *= 0.95;
-          p.alpha -= p.decay;
-          if (p.alpha <= 0) {
-            this.particles.splice(i, 1);
-            continue;
+        if (state.collected[relic.id]) {
+          if (collectible) {
+            collectible.classList.remove('in-window');
+            collectible.classList.add('collected');
           }
-          this.ctx.save();
-          this.ctx.beginPath();
-          this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          this.ctx.fillStyle = p.color;
-          this.ctx.shadowColor = p.color;
-          this.ctx.shadowBlur = 18;
-          this.ctx.globalAlpha = p.alpha;
-          this.ctx.fill();
-          this.ctx.restore();
-          continue;
-        }
-
-        p.progress += p.speed;
-        if (p.progress >= 1.0) {
-          this.particles.splice(i, 1);
-          continue;
-        }
-
-        const midX = (p.startX + p.targetX) * 0.5;
-        const midY = (p.startY + p.targetY) * 0.5 + p.curve;
-        const t = p.progress;
-        const curX = (1 - t) * (1 - t) * p.startX + 2 * (1 - t) * t * midX + t * t * p.targetX;
-        const curY = (1 - t) * (1 - t) * p.startY + 2 * (1 - t) * t * midY + t * t * p.targetY;
-
-        this.ctx.save();
-        this.ctx.beginPath();
-        this.ctx.arc(curX, curY, p.size, 0, Math.PI * 2);
-        this.ctx.fillStyle = p.color;
-        this.ctx.shadowColor = p.color;
-        this.ctx.shadowBlur = 16;
-        this.ctx.globalAlpha = Math.sin(p.progress * Math.PI);
-        this.ctx.fill();
-        this.ctx.restore();
-      }
-
-      // Render energy beams in finale
-      if (this.beams.length > 0) {
-        for (const beam of this.beams) {
-          this.ctx.save();
-          this.ctx.beginPath();
-          this.ctx.moveTo(beam.x1, beam.y1);
-          this.ctx.lineTo(beam.x2, beam.y2);
-          this.ctx.strokeStyle = beam.color;
-          this.ctx.shadowColor = beam.color;
-          this.ctx.shadowBlur = 35;
-          this.ctx.lineWidth = 6 + Math.sin(performance.now() * 0.015) * 3;
-          this.ctx.globalAlpha = beam.alpha || 0.9;
-          this.ctx.stroke();
-
-          // Laser core
-          this.ctx.beginPath();
-          this.ctx.moveTo(beam.x1, beam.y1);
-          this.ctx.lineTo(beam.x2, beam.y2);
-          this.ctx.strokeStyle = '#ffffff';
-          this.ctx.lineWidth = 2.5;
-          this.ctx.stroke();
-          this.ctx.restore();
-        }
-      }
-    }
-  };
-
-  // ------------------------------------------------------------
-  // RELIC 1: GRAND ANCIENT VASE SHARDS (280x400 Authentic Cutouts)
-  // ------------------------------------------------------------
-  const vaseShardsConfig = [
-    // 0: Rim / Top Neck - hovers high in window, falls backward when broken
-    { expX: 0, expY: -115, expRot: 28, expZ: 70, windowY: -75 },
-    // 1: Upper Left Shoulder - floats outward
-    { expX: -75, expY: -65, expRot: -38, expZ: 50, windowY: -45 },
-    // 2: Upper Right Shoulder - floats outward
-    { expX: 75, expY: -60, expRot: 35, expZ: 50, windowY: -45 },
-    // 3: Mid Body Left - tilts down onto altar
-    { expX: -85, expY: 40, expRot: -48, expZ: 25, windowY: 0 },
-    // 4: Mid Body Right - tilts down onto altar
-    { expX: 90, expY: 35, expRot: 45, expZ: -25, windowY: 0 },
-    // 5: Lower Body Left - slides on altar surface
-    { expX: -55, expY: 65, expRot: -22, expZ: 15, windowY: 0 },
-    // 6: Lower Body Right - slides on altar surface
-    { expX: 60, expY: 65, expRot: 28, expZ: -15, windowY: 0 },
-    // 7: Pedestal Foot Base - stays anchored on the altar
-    { expX: 0, expY: 18, expRot: 0, expZ: 0, windowY: 0 }
-  ];
-
-  function buildVaseShards() {
-    const container = document.getElementById('vase-shards');
-    container.innerHTML = '';
-    vaseShardsConfig.forEach((cfg, idx) => {
-      const el = document.createElement('div');
-      el.className = 'vase-shard-piece';
-      el.id = `v-shard-${idx}`;
-      el.style.backgroundImage = `url('assets/relics/vase_grand_shard_${idx}.png')`;
-      container.appendChild(el);
-    });
-  }
-
-  // ------------------------------------------------------------
-  // RELIC 2: GRAND MAGICAL CLOCK (360x360 Astronomical Face & Cogs)
-  // ------------------------------------------------------------
-  const clockCogsConfig = [
-    { id: 'cog-large', file: 'clock_cog_large.png', size: 105, x: -45, y: 35, expX: -125, expY: -65, ratio: 1.5 },
-    { id: 'cog-med', file: 'clock_cog_med.png', size: 80, x: 275, y: 15, expX: 135, expY: -75, ratio: -2.2 },
-    { id: 'cog-small', file: 'clock_cog_small.png', size: 62, x: 285, y: 245, expX: 140, expY: 95, ratio: 3.0 },
-    { id: 'cog-pinion', file: 'clock_cog_pinion.png', size: 48, x: -30, y: 235, expX: -115, expY: 90, ratio: -3.8 }
-  ];
-
-  function buildClockCogs() {
-    const container = document.getElementById('clock-gears');
-    container.innerHTML = '';
-    clockCogsConfig.forEach((cfg, idx) => {
-      const el = document.createElement('div');
-      el.className = 'clock-cog-piece';
-      el.id = `c-cog-${idx}`;
-      el.style.width = cfg.size + 'px';
-      el.style.height = cfg.size + 'px';
-      el.style.left = cfg.x + 'px';
-      el.style.top = cfg.y + 'px';
-      el.style.backgroundImage = `url('assets/relics/${cfg.file}')`;
-      container.appendChild(el);
-    });
-  }
-
-  // ------------------------------------------------------------
-  // RELIC 3: GRAND COSMIC ORB (Thick Crystal Prism Shell)
-  // ------------------------------------------------------------
-  const orbFacetsConfig = [
-    { angle: 0, distExp: 160, rotExp: 45 },
-    { angle: 45, distExp: 165, rotExp: -50 },
-    { angle: 90, distExp: 155, rotExp: 60 },
-    { angle: 135, distExp: 170, rotExp: -40 },
-    { angle: 180, distExp: 160, rotExp: 55 },
-    { angle: 225, distExp: 165, rotExp: -65 },
-    { angle: 270, distExp: 155, rotExp: 45 },
-    { angle: 315, distExp: 170, rotExp: -55 }
-  ];
-
-  function buildOrbFacets() {
-    const container = document.getElementById('orb-facets');
-    container.innerHTML = '';
-    orbFacetsConfig.forEach((cfg, idx) => {
-      const el = document.createElement('div');
-      el.className = 'orb-facet-piece';
-      el.id = `o-facet-${idx}`;
-      el.style.backgroundImage = `url('assets/relics/orb_grand_prism_${idx}.png')`;
-      el.style.left = '55px';
-      el.style.top = '55px';
-      container.appendChild(el);
-    });
-  }
-
-  // ------------------------------------------------------------
-  // TIMELINE VISUAL INTERPOLATION (0.0 Past -> 1.0 Present)
-  // ------------------------------------------------------------
-  function updateRelicVisuals(t) {
-    const relic = CONFIG.relics[state.currentRelicIndex];
-    if (!relic) return;
-
-    // Check if within window
-    const inWindow = (t >= relic.windowMin && t <= relic.windowMax);
-    const collectible = document.getElementById(relic.collectibleId);
-
-    if (state.collected[relic.id]) {
-      if (collectible) {
-        collectible.classList.remove('in-window');
-        collectible.classList.add('collected');
-      }
-      DOM.exposureAlert.classList.add('hidden');
-      DOM.strangeRig.classList.remove('window-open');
-    } else {
-      if (collectible) {
-        if (inWindow) {
-          collectible.classList.add('in-window');
-          DOM.exposureAlert.classList.remove('hidden');
-          DOM.strangeRig.classList.add('window-open');
-        } else {
-          collectible.classList.remove('in-window');
           DOM.exposureAlert.classList.add('hidden');
           DOM.strangeRig.classList.remove('window-open');
-        }
-      }
-    }
-
-    const wMin = relic.windowMin;
-    const wMax = relic.windowMax;
-
-    // RELIC 1: GRAND ANCIENT VASE
-    if (relic.id === 'crystal') {
-      vaseShardsConfig.forEach((cfg, idx) => {
-        const el = document.getElementById(`v-shard-${idx}`);
-        if (!el) return;
-
-        let curX, curY, curRot, curZ;
-
-        if (t <= wMin) {
-          // Deep Past: Fully intact vase!
-          curX = 0;
-          curY = 0;
-          curRot = 0;
-          curZ = 0;
-        } else if (t <= wMax) {
-          // Window: Neck hovers open high, revealing the glowing Time Crystal!
-          const wFactor = (t - wMin) / (wMax - wMin);
-          curX = cfg.expX * 0.35 * wFactor;
-          curY = cfg.windowY * (0.6 + wFactor * 0.4);
-          curRot = cfg.expRot * 0.35 * wFactor;
-          curZ = cfg.expZ * 0.35 * wFactor;
         } else {
-          // Destroyed Present: Shards tumbled across the altar table
-          const dFactor = (t - wMax) / (1.0 - wMax);
-          curX = cfg.expX * 0.35 + (cfg.expX - cfg.expX * 0.35) * dFactor;
-          curY = cfg.windowY * 1.0 + (cfg.expY - cfg.windowY) * dFactor;
-          curRot = cfg.expRot * 0.35 + (cfg.expRot - cfg.expRot * 0.35) * dFactor;
-          curZ = cfg.expZ * dFactor;
+          if (collectible) {
+            if (inWindow) {
+              collectible.classList.add('in-window');
+              DOM.exposureAlert.classList.remove('hidden');
+              DOM.strangeRig.classList.add('window-open');
+            } else {
+              collectible.classList.remove('in-window');
+              DOM.exposureAlert.classList.add('hidden');
+              DOM.strangeRig.classList.remove('window-open');
+            }
+          }
         }
 
-        el.style.transform = `translate3d(${curX}px, ${curY}px, ${curZ}px) rotate(${curRot}deg)`;
-      });
-    }
+        const wMin = relic.windowMin;
+        const wMax = relic.windowMax;
 
-    // RELIC 2: GRAND MAGICAL CLOCK
-    else if (relic.id === 'gear') {
-      const hourHand = document.querySelector('.hour-hand');
-      const minuteHand = document.querySelector('.minute-hand');
+        // RELIC 1: GRAND ANCIENT VASE
+        if (relic.id === 'crystal') {
+          vaseShardsConfig.forEach((cfg, idx) => {
+            const el = document.getElementById(`v-shard-${idx}`);
+            if (!el) return;
 
-      // Hands sweep backwards as time rewinds
-      const hourDeg = (t * 720);
-      const minDeg = (t * 4320);
-      if (hourHand) hourHand.style.transform = `rotate(${hourDeg}deg)`;
-      if (minuteHand) minuteHand.style.transform = `rotate(${minDeg}deg)`;
+            let curX, curY, curRot, curZ;
 
-      // Gears rotate in interlocking alternating ratios
-      clockCogsConfig.forEach((cfg, idx) => {
-        const el = document.getElementById(`c-cog-${idx}`);
-        if (!el) return;
-        const factor = Math.min(Math.max((t - 0.25) / 0.75, 0), 1);
-        const curX = cfg.expX * factor;
-        const curY = cfg.expY * factor;
-        const curRot = (t * 360 * cfg.ratio);
-        el.style.transform = `translate3d(${curX}px, ${curY}px, 0) rotate(${curRot}deg)`;
-      });
-    }
+            if (t <= wMin) {
+              // Deep Past: Fully intact vase!
+              curX = 0;
+              curY = 0;
+              curRot = 0;
+              curZ = 0;
+            } else if (t <= wMax) {
+              // Window: Neck hovers open high, revealing the glowing Time Crystal!
+              const wFactor = (t - wMin) / (wMax - wMin);
+              curX = cfg.expX * 0.35 * wFactor;
+              curY = cfg.windowY * (0.6 + wFactor * 0.4);
+              curRot = cfg.expRot * 0.35 * wFactor;
+              curZ = cfg.expZ * 0.35 * wFactor;
+            } else {
+              // Destroyed Present: Shards tumbled across the altar table
+              const dFactor = (t - wMax) / (1.0 - wMax);
+              curX = cfg.expX * 0.35 + (cfg.expX - cfg.expX * 0.35) * dFactor;
+              curY = cfg.windowY * 1.0 + (cfg.expY - cfg.windowY) * dFactor;
+              curRot = cfg.expRot * 0.35 + (cfg.expRot - cfg.expRot * 0.35) * dFactor;
+              curZ = cfg.expZ * dFactor;
+            }
 
-    // RELIC 3: GRAND COSMIC ORB
-    else if (relic.id === 'core') {
-      const singularity = document.querySelector('.orb-inner-singularity');
-      if (singularity) {
-        singularity.style.transform = `scale(${0.9 + (1 - t) * 0.35})`;
+            el.style.transform = `translate3d(${curX}px, ${curY}px, ${curZ}px) rotate(${curRot}deg)`;
+          });
+        }
+
+        // RELIC 2: GRAND MAGICAL CLOCK
+        else if (relic.id === 'gear') {
+          const hourHand = document.querySelector('.hour-hand');
+          const minuteHand = document.querySelector('.minute-hand');
+
+          // Hands sweep backwards as time rewinds
+          const hourDeg = (t * 720);
+          const minDeg = (t * 4320);
+          if (hourHand) hourHand.style.transform = `rotate(${hourDeg}deg)`;
+          if (minuteHand) minuteHand.style.transform = `rotate(${minDeg}deg)`;
+
+          // Gears rotate in interlocking alternating ratios
+          clockCogsConfig.forEach((cfg, idx) => {
+            const el = document.getElementById(`c-cog-${idx}`);
+            if (!el) return;
+            const factor = Math.min(Math.max((t - 0.25) / 0.75, 0), 1);
+            const curX = cfg.expX * factor;
+            const curY = cfg.expY * factor;
+            const curRot = (t * 360 * cfg.ratio);
+            el.style.transform = `translate3d(${curX}px, ${curY}px, 0) rotate(${curRot}deg)`;
+          });
+        }
+
+        // RELIC 3: GRAND COSMIC ORB
+        else if (relic.id === 'core') {
+          const singularity = document.querySelector('.orb-inner-singularity');
+          if (singularity) {
+            singularity.style.transform = `scale(${0.9 + (1 - t) * 0.35})`;
+          }
+
+          // 8 Prisms: t=0.0 (closed sphere, dist=0) -> window (open lotus, dist=55) -> t=1.0 (scattered, dist=165)
+          orbFacetsConfig.forEach((cfg, idx) => {
+            const el = document.getElementById(`o-facet-${idx}`);
+            if (!el) return;
+
+            let curDist, curRot;
+            if (t <= wMin) {
+              curDist = 10 * (t / wMin);
+              curRot = cfg.angle;
+            } else if (t <= wMax) {
+              const wFactor = (t - wMin) / (wMax - wMin);
+              curDist = 20 + 40 * wFactor; // open lotus
+              curRot = cfg.angle + cfg.rotExp * 0.3 * wFactor;
+            } else {
+              const dFactor = (t - wMax) / (1.0 - wMax);
+              curDist = 60 + (cfg.distExp - 60) * dFactor;
+              curRot = cfg.angle + cfg.rotExp * 0.3 + (cfg.rotExp - cfg.rotExp * 0.3) * dFactor;
+            }
+
+            const rad = (cfg.angle * Math.PI) / 180;
+            const curX = Math.cos(rad) * curDist;
+            const curY = Math.sin(rad) * curDist;
+
+            el.style.transform = `translate3d(${curX}px, ${curY}px, 0) rotate(${curRot}deg)`;
+          });
+        }
       }
 
-      // 8 Prisms: t=0.0 (closed sphere, dist=0) -> window (open lotus, dist=55) -> t=1.0 (scattered, dist=165)
-      orbFacetsConfig.forEach((cfg, idx) => {
-        const el = document.getElementById(`o-facet-${idx}`);
-        if (!el) return;
+      // ------------------------------------------------------------
+      // TIMELINE TIME LOOP (Q Reverse, E Forward, Pause)
+      // ------------------------------------------------------------
+      function updateTimeline(deltaTime) {
+        if (state.phase === 'INTRO' || state.phase === 'FINALE' || state.phase === 'VICTORY' || state.relicTransitioning) {
+          return;
+        }
 
-        let curDist, curRot;
-        if (t <= wMin) {
-          curDist = 10 * (t / wMin);
-          curRot = cfg.angle;
-        } else if (t <= wMax) {
-          const wFactor = (t - wMin) / (wMax - wMin);
-          curDist = 20 + 40 * wFactor; // open lotus
-          curRot = cfg.angle + cfg.rotExp * 0.3 * wFactor;
+        let rate = 0;
+        // Conflict resolution: Q takes priority if both are pressed
+        if (state.isReversing) {
+          rate = -1.0 / CONFIG.timelineDuration;
+        } else if (state.isForwarding) {
+          rate = 1.0 / CONFIG.timelineDuration;
+        }
+
+        // Update t
+        if (rate !== 0) {
+          state.t = Math.min(Math.max(state.t + rate * deltaTime, 0.0), 1.0);
+          state.isPaused = false;
+
+          // Spawn massive magical particles
+          const relic = CONFIG.relics[state.currentRelicIndex];
+          fx.spawnTimeParticles(rate, relic ? relic.color : '#00ff88');
+
+          // Subtle temporal vibration
+          if (Math.random() < 0.2) {
+            state.screenShakeTimer = 2;
+          }
         } else {
-          const dFactor = (t - wMax) / (1.0 - wMax);
-          curDist = 60 + (cfg.distExp - 60) * dFactor;
-          curRot = cfg.angle + cfg.rotExp * 0.3 + (cfg.rotExp - cfg.rotExp * 0.3) * dFactor;
+          state.isPaused = true;
         }
 
-        const rad = (cfg.angle * Math.PI) / 180;
-        const curX = Math.cos(rad) * curDist;
-        const curY = Math.sin(rad) * curDist;
+        // Update HUD dial and labels
+        DOM.timelineHead.style.left = (state.t * 100) + '%';
 
-        el.style.transform = `translate3d(${curX}px, ${curY}px, 0) rotate(${curRot}deg)`;
-      });
-    }
-  }
+        if (state.isReversing) {
+          DOM.timeStateLabel.textContent = '<< REVERSING TIME';
+          DOM.timeStateLabel.style.color = '#00ff88';
+          DOM.eyeIris.style.transform = 'scale(1.35)';
+          DOM.eyeIris.style.filter = 'drop-shadow(0 0 20px #00ff88)';
+          DOM.strangeRig.classList.add('casting');
+          DOM.keyQ.classList.add('active');
+          DOM.keyE.classList.remove('active');
+          DOM.keyPause.classList.remove('active');
+        } else if (state.isForwarding) {
+          DOM.timeStateLabel.textContent = '>> FORWARDING TIME';
+          DOM.timeStateLabel.style.color = '#f5c452';
+          DOM.eyeIris.style.transform = 'scale(1.15)';
+          DOM.eyeIris.style.filter = 'drop-shadow(0 0 20px #f5c452)';
+          DOM.strangeRig.classList.add('casting');
+          DOM.keyE.classList.add('active');
+          DOM.keyQ.classList.remove('active');
+          DOM.keyPause.classList.remove('active');
+        } else {
+          DOM.timeStateLabel.textContent = '|| TIMELINE FROZEN';
+          DOM.timeStateLabel.style.color = '#3df0d5';
+          DOM.eyeIris.style.transform = 'scale(1.0)';
+          DOM.eyeIris.style.filter = 'none';
+          DOM.strangeRig.classList.remove('casting');
+          DOM.keyPause.classList.add('active');
+          DOM.keyQ.classList.remove('active');
+          DOM.keyE.classList.remove('active');
+        }
 
-  // ------------------------------------------------------------
-  // TIMELINE TIME LOOP (Q Reverse, E Forward, Pause)
-  // ------------------------------------------------------------
-  function updateTimeline(deltaTime) {
-    if (state.phase === 'INTRO' || state.phase === 'FINALE' || state.phase === 'VICTORY' || state.relicTransitioning) {
-      return;
-    }
-
-    let rate = 0;
-    // Conflict resolution: Q takes priority if both are pressed
-    if (state.isReversing) {
-      rate = -1.0 / CONFIG.timelineDuration;
-    } else if (state.isForwarding) {
-      rate = 1.0 / CONFIG.timelineDuration;
-    }
-
-    // Update t
-    if (rate !== 0) {
-      state.t = Math.min(Math.max(state.t + rate * deltaTime, 0.0), 1.0);
-      state.isPaused = false;
-
-      // Spawn massive magical particles
-      const relic = CONFIG.relics[state.currentRelicIndex];
-      fx.spawnTimeParticles(rate, relic ? relic.color : '#00ff88');
-
-      // Subtle temporal vibration
-      if (Math.random() < 0.2) {
-        state.screenShakeTimer = 2;
-      }
-    } else {
-      state.isPaused = true;
-    }
-
-    // Update HUD dial and labels
-    DOM.timelineHead.style.left = (state.t * 100) + '%';
-
-    if (state.isReversing) {
-      DOM.timeStateLabel.textContent = '<< REVERSING TIME';
-      DOM.timeStateLabel.style.color = '#00ff88';
-      DOM.eyeIris.style.transform = 'scale(1.35)';
-      DOM.eyeIris.style.filter = 'drop-shadow(0 0 20px #00ff88)';
-      DOM.strangeRig.classList.add('casting');
-      DOM.keyQ.classList.add('active');
-      DOM.keyE.classList.remove('active');
-      DOM.keyPause.classList.remove('active');
-    } else if (state.isForwarding) {
-      DOM.timeStateLabel.textContent = '>> FORWARDING TIME';
-      DOM.timeStateLabel.style.color = '#f5c452';
-      DOM.eyeIris.style.transform = 'scale(1.15)';
-      DOM.eyeIris.style.filter = 'drop-shadow(0 0 20px #f5c452)';
-      DOM.strangeRig.classList.add('casting');
-      DOM.keyE.classList.add('active');
-      DOM.keyQ.classList.remove('active');
-      DOM.keyPause.classList.remove('active');
-    } else {
-      DOM.timeStateLabel.textContent = '|| TIMELINE FROZEN';
-      DOM.timeStateLabel.style.color = '#3df0d5';
-      DOM.eyeIris.style.transform = 'scale(1.0)';
-      DOM.eyeIris.style.filter = 'none';
-      DOM.strangeRig.classList.remove('casting');
-      DOM.keyPause.classList.add('active');
-      DOM.keyQ.classList.remove('active');
-      DOM.keyE.classList.remove('active');
-    }
-
-    // Apply visual positions to active relic
-    updateRelicVisuals(state.t);
-  }
-
-  // ------------------------------------------------------------
-  // COLLECTIBLE ELEMENT CLICK HANDLER
-  // ------------------------------------------------------------
-  function onCollectElement(relicId) {
-    if (state.collected[relicId]) return;
-    const relic = CONFIG.relics[state.currentRelicIndex];
-    if (!relic || relic.id !== relicId) return;
-
-    // Check if within window
-    if (state.t < relic.windowMin || state.t > relic.windowMax) {
-      return;
-    }
-
-    // Mark as collected
-    state.collected[relicId] = true;
-    state.collectedCount++;
-    state.relicTransitioning = true;
-
-    // Trigger Massive Nova Shockwave Burst at element center
-    const el = document.getElementById(relic.collectibleId);
-    if (el) {
-      const rect = el.getBoundingClientRect();
-      const vRect = DOM.viewport.getBoundingClientRect();
-      const clickX = (rect.left + rect.width * 0.5) - vRect.left;
-      const clickY = (rect.top + rect.height * 0.5) - vRect.top;
-      fx.spawnNovaShockwave(clickX, clickY, relic.color);
-
-      el.classList.remove('in-window');
-      el.classList.add('collected');
-    }
-    DOM.exposureAlert.classList.add('hidden');
-
-    // Update HUD Tracker
-    DOM.progressText.textContent = `${state.collectedCount} / 3`;
-    const slot = document.getElementById(relic.slotId);
-    if (slot) {
-      slot.setAttribute('data-status', 'secured');
-      slot.classList.add(relic.slotClass);
-      const statusSpan = slot.querySelector('.slot-status');
-      if (statusSpan) statusSpan.textContent = 'SECURED';
-    }
-
-    // Show Toast
-    showToast(relic.toastTitle, relic.toastDesc, relic.color);
-
-    // Fast scene transition: reduced to 1.0s ("reduce seen time to 1s")
-    setTimeout(() => {
-      advanceStage();
-    }, CONFIG.sceneTransitionDelay);
-  }
-
-  function showToast(title, desc, color) {
-    DOM.toastTitle.textContent = title;
-    DOM.toastDesc.textContent = desc;
-    DOM.toastTitle.style.color = color || '#fff';
-    DOM.relicToast.classList.remove('hidden');
-
-    setTimeout(() => {
-      DOM.relicToast.classList.add('hidden');
-    }, CONFIG.toastDuration);
-  }
-
-  // ------------------------------------------------------------
-  // STAGE TRANSITIONS & ENVIRONMENT SETUP
-  // ------------------------------------------------------------
-  function switchRelicAssembly(index) {
-    [DOM.relicVase, DOM.relicClock, DOM.relicOrb, DOM.relicFinaleAltar].forEach(el => {
-      if (el) el.classList.remove('active');
-    });
-
-    const relic = CONFIG.relics[index];
-    if (!relic) return;
-
-    const activeEl = document.getElementById(relic.relicElId);
-    if (activeEl) activeEl.classList.add('active');
-
-    // Update active name in HUD
-    DOM.activeRelicName.textContent = relic.name;
-
-    // Update window indicator on scrubber
-    DOM.timelineWindowZone.style.left = (relic.windowMin * 100) + '%';
-    DOM.timelineWindowZone.style.width = ((relic.windowMax - relic.windowMin) * 100) + '%';
-    DOM.timelineWindowZone.style.borderColor = relic.color;
-    DOM.timelineWindowZone.style.boxShadow = `0 0 20px ${relic.color}`;
-
-    // Update background
-    DOM.bgFar.style.backgroundImage = `url('${relic.bgImage}')`;
-    state.t = 1.0; // Reset timeline to destroyed present
-    DOM.timelineHead.style.left = '100%';
-    updateRelicVisuals(state.t);
-    state.relicTransitioning = false;
-  }
-
-  function advanceStage() {
-    if (state.currentRelicIndex === 0) {
-      // Vase -> Clock
-      state.currentRelicIndex = 1;
-      state.phase = 'RELIC_2';
-      switchRelicAssembly(1);
-    } else if (state.currentRelicIndex === 1) {
-      // Clock -> Orb
-      state.currentRelicIndex = 2;
-      state.phase = 'RELIC_3';
-      switchRelicAssembly(2);
-    } else if (state.currentRelicIndex === 2) {
-      // All 3 collected -> Finale!
-      state.phase = 'FINALE';
-      startFinaleSequence();
-    }
-  }
-
-  // ------------------------------------------------------------
-  // FINALE SEQUENCE: COMBINE & PROTECT REALITY
-  // ------------------------------------------------------------
-  function startFinaleSequence() {
-    state.relicTransitioning = true;
-    DOM.activeRelicName.textContent = 'CENTRAL SANCTUM: REALITY CONVERGENCE';
-    DOM.timelineTrack.style.opacity = '0.3';
-    DOM.timeStateLabel.textContent = 'TIME MATRIX CONVERGENCE';
-    DOM.timeStateLabel.style.color = '#ffd700';
-
-    // 1. Reality collapse environment (Sanctum Chamber tearing apart)
-    DOM.bgFar.style.backgroundImage = "url('assets/backgrounds/sanctum_collapsing.jpg')";
-    DOM.riftOverlay.style.opacity = '1';
-
-    // 2. Hide other relics, reveal Finale Altar
-    [DOM.relicVase, DOM.relicClock, DOM.relicOrb].forEach(el => el.classList.remove('active'));
-    DOM.relicFinaleAltar.classList.add('active');
-
-    // Strange takes epic casting pose
-    DOM.strangeRig.classList.add('casting');
-    state.screenShakeTimer = 30;
-
-    // 3. Fast, spectacular sequential slotting
-    setTimeout(() => {
-      // Slot 1: Time Crystal
-      document.getElementById('socket-1').classList.add('filled');
-      showToast('TIME CRYSTAL ENGAGED', 'The emerald pillar stabilizes the northern meridian.', '#00ff88');
-      fx.spawnNovaShockwave(DOM.fxCanvas.width * 0.72, DOM.fxCanvas.height * 0.35, '#00ff88');
-    }, 600);
-
-    setTimeout(() => {
-      // Slot 2: Eternity Gear
-      document.getElementById('socket-2').classList.add('filled');
-      showToast('ETERNITY GEAR ENGAGED', 'The golden axle locks into the cosmic matrix.', '#f5c452');
-      fx.spawnNovaShockwave(DOM.fxCanvas.width * 0.65, DOM.fxCanvas.height * 0.58, '#f5c452');
-    }, 1400);
-
-    setTimeout(() => {
-      // Slot 3: Cosmic Core
-      document.getElementById('socket-3').classList.add('filled');
-      showToast('COSMIC CORE ENGAGED', 'The purple nexus harmonizes dimensional boundaries.', '#c540ff');
-      fx.spawnNovaShockwave(DOM.fxCanvas.width * 0.79, DOM.fxCanvas.height * 0.58, '#c540ff');
-    }, 2200);
-
-    // 4. Tri-color energy convergence beams
-    setTimeout(() => {
-      setupEnergyBeams();
-      showToast('CONVERGENCE ACTIVE', 'The tri-chromatic shield of Agamotto ignites!', '#3df0d5');
-      state.screenShakeTimer = 40;
-    }, 2900);
-
-    // 5. Giant shield expansion & reality restoration
-    setTimeout(() => {
-      const shield = document.querySelector('.barrier-generator');
-      if (shield) shield.classList.add('expanding');
-
-      // Sanctum Restored background crossfades in
-      DOM.bgFar.style.backgroundImage = "url('assets/backgrounds/sanctum_restored.jpg')";
-      DOM.riftOverlay.style.opacity = '0';
-      DOM.strangeRig.classList.remove('casting');
-    }, 4200);
-
-    // 6. Victory screen modal
-    setTimeout(() => {
-      fx.beams = [];
-      DOM.victoryModal.classList.remove('hidden');
-      state.phase = 'VICTORY';
-    }, 6200);
-  }
-
-  function setupEnergyBeams() {
-    const s1 = document.getElementById('socket-1').getBoundingClientRect();
-    const s2 = document.getElementById('socket-2').getBoundingClientRect();
-    const s3 = document.getElementById('socket-3').getBoundingClientRect();
-    const vRect = DOM.viewport.getBoundingClientRect();
-
-    const p1 = { x: s1.left + s1.width * 0.5 - vRect.left, y: s1.top + s1.height * 0.5 - vRect.top };
-    const p2 = { x: s2.left + s2.width * 0.5 - vRect.left, y: s2.top + s2.height * 0.5 - vRect.top };
-    const p3 = { x: s3.left + s3.width * 0.5 - vRect.left, y: s3.top + s3.height * 0.5 - vRect.top };
-
-    fx.beams = [
-      { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, color: '#00ff88' },
-      { x1: p2.x, y1: p2.y, x2: p3.x, y2: p3.y, color: '#f5c452' },
-      { x1: p3.x, y1: p3.y, x2: p1.x, y2: p1.y, color: '#c540ff' }
-    ];
-  }
-
-  // ------------------------------------------------------------
-  // INPUT HANDLING (Desktop Q / E / Space / Click / Scrubber Scrub)
-  // ------------------------------------------------------------
-  function initInput() {
-    window.addEventListener('keydown', (e) => {
-      // Prevent browser scrolling with space, Q, E
-      if (['q', 'Q', 'e', 'E', ' '].includes(e.key)) {
-        e.preventDefault();
+        // Apply visual positions to active relic
+        updateRelicVisuals(state.t);
       }
 
-      if (e.key === 'q' || e.key === 'Q') {
-        state.isReversing = true;
-      }
-      if (e.key === 'e' || e.key === 'E') {
-        state.isForwarding = true;
+      // ------------------------------------------------------------
+      // COLLECTIBLE ELEMENT CLICK HANDLER
+      // ------------------------------------------------------------
+      function onCollectElement(relicId) {
+        if (state.collected[relicId]) return;
+        const relic = CONFIG.relics[state.currentRelicIndex];
+        if (!relic || relic.id !== relicId) return;
+
+        // Check if within window
+        if (state.t < relic.windowMin || state.t > relic.windowMax) {
+          return;
+        }
+
+        // Mark as collected
+        state.collected[relicId] = true;
+        state.collectedCount++;
+        state.relicTransitioning = true;
+
+        // Trigger Massive Nova Shockwave Burst at element center
+        const el = document.getElementById(relic.collectibleId);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          const vRect = DOM.viewport.getBoundingClientRect();
+          const clickX = (rect.left + rect.width * 0.5) - vRect.left;
+          const clickY = (rect.top + rect.height * 0.5) - vRect.top;
+          fx.spawnNovaShockwave(clickX, clickY, relic.color);
+
+          el.classList.remove('in-window');
+          el.classList.add('collected');
+        }
+        DOM.exposureAlert.classList.add('hidden');
+
+        // Update HUD Tracker
+        DOM.progressText.textContent = `${state.collectedCount} / 3`;
+        const slot = document.getElementById(relic.slotId);
+        if (slot) {
+          slot.setAttribute('data-status', 'secured');
+          slot.classList.add(relic.slotClass);
+          const statusSpan = slot.querySelector('.slot-status');
+          if (statusSpan) statusSpan.textContent = 'SECURED';
+        }
+
+        // Show Toast
+        showToast(relic.toastTitle, relic.toastDesc, relic.color);
+
+        // Fast scene transition: reduced to 1.0s ("reduce seen time to 1s")
+        setTimeout(() => {
+          advanceStage();
+        }, CONFIG.sceneTransitionDelay);
       }
 
-      if (e.key === ' ' || e.code === 'Space') {
-        if (state.phase === 'INTRO') {
-          startGameFromIntro();
+      function showToast(title, desc, color) {
+        DOM.toastTitle.textContent = title;
+        DOM.toastDesc.textContent = desc;
+        DOM.toastTitle.style.color = color || '#fff';
+        DOM.relicToast.classList.remove('hidden');
+
+        setTimeout(() => {
+          DOM.relicToast.classList.add('hidden');
+        }, CONFIG.toastDuration);
+      }
+
+      // ------------------------------------------------------------
+      // STAGE TRANSITIONS & ENVIRONMENT SETUP
+      // ------------------------------------------------------------
+      function switchRelicAssembly(index) {
+        [DOM.relicVase, DOM.relicClock, DOM.relicOrb, DOM.relicFinaleAltar].forEach(el => {
+          if (el) el.classList.remove('active');
+        });
+
+        const relic = CONFIG.relics[index];
+        if (!relic) return;
+
+        const activeEl = document.getElementById(relic.relicElId);
+        if (activeEl) activeEl.classList.add('active');
+
+        // Update active name in HUD
+        DOM.activeRelicName.textContent = relic.name;
+
+        // Update window indicator on scrubber
+        DOM.timelineWindowZone.style.left = (relic.windowMin * 100) + '%';
+        DOM.timelineWindowZone.style.width = ((relic.windowMax - relic.windowMin) * 100) + '%';
+        DOM.timelineWindowZone.style.borderColor = relic.color;
+        DOM.timelineWindowZone.style.boxShadow = `0 0 20px ${relic.color}`;
+
+        // Update background
+        DOM.bgFar.style.backgroundImage = `url('${relic.bgImage}')`;
+        state.t = 1.0; // Reset timeline to destroyed present
+        DOM.timelineHead.style.left = '100%';
+        updateRelicVisuals(state.t);
+        state.relicTransitioning = false;
+      }
+
+      function advanceStage() {
+        if (state.currentRelicIndex === 0) {
+          // Vase -> Clock
+          state.currentRelicIndex = 1;
+          state.phase = 'RELIC_2';
+          switchRelicAssembly(1);
+        } else if (state.currentRelicIndex === 1) {
+          // Clock -> Orb
+          state.currentRelicIndex = 2;
+          state.phase = 'RELIC_3';
+          switchRelicAssembly(2);
+        } else if (state.currentRelicIndex === 2) {
+          // All 3 collected -> Finale!
+          state.phase = 'FINALE';
+          startFinaleSequence();
         }
       }
 
-      if (e.key === 'Escape' && DOM.bugWindow.classList.contains('open')) {
-        closeBugWindow();
-      }
-    });
+      // ------------------------------------------------------------
+      // FINALE SEQUENCE: COMBINE & PROTECT REALITY
+      // ------------------------------------------------------------
+      function startFinaleSequence() {
+        state.relicTransitioning = true;
+        DOM.activeRelicName.textContent = 'CENTRAL SANCTUM: REALITY CONVERGENCE';
+        DOM.timelineTrack.style.opacity = '0.3';
+        DOM.timeStateLabel.textContent = 'TIME MATRIX CONVERGENCE';
+        DOM.timeStateLabel.style.color = '#ffd700';
 
-    window.addEventListener('keyup', (e) => {
-      if (e.key === 'q' || e.key === 'Q') {
+        // 1. Reality collapse environment (Sanctum Chamber tearing apart)
+        DOM.bgFar.style.backgroundImage = "url('assets/backgrounds/sanctum_collapsing.jpg')";
+        DOM.riftOverlay.style.opacity = '1';
+
+        // 2. Hide other relics, reveal Finale Altar
+        [DOM.relicVase, DOM.relicClock, DOM.relicOrb].forEach(el => el.classList.remove('active'));
+        DOM.relicFinaleAltar.classList.add('active');
+
+        // Strange takes epic casting pose
+        DOM.strangeRig.classList.add('casting');
+        state.screenShakeTimer = 30;
+
+        // 3. Fast, spectacular sequential slotting
+        setTimeout(() => {
+          // Slot 1: Time Crystal
+          document.getElementById('socket-1').classList.add('filled');
+          showToast('TIME CRYSTAL ENGAGED', 'The emerald pillar stabilizes the northern meridian.', '#00ff88');
+          fx.spawnNovaShockwave(DOM.fxCanvas.width * 0.72, DOM.fxCanvas.height * 0.35, '#00ff88');
+        }, 600);
+
+        setTimeout(() => {
+          // Slot 2: Eternity Gear
+          document.getElementById('socket-2').classList.add('filled');
+          showToast('ETERNITY GEAR ENGAGED', 'The golden axle locks into the cosmic matrix.', '#f5c452');
+          fx.spawnNovaShockwave(DOM.fxCanvas.width * 0.65, DOM.fxCanvas.height * 0.58, '#f5c452');
+        }, 1400);
+
+        setTimeout(() => {
+          // Slot 3: Cosmic Core
+          document.getElementById('socket-3').classList.add('filled');
+          showToast('COSMIC CORE ENGAGED', 'The purple nexus harmonizes dimensional boundaries.', '#c540ff');
+          fx.spawnNovaShockwave(DOM.fxCanvas.width * 0.79, DOM.fxCanvas.height * 0.58, '#c540ff');
+        }, 2200);
+
+        // 4. Tri-color energy convergence beams
+        setTimeout(() => {
+          setupEnergyBeams();
+          showToast('CONVERGENCE ACTIVE', 'The tri-chromatic shield of Agamotto ignites!', '#3df0d5');
+          state.screenShakeTimer = 40;
+        }, 2900);
+
+        // 5. Giant shield expansion & reality restoration
+        setTimeout(() => {
+          const shield = document.querySelector('.barrier-generator');
+          if (shield) shield.classList.add('expanding');
+
+          // Sanctum Restored background crossfades in
+          DOM.bgFar.style.backgroundImage = "url('assets/backgrounds/sanctum_restored.jpg')";
+          DOM.riftOverlay.style.opacity = '0';
+          DOM.strangeRig.classList.remove('casting');
+        }, 4200);
+
+        // 6. Victory screen modal
+        setTimeout(() => {
+          fx.beams = [];
+          DOM.victoryModal.classList.remove('hidden');
+          state.phase = 'VICTORY';
+        }, 6200);
+      }
+
+      function setupEnergyBeams() {
+        const s1 = document.getElementById('socket-1').getBoundingClientRect();
+        const s2 = document.getElementById('socket-2').getBoundingClientRect();
+        const s3 = document.getElementById('socket-3').getBoundingClientRect();
+        const vRect = DOM.viewport.getBoundingClientRect();
+
+        const p1 = { x: s1.left + s1.width * 0.5 - vRect.left, y: s1.top + s1.height * 0.5 - vRect.top };
+        const p2 = { x: s2.left + s2.width * 0.5 - vRect.left, y: s2.top + s2.height * 0.5 - vRect.top };
+        const p3 = { x: s3.left + s3.width * 0.5 - vRect.left, y: s3.top + s3.height * 0.5 - vRect.top };
+
+        fx.beams = [
+          { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, color: '#00ff88' },
+          { x1: p2.x, y1: p2.y, x2: p3.x, y2: p3.y, color: '#f5c452' },
+          { x1: p3.x, y1: p3.y, x2: p1.x, y2: p1.y, color: '#c540ff' }
+        ];
+      }
+
+      // ------------------------------------------------------------
+      // INPUT HANDLING (Desktop Q / E / Space / Click / Scrubber Scrub)
+      // ------------------------------------------------------------
+      function initInput() {
+        window.addEventListener('keydown', (e) => {
+          // Prevent browser scrolling with space, Q, E
+          if (['q', 'Q', 'e', 'E', ' '].includes(e.key)) {
+            e.preventDefault();
+          }
+
+          if (e.key === 'q' || e.key === 'Q') {
+            state.isReversing = true;
+          }
+          if (e.key === 'e' || e.key === 'E') {
+            state.isForwarding = true;
+          }
+
+          if (e.key === ' ' || e.code === 'Space') {
+            if (state.phase === 'INTRO') {
+              startGameFromIntro();
+            }
+          }
+
+          if (e.key === 'Escape' && DOM.bugWindow.classList.contains('open')) {
+            closeBugWindow();
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.key === 'q' || e.key === 'Q') {
+            state.isReversing = false;
+          }
+          if (e.key === 'e' || e.key === 'E') {
+            state.isForwarding = false;
+          }
+        });
+
+        // Collectible clicks
+        document.getElementById('collectible-crystal').addEventListener('click', () => onCollectElement('crystal'));
+        document.getElementById('collectible-gear').addEventListener('click', () => onCollectElement('gear'));
+        document.getElementById('collectible-core').addEventListener('click', () => onCollectElement('core'));
+
+        // Timeline Track Click & Drag to Scrub
+        let isDraggingScrubber = false;
+        const handleScrub = (clientX) => {
+          if (state.phase === 'INTRO' || state.phase === 'FINALE' || state.phase === 'VICTORY' || state.relicTransitioning) {
+            return;
+          }
+          const rect = DOM.timelineTrack.getBoundingClientRect();
+          const clickRatio = Math.min(Math.max((clientX - rect.left) / rect.width, 0.0), 1.0);
+          state.t = clickRatio;
+          updateRelicVisuals(state.t);
+          DOM.timelineHead.style.left = (state.t * 100) + '%';
+        };
+
+        DOM.timelineTrack.addEventListener('mousedown', (e) => {
+          isDraggingScrubber = true;
+          handleScrub(e.clientX);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (isDraggingScrubber) {
+            handleScrub(e.clientX);
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          isDraggingScrubber = false;
+        });
+
+        DOM.timelineTrack.addEventListener('touchstart', (e) => {
+          if (e.touches.length > 0) {
+            isDraggingScrubber = true;
+            handleScrub(e.touches[0].clientX);
+          }
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+          if (isDraggingScrubber && e.touches.length > 0) {
+            handleScrub(e.touches[0].clientX);
+          }
+        }, { passive: true });
+
+        window.addEventListener('touchend', () => {
+          isDraggingScrubber = false;
+        });
+
+        // On-screen HUD Action Pills Mouse & Touch Hold
+        const startReverse = (e) => { if (e.cancelable) e.preventDefault(); state.isReversing = true; state.isForwarding = false; };
+        const stopReverse = () => { state.isReversing = false; };
+        const startForward = (e) => { if (e.cancelable) e.preventDefault(); state.isForwarding = true; state.isReversing = false; };
+        const stopForward = () => { state.isForwarding = false; };
+
+        if (DOM.keyQ) {
+          DOM.keyQ.addEventListener('mousedown', startReverse);
+          DOM.keyQ.addEventListener('mouseup', stopReverse);
+          DOM.keyQ.addEventListener('mouseleave', stopReverse);
+          DOM.keyQ.addEventListener('touchstart', startReverse, { passive: false });
+          DOM.keyQ.addEventListener('touchend', stopReverse);
+        }
+
+        if (DOM.keyE) {
+          DOM.keyE.addEventListener('mousedown', startForward);
+          DOM.keyE.addEventListener('mouseup', stopForward);
+          DOM.keyE.addEventListener('mouseleave', stopForward);
+          DOM.keyE.addEventListener('touchstart', startForward, { passive: false });
+          DOM.keyE.addEventListener('touchend', stopForward);
+        }
+
+        if (DOM.keyPause) {
+          DOM.keyPause.addEventListener('click', () => {
+            state.isReversing = false;
+            state.isForwarding = false;
+          });
+        }
+
+        // Modal action buttons
+        DOM.modalContinueBtn.addEventListener('click', startGameFromIntro);
+        DOM.btnReplay.addEventListener('click', restartGame);
+        DOM.bugWindowToggle.addEventListener('click', openBugWindow);
+        DOM.solveBugBtn.addEventListener('click', closeBugWindow);
+      }
+
+      function openBugWindow() {
         state.isReversing = false;
-      }
-      if (e.key === 'e' || e.key === 'E') {
         state.isForwarding = false;
+        DOM.bugWindow.classList.add('open');
+        DOM.bugWindow.setAttribute('aria-hidden', 'false');
+        DOM.bugWindowToggle.setAttribute('aria-expanded', 'true');
+        DOM.solveBugBtn.focus();
       }
-    });
 
-    // Collectible clicks
-    document.getElementById('collectible-crystal').addEventListener('click', () => onCollectElement('crystal'));
-    document.getElementById('collectible-gear').addEventListener('click', () => onCollectElement('gear'));
-    document.getElementById('collectible-core').addEventListener('click', () => onCollectElement('core'));
-
-    // Timeline Track Click & Drag to Scrub
-    let isDraggingScrubber = false;
-    const handleScrub = (clientX) => {
-      if (state.phase === 'INTRO' || state.phase === 'FINALE' || state.phase === 'VICTORY' || state.relicTransitioning) {
-        return;
+      function closeBugWindow() {
+        DOM.bugWindow.classList.remove('open');
+        DOM.bugWindow.setAttribute('aria-hidden', 'true');
+        DOM.bugWindowToggle.setAttribute('aria-expanded', 'false');
+        DOM.bugWindowToggle.focus();
       }
-      const rect = DOM.timelineTrack.getBoundingClientRect();
-      const clickRatio = Math.min(Math.max((clientX - rect.left) / rect.width, 0.0), 1.0);
-      state.t = clickRatio;
-      updateRelicVisuals(state.t);
-      DOM.timelineHead.style.left = (state.t * 100) + '%';
-    };
 
-    DOM.timelineTrack.addEventListener('mousedown', (e) => {
-      isDraggingScrubber = true;
-      handleScrub(e.clientX);
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (isDraggingScrubber) {
-        handleScrub(e.clientX);
+      function startGameFromIntro() {
+        DOM.storyModal.classList.add('hidden');
+        state.phase = 'RELIC_1';
+        state.currentRelicIndex = 0;
+        switchRelicAssembly(0);
       }
-    });
 
-    window.addEventListener('mouseup', () => {
-      isDraggingScrubber = false;
-    });
+      function restartGame() {
+        state.collected = { crystal: false, gear: false, core: false };
+        state.collectedCount = 0;
+        state.currentRelicIndex = 0;
+        state.phase = 'RELIC_1';
+        state.t = 1.0;
+        state.relicTransitioning = false;
 
-    DOM.timelineTrack.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0) {
-        isDraggingScrubber = true;
-        handleScrub(e.touches[0].clientX);
+        // Reset HUD
+        DOM.progressText.textContent = '0 / 3';
+        ['slot-crystal', 'slot-gear', 'slot-core'].forEach(id => {
+          const slot = document.getElementById(id);
+          if (slot) {
+            slot.setAttribute('data-status', 'empty');
+            slot.className = 'relic-slot';
+            const span = slot.querySelector('.slot-status');
+            if (span) span.textContent = 'NOT COLLECTED';
+          }
+        });
+
+        // Reset Collectibles
+        ['collectible-crystal', 'collectible-gear', 'collectible-core'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.className = el.className.replace(/collected|in-window/g, '').trim();
+        });
+
+        // Reset Altar
+        ['socket-1', 'socket-2', 'socket-3'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('filled');
+        });
+
+        const shield = document.querySelector('.barrier-generator');
+        if (shield) shield.classList.remove('expanding');
+
+        DOM.timelineTrack.style.opacity = '1';
+        DOM.victoryModal.classList.add('hidden');
+
+        switchRelicAssembly(0);
       }
-    }, { passive: true });
 
-    window.addEventListener('touchmove', (e) => {
-      if (isDraggingScrubber && e.touches.length > 0) {
-        handleScrub(e.touches[0].clientX);
+      // ------------------------------------------------------------
+      // MAIN ANIMATION LOOP
+      // ------------------------------------------------------------
+      function gameLoop(now) {
+        const deltaTime = Math.min((now - state.lastTime) / 1000, 0.1);
+        state.lastTime = now;
+
+        // Screen Shake
+        if (state.screenShakeTimer > 0) {
+          state.screenShakeTimer--;
+          DOM.viewport.classList.add('screen-shake');
+        } else {
+          DOM.viewport.classList.remove('screen-shake');
+        }
+
+        updateTimeline(deltaTime);
+        fx.updateAndRender();
+
+        requestAnimationFrame(gameLoop);
       }
-    }, { passive: true });
 
-    window.addEventListener('touchend', () => {
-      isDraggingScrubber = false;
-    });
+      // ------------------------------------------------------------
+      // INITIALIZATION
+      // ------------------------------------------------------------
+      function init() {
+        fx.init();
+        buildVaseShards();
+        buildClockCogs();
+        buildOrbFacets();
+        initInput();
 
-    // On-screen HUD Action Pills Mouse & Touch Hold
-    const startReverse = (e) => { if (e.cancelable) e.preventDefault(); state.isReversing = true; state.isForwarding = false; };
-    const stopReverse = () => { state.isReversing = false; };
-    const startForward = (e) => { if (e.cancelable) e.preventDefault(); state.isForwarding = true; state.isReversing = false; };
-    const stopForward = () => { state.isForwarding = false; };
+        // Set initial background to Sanctum Chamber
+        DOM.bgFar.style.backgroundImage = "url('assets/backgrounds/sanctum_chamber.jpg')";
 
-    if (DOM.keyQ) {
-      DOM.keyQ.addEventListener('mousedown', startReverse);
-      DOM.keyQ.addEventListener('mouseup', stopReverse);
-      DOM.keyQ.addEventListener('mouseleave', stopReverse);
-      DOM.keyQ.addEventListener('touchstart', startReverse, { passive: false });
-      DOM.keyQ.addEventListener('touchend', stopReverse);
-    }
+        window.gameState = state;
+        window.gameDOM = DOM;
+        window.onCollectElement = onCollectElement;
 
-    if (DOM.keyE) {
-      DOM.keyE.addEventListener('mousedown', startForward);
-      DOM.keyE.addEventListener('mouseup', stopForward);
-      DOM.keyE.addEventListener('mouseleave', stopForward);
-      DOM.keyE.addEventListener('touchstart', startForward, { passive: false });
-      DOM.keyE.addEventListener('touchend', stopForward);
-    }
-
-    if (DOM.keyPause) {
-      DOM.keyPause.addEventListener('click', () => {
-        state.isReversing = false;
-        state.isForwarding = false;
-      });
-    }
-
-    // Modal action buttons
-    DOM.modalContinueBtn.addEventListener('click', startGameFromIntro);
-    DOM.btnReplay.addEventListener('click', restartGame);
-    DOM.bugWindowToggle.addEventListener('click', openBugWindow);
-    DOM.solveBugBtn.addEventListener('click', closeBugWindow);
-  }
-
-  function openBugWindow() {
-    state.isReversing = false;
-    state.isForwarding = false;
-    DOM.bugWindow.classList.add('open');
-    DOM.bugWindow.setAttribute('aria-hidden', 'false');
-    DOM.bugWindowToggle.setAttribute('aria-expanded', 'true');
-    DOM.solveBugBtn.focus();
-  }
-
-  function closeBugWindow() {
-    DOM.bugWindow.classList.remove('open');
-    DOM.bugWindow.setAttribute('aria-hidden', 'true');
-    DOM.bugWindowToggle.setAttribute('aria-expanded', 'false');
-    DOM.bugWindowToggle.focus();
-  }
-
-  function startGameFromIntro() {
-    DOM.storyModal.classList.add('hidden');
-    state.phase = 'RELIC_1';
-    state.currentRelicIndex = 0;
-    switchRelicAssembly(0);
-  }
-
-  function restartGame() {
-    state.collected = { crystal: false, gear: false, core: false };
-    state.collectedCount = 0;
-    state.currentRelicIndex = 0;
-    state.phase = 'RELIC_1';
-    state.t = 1.0;
-    state.relicTransitioning = false;
-
-    // Reset HUD
-    DOM.progressText.textContent = '0 / 3';
-    ['slot-crystal', 'slot-gear', 'slot-core'].forEach(id => {
-      const slot = document.getElementById(id);
-      if (slot) {
-        slot.setAttribute('data-status', 'empty');
-        slot.className = 'relic-slot';
-        const span = slot.querySelector('.slot-status');
-        if (span) span.textContent = 'NOT COLLECTED';
+        requestAnimationFrame(gameLoop);
       }
-    });
 
-    // Reset Collectibles
-    ['collectible-crystal', 'collectible-gear', 'collectible-core'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.className = el.className.replace(/collected|in-window/g, '').trim();
-    });
+      window.addEventListener('DOMContentLoaded', init);
 
-    // Reset Altar
-    ['socket-1', 'socket-2', 'socket-3'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('filled');
-    });
+    })();
 
-    const shield = document.querySelector('.barrier-generator');
-    if (shield) shield.classList.remove('expanding');
-
-    DOM.timelineTrack.style.opacity = '1';
-    DOM.victoryModal.classList.add('hidden');
-
-    switchRelicAssembly(0);
-  }
-
-  // ------------------------------------------------------------
-  // MAIN ANIMATION LOOP
-  // ------------------------------------------------------------
-  function gameLoop(now) {
-    const deltaTime = Math.min((now - state.lastTime) / 1000, 0.1);
-    state.lastTime = now;
-
-    // Screen Shake
-    if (state.screenShakeTimer > 0) {
-      state.screenShakeTimer--;
-      DOM.viewport.classList.add('screen-shake');
-    } else {
-      DOM.viewport.classList.remove('screen-shake');
-    }
-
-    updateTimeline(deltaTime);
-    fx.updateAndRender();
-
-    requestAnimationFrame(gameLoop);
-  }
-
-  // ------------------------------------------------------------
-  // INITIALIZATION
-  // ------------------------------------------------------------
-  function init() {
-    fx.init();
-    buildVaseShards();
-    buildClockCogs();
-    buildOrbFacets();
-    initInput();
-
-    // Set initial background to Sanctum Chamber
-    DOM.bgFar.style.backgroundImage = "url('assets/backgrounds/sanctum_chamber.jpg')";
-
-    window.gameState = state;
-    window.gameDOM = DOM;
-    window.onCollectElement = onCollectElement;
-
-    requestAnimationFrame(gameLoop);
-  }
-
-  window.addEventListener('DOMContentLoaded', init);
-
-})();
-
-</script>
+  </script>
 </body>
+
 </html>
