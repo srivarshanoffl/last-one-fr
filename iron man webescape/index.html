@@ -1,0 +1,3635 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>IRON MAN: POWER CRASH — 3D Aerial Flight</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --stark-red: #d91e2a;
+      --stark-gold: #f5b942;
+      --stark-dark: #050810;
+      --stark-panel: rgba(8, 15, 28, 0.84);
+      --stark-border: rgba(0, 229, 255, 0.42);
+      --arc-cyan: #00e5ff;
+      --arc-warn: #ffb800;
+      --arc-crit: #ff2a4b;
+      --text-main: #eef7ff;
+      --text-dim: #9ab3cc;
+      --font-hud: 'Bahnschrift', 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Consolas', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stark-dark);
+      color: var(--text-main);
+      font-family: var(--font-hud);
+      user-select: none;
+      touch-action: none;
+    }
+
+    #game-root {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #12233f 0%, #04070e 80%);
+      transition: box-shadow 0.25s ease;
+    }
+
+    #game-root.boosting {
+      box-shadow: inset 0 0 95px rgba(0, 229, 255, 0.34), inset 0 0 36px rgba(245, 185, 66, 0.25);
+    }
+
+    #game-root::before,
+    #game-root::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      pointer-events: none;
+      z-index: 5;
+      border-radius: 18px;
+      background:
+        linear-gradient(to right, rgba(0, 229, 255, 0.45) 26px, transparent 26px) 0 0 / 100% 2px no-repeat,
+        linear-gradient(to left, rgba(0, 229, 255, 0.45) 26px, transparent 26px) 100% 0 / 100% 2px no-repeat,
+        linear-gradient(to right, rgba(0, 229, 255, 0.45) 26px, transparent 26px) 0 100% / 100% 2px no-repeat,
+        linear-gradient(to left, rgba(0, 229, 255, 0.45) 26px, transparent 26px) 100% 100% / 100% 2px no-repeat;
+      opacity: 0.42;
+    }
+
+    #game-root::after {
+      background:
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.45) 26px, transparent 26px) 0 0 / 2px 100% no-repeat,
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.45) 26px, transparent 26px) 100% 0 / 2px 100% no-repeat,
+        linear-gradient(to top, rgba(0, 229, 255, 0.45) 26px, transparent 26px) 0 100% / 2px 100% no-repeat,
+        linear-gradient(to top, rgba(0, 229, 255, 0.45) 26px, transparent 26px) 100% 100% / 2px 100% no-repeat;
+    }
+
+    #webgl-host {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    #webgl-host canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #power-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(circle at center, transparent 52%, rgba(255, 30, 60, 0.42) 100%);
+      z-index: 4;
+    }
+
+    #power-vignette.warn {
+      opacity: 0.42;
+      background: radial-gradient(circle at center, transparent 60%, rgba(255, 184, 0, 0.20) 100%);
+    }
+
+    #power-vignette.critical {
+      opacity: 1;
+      animation: critPulse 0.65s infinite alternate ease-in-out;
+    }
+
+    @keyframes critPulse {
+      from {
+        opacity: 0.4;
+      }
+
+      to {
+        opacity: 0.92;
+      }
+    }
+
+    #hud-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(to bottom,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 4px);
+      z-index: 5;
+    }
+
+    .hud-glitching {
+      animation: hudJitter 0.16s infinite;
+    }
+
+    @keyframes hudJitter {
+      0% {
+        transform: translate(0, 0) skewX(0deg);
+        filter: hue-rotate(0deg);
+      }
+
+      25% {
+        transform: translate(-2px, 1px) skewX(-1deg);
+        filter: hue-rotate(20deg);
+      }
+
+      50% {
+        transform: translate(2px, -1px) skewX(1deg);
+      }
+
+      75% {
+        transform: translate(-1px, -1px) filter: hue-rotate(-15deg);
+      }
+
+      100% {
+        transform: translate(0, 0);
+      }
+    }
+
+    /* ================= ACTIVE HUD ================= */
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #hud.hidden {
+      display: none;
+    }
+
+    .hud-top {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+      gap: 12px;
+    }
+
+    .hud-card {
+      background: var(--stark-panel);
+      border: 1px solid var(--stark-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.14), inset 0 0 14px rgba(0, 229, 255, 0.06);
+    }
+
+    .power-panel {
+      max-width: 310px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .reactor-badge {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid var(--arc-cyan);
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.35), rgba(0, 20, 40, 0.92));
+      box-shadow: 0 0 14px var(--arc-cyan);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .reactor-core {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 12px var(--arc-cyan), 0 0 22px var(--arc-cyan);
+    }
+
+    .reactor-badge.warn {
+      border-color: var(--arc-warn);
+      box-shadow: 0 0 14px var(--arc-warn);
+    }
+
+    .reactor-badge.warn .reactor-core {
+      box-shadow: 0 0 12px var(--arc-warn), 0 0 22px var(--arc-warn);
+    }
+
+    .reactor-badge.crit {
+      border-color: var(--arc-crit);
+      box-shadow: 0 0 16px var(--arc-crit);
+      animation: critPulse 0.4s infinite alternate;
+    }
+
+    .reactor-badge.crit .reactor-core {
+      box-shadow: 0 0 12px var(--arc-crit), 0 0 24px var(--arc-crit);
+    }
+
+    .power-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .power-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .power-pct {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--arc-cyan);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #0099ff, var(--arc-cyan));
+      box-shadow: 0 0 10px var(--arc-cyan);
+      transition: width 0.08s linear, background 0.25s;
+    }
+
+    .sub-status-row {
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10px;
+      letter-spacing: 0.8px;
+    }
+
+    .ability-pill {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: var(--arc-cyan);
+    }
+
+    .ability-pill.offline {
+      background: rgba(255, 42, 75, 0.2);
+      border-color: var(--arc-crit);
+      color: #ff7a90;
+      text-decoration: line-through;
+    }
+
+    .ability-pill.bug-active {
+      background: rgba(255, 42, 75, 0.25);
+      border-color: var(--arc-crit);
+      color: #ffd0d8;
+    }
+
+    .timer-panel {
+      text-align: center;
+      min-width: 220px;
+      border-color: rgba(245, 185, 66, 0.48);
+    }
+
+    .phase-label {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: var(--stark-gold);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .timer-readout {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
+      line-height: 1.05;
+    }
+
+    .mission-progress-wrap {
+      margin-top: 6px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .mission-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--arc-cyan), var(--stark-gold), var(--stark-red));
+      transition: width 0.12s linear;
+    }
+
+    .score-panel {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .score-stats {
+      text-align: right;
+    }
+
+    .score-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--stark-gold);
+      line-height: 1.1;
+    }
+
+    .score-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.8px;
+    }
+
+    .combo-chip {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(245, 185, 66, 0.2);
+      border: 1px solid var(--stark-gold);
+      color: var(--stark-gold);
+      font-weight: 700;
+    }
+
+    .hud-btn-group {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: rgba(12, 22, 38, 0.9);
+      color: var(--text-main);
+      font-size: 15px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.1s, border-color 0.2s, background 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--stark-gold);
+      background: rgba(245, 185, 66, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .hud-middle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    #event-toast {
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(0, 229, 255, 0.18);
+      border: 1px solid var(--arc-cyan);
+      color: #dffbff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    #event-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= ONE SINGLE UNIFIED BUG WINDOW (PAUSES GAME) ================= */
+    #bug-window-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(5, 9, 18, 0.65);
+      backdrop-filter: blur(5px);
+      pointer-events: auto;
+    }
+
+    #bug-window-backdrop.visible {
+      display: flex;
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    #bug-window {
+      width: min(460px, 94vw);
+      background: linear-gradient(165deg, rgba(16, 22, 38, 0.97), rgba(10, 12, 22, 0.98));
+      border: 2px solid var(--arc-crit);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 0 42px rgba(255, 42, 75, 0.35), 0 0 24px rgba(245, 185, 66, 0.22);
+      text-align: left;
+    }
+
+    .bug-win-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .bug-win-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bug-tag {
+      background: var(--arc-crit);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .paused-tag {
+      background: rgba(245, 185, 66, 0.2);
+      border: 1px solid var(--stark-gold);
+      color: var(--stark-gold);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .debug-timer {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--stark-gold);
+    }
+
+    .bug-win-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.7px;
+      margin-bottom: 3px;
+    }
+
+    .bug-win-desc {
+      font-size: 12.5px;
+      color: #ff9eb0;
+      margin-bottom: 10px;
+    }
+
+    .debug-bar-wrap {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .debug-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--arc-crit), var(--stark-gold));
+    }
+
+    .debug-prompt {
+      font-size: 13px;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .debug-subhint {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .debug-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .debug-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .debug-grid.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .debug-node-btn {
+      padding: 11px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 229, 255, 0.42);
+      background: rgba(16, 30, 52, 0.92);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .debug-node-btn:hover {
+      border-color: var(--stark-gold);
+      background: rgba(245, 185, 66, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .debug-node-btn.active {
+      border-color: #2aff9c;
+      background: rgba(42, 255, 156, 0.18);
+      box-shadow: 0 0 12px rgba(42, 255, 156, 0.35);
+    }
+
+    .debug-node-btn.error-flash {
+      border-color: var(--arc-crit);
+      background: rgba(255, 42, 75, 0.25);
+    }
+
+    .key-cap {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 10px;
+      color: var(--stark-gold);
+    }
+
+    .pattern-target-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pattern-chip {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .pattern-chip.done {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    #mobile-controls {
+      display: none;
+      pointer-events: auto;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 6px;
+      gap: 10px;
+    }
+
+    body.touch-mode #mobile-controls {
+      display: flex;
+    }
+
+    .touch-cluster {
+      display: flex;
+      gap: 8px;
+    }
+
+    .touch-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      background: rgba(10, 18, 32, 0.72);
+      color: var(--text-main);
+      font-size: 18px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .touch-btn.boost-btn {
+      width: auto;
+      padding: 0 16px;
+      border-color: var(--stark-gold);
+      color: var(--stark-gold);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    .touch-btn:active {
+      transform: scale(0.93);
+      background: rgba(0, 229, 255, 0.25);
+    }
+
+    /* ================= OVERLAY SCREENS ================= */
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(4, 7, 14, 0.70);
+      backdrop-filter: blur(7px);
+    }
+
+    .screen-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(580px, 95vw);
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(16, 25, 42, 0.94), rgba(8, 12, 20, 0.96));
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      border-radius: 16px;
+      padding: 22px 26px 22px;
+      box-shadow: 0 0 48px rgba(0, 229, 255, 0.18), 0 0 24px rgba(217, 30, 42, 0.18);
+      text-align: center;
+    }
+
+    .hero-art-wrap {
+      width: min(310px, 76%);
+      margin: 0 auto 10px;
+      filter: drop-shadow(0 0 22px rgba(0, 229, 255, 0.45));
+      animation: heroFloat 3.2s ease-in-out infinite;
+    }
+
+    .hero-art-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @keyframes heroFloat {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-7px);
+      }
+    }
+
+    .stark-kicker {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--arc-cyan);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .game-title {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 10%, var(--stark-gold) 65%, var(--stark-red) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.05;
+      margin-bottom: 8px;
+    }
+
+    .game-subtitle {
+      font-size: 14px;
+      color: var(--text-dim);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .info-pill {
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .info-pill strong {
+      color: var(--stark-gold);
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .stark-btn {
+      padding: 12px 26px;
+      border-radius: 10px;
+      border: 1px solid var(--stark-gold);
+      background: linear-gradient(135deg, var(--stark-red), #9b101b);
+      color: #fff;
+      font-family: var(--font-hud);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(217, 30, 42, 0.45);
+      transition: transform 0.12s, box-shadow 0.2s, filter 0.2s;
+    }
+
+    .stark-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(245, 185, 66, 0.55);
+      filter: brightness(1.1);
+    }
+
+    .stark-btn.secondary {
+      background: rgba(14, 24, 42, 0.9);
+      border-color: var(--arc-cyan);
+      color: var(--arc-cyan);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.18);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      text-align: left;
+      margin: 14px 0;
+    }
+
+    .control-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .control-item .keys {
+      color: var(--stark-gold);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(0, 229, 255, 0.22);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    .stat-num.gold {
+      color: var(--stark-gold);
+    }
+
+    .stat-num.cyan {
+      color: var(--arc-cyan);
+    }
+
+    #countdown-screen {
+      background: rgba(5, 8, 14, 0.36);
+      backdrop-filter: blur(2px);
+    }
+
+    .countdown-number {
+      font-size: clamp(64px, 14vw, 120px);
+      font-weight: 900;
+      color: var(--arc-cyan);
+      text-shadow: 0 0 36px var(--arc-cyan), 0 0 70px rgba(245, 185, 66, 0.6);
+      animation: countPop 0.75s ease-out;
+    }
+
+    @keyframes countPop {
+      0% {
+        transform: scale(1.6);
+        opacity: 0;
+      }
+
+      35% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(0.92);
+        opacity: 0.9;
+      }
+    }
+
+    @media (max-width: 720px) {
+      #hud {
+        padding: 10px 10px;
+      }
+
+      .hud-top {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+      }
+
+      .timer-panel {
+        grid-column: 1 / -1;
+        order: -1;
+        padding: 6px 10px;
+      }
+
+      .timer-readout {
+        font-size: 20px;
+      }
+
+      .power-panel,
+      .score-panel {
+        padding: 8px 10px;
+      }
+
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="game-root">
+    <div id="webgl-host"></div>
+    <div id="power-vignette"></div>
+    <div id="hud-scanlines"></div>
+
+    <!-- ACTIVE HUD -->
+    <div id="hud" class="hidden">
+      <div>
+        <div class="hud-top">
+          <div class="hud-card power-panel" id="power-card">
+            <div class="reactor-badge" id="reactor-badge">
+              <div class="reactor-core"></div>
+            </div>
+            <div class="power-meta">
+              <div class="power-row">
+                <span id="suit-power-label">ARC OUTPUT</span>
+                <span class="power-pct" id="energy-pct">100%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="energy-fill"></div>
+              </div>
+              <div class="sub-status-row">
+                <span class="ability-pill" id="pill-jump">CLIMB OK</span>
+                <span class="ability-pill" id="pill-boost">BOOST OK</span>
+                <span class="ability-pill bug-active" id="pill-bug" style="display:none;">BUG</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-card timer-panel" id="timer-card">
+            <div class="phase-label" id="phase-label">PHASE 1 // FLIGHT TEST</div>
+            <div class="timer-readout" id="timer-readout">40.0s</div>
+            <div class="mission-progress-wrap">
+              <div class="mission-progress-fill" id="mission-progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-card score-panel" id="score-card">
+            <div class="score-stats">
+              <div class="score-val" id="score-val">0</div>
+              <div class="score-sub">
+                <span id="distance-val">0m</span>
+                <span class="combo-chip" id="combo-chip">x1</span>
+              </div>
+            </div>
+            <div class="hud-btn-group">
+              <button class="icon-btn" id="btn-mute" title="Toggle Audio">🔊</button>
+              <button class="icon-btn" id="btn-pause" title="Pause (P)">⏸</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-middle">
+          <div id="event-toast">FLIGHT SYSTEMS ONLINE</div>
+        </div>
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div id="mobile-controls">
+        <div class="touch-cluster">
+          <button class="touch-btn" id="touch-left" aria-label="Bank Left">◀</button>
+          <button class="touch-btn" id="touch-right" aria-label="Bank Right">▶</button>
+        </div>
+        <button class="touch-btn boost-btn" id="touch-boost">⚡ BOOST</button>
+        <div class="touch-cluster">
+          <button class="touch-btn" id="touch-down" aria-label="Low Dive">▼</button>
+          <button class="touch-btn" id="touch-up" aria-label="Climb">▲</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ONE SINGLE BUG WINDOW (PAUSES THE GAME WHILE OPEN) -->
+    <div id="bug-window-backdrop">
+      <div id="bug-window" style="text-align: center;">
+        <div class="bug-win-top" style="justify-content: center;">
+          <div class="bug-win-badge">
+            <span class="bug-tag">SYSTEM BUG</span>
+            <span class="paused-tag">FLIGHT PAUSED</span>
+          </div>
+        </div>
+        <div class="bug-win-name" id="bug-win-name" style="margin-top: 8px;">SUIT SYSTEM ANOMALY (30s)</div>
+        <div class="bug-win-desc" id="bug-win-desc" style="color: var(--text-dim); margin-bottom: 18px;">
+          System malfunction detected at 30 seconds. Flight is paused — click Bypass to continue final 10s sprint.
+        </div>
+        <button class="stark-btn" id="btn-bug-bypass">Bypass</button>
+        <div class="debug-subhint">Click <strong>Bypass</strong> or press <strong>Enter / Space</strong> to resume
+          flight</div>
+      </div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div class="screen-overlay active" id="start-screen">
+      <div class="modal-card">
+        <div class="hero-art-wrap">
+          <img id="hero-portrait-img" alt="Iron Man Mark 85 Flight Armor">
+        </div>
+        <div class="stark-kicker">Stark Industries // 3D Aerial Flight Test</div>
+        <h1 class="game-title">IRON MAN:<br>POWER CRASH</h1>
+        <p class="game-subtitle">
+          Soar through the 3D Stark City sky-corridor! Dodge lethal hazards, fly through glowing <strong>Arc Reactor
+            Cores
+            &amp; Quantum Cells</strong>, and clear the <strong>30s System Bug</strong> to survive <strong>40
+            seconds</strong>.
+        </p>
+        <div class="badge-row">
+          <span class="info-pill">✈ Mode: <strong>3D Aerial Flight</strong></span>
+          <span class="info-pill">⏱ Target: <strong>40s (30+10)</strong></span>
+          <span class="info-pill">🏆 Best: <strong id="menu-best-score">0</strong></span>
+          <span class="info-pill">🔊 SFX: <strong id="menu-audio-state">ON</strong></span>
+        </div>
+        <div class="btn-row">
+          <button class="stark-btn" id="btn-play">Launch Flight</button>
+          <button class="stark-btn secondary" id="btn-how">Flight Manual</button>
+          <button class="stark-btn secondary" id="btn-menu-audio">Toggle SFX</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INSTRUCTIONS MODAL -->
+    <div class="screen-overlay" id="instructions-screen">
+      <div class="modal-card">
+        <div class="stark-kicker">J.A.R.V.I.S. Aerial Manual</div>
+        <h2 class="game-title" style="font-size: 28px;">FLIGHT CONTROLS</h2>
+        <div class="controls-grid">
+          <div class="control-item">
+            <div class="keys">← / → or A / D</div>
+            <div>Bank Left / Right between the 3 aerial flight lanes (or swipe)</div>
+          </div>
+          <div class="control-item">
+            <div class="keys">SPACE / ↑ / W</div>
+            <div>Aerial Climb over drone walls, sky mines &amp; debris</div>
+          </div>
+          <div class="control-item">
+            <div class="keys">↓ or S</div>
+            <div>Low-Altitude Dive underneath elevated crimson Laser Gates</div>
+          </div>
+          <div class="control-item">
+            <div class="keys">SHIFT (Hold)</div>
+            <div>Afterburner Boost (2x score, shatters drone barriers &amp; debris)</div>
+          </div>
+          <div class="control-item">
+            <div class="keys">BYPASS / ENTER</div>
+            <div>Clears the 30s System Bug window and resumes the final 10s sprint</div>
+          </div>
+          <div class="control-item">
+            <div class="keys">P or ESC</div>
+            <div>Pause / Resume flight telemetry</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="stark-btn" id="btn-close-how">Back to Hangar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COUNTDOWN OVERLAY -->
+    <div class="screen-overlay" id="countdown-screen">
+      <div class="countdown-number" id="countdown-text">3</div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div class="screen-overlay" id="pause-screen">
+      <div class="modal-card" style="max-width: 420px;">
+        <div class="stark-kicker">Hover Hold Engaged</div>
+        <h2 class="game-title" style="font-size: 32px;">FLIGHT PAUSED</h2>
+        <p class="game-subtitle">Thrusters idling. Ready to resume Stark City aerial run.</p>
+        <div class="btn-row">
+          <button class="stark-btn" id="btn-resume">Resume Flight</button>
+          <button class="stark-btn secondary" id="btn-pause-restart">Restart</button>
+          <button class="stark-btn secondary" id="btn-pause-menu">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div class="screen-overlay" id="end-screen">
+      <div class="modal-card">
+        <div class="stark-kicker" id="end-kicker">Flight Telemetry Terminated</div>
+        <h2 class="game-title" id="end-title">POWER CRASH</h2>
+        <p class="game-subtitle" id="end-reason">Suit arc reactor dropped to 0%.</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Final Score</div>
+            <div class="stat-num gold" id="stat-score">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Best Score</div>
+            <div class="stat-num cyan" id="stat-best">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Flight Time</div>
+            <div class="stat-num" id="stat-time">0.0s</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Distance Flown</div>
+            <div class="stat-num" id="stat-dist">0m</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Hazards Cleared</div>
+            <div class="stat-num" id="stat-avoided">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Cores / Debugs</div>
+            <div class="stat-num" id="stat-misc">0 / 0</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="stark-btn" id="btn-restart">Fly Again</button>
+          <button class="stark-btn secondary" id="btn-end-menu">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/ironman_mk85.js"></script>
+  <script src="assets/obstacles_3d.js"></script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * 1. EMBEDDED HERO ARTWORK
+       * ========================================================================= */
+      const EMBEDDED_HERO_WEBP = "data:image/webp;base64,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";
+
+      /* =========================================================================
+       * 1b. EMBEDDED IRON MAN MESH (gzip+b64, custom binary format)
+       *     Decoded with DecompressionStream at runtime.
+       * ========================================================================= */
+      const OBSTACLE_GLB_B64 = window.OBSTACLE_GLB_B64 || {};
+      const IRONMAN_MK85_GLB_B64 = window.IRONMAN_MK85_GLB_B64 || '';
+
+      /* =========================================================================
+       * 2. CONFIGURATION (40 SECONDS = 30s + 10s SPRINT)
+       * ========================================================================= */
+      const CONFIG = {
+        TOTAL_DURATION: 40.0,
+        LANE_WIDTH: 3.4,
+        PLAYER_Z: 0,
+        SPAWN_Z: -125,
+        DESPAWN_Z: 12,
+        BASE_ALTITUDE: 2.0,
+        DIVE_ALTITUDE: 0.45,
+        GRAVITY: 32,
+        CLIMB_VEL: 15.6,
+        DIVE_DURATION: 0.90,
+        BOOST_MULT: 1.55,
+        BOOST_DRAIN: 5.5,
+        HIT_PENALTY: 18,
+        BEST_SCORE_KEY: 'ironman_power_crash_40s_best_v1'
+      };
+
+      const STAGES = [
+        { start: 0, end: 10, name: 'PHASE 1 // FLIGHT TEST', speed: 25, drain: 1.15, spawnInterval: 1.32, bugInterval: 13.5 },
+        { start: 10, end: 20, name: 'PHASE 2 // AERIAL ANOMALIES', speed: 30, drain: 1.40, spawnInterval: 1.12, bugInterval: 12.5 },
+        { start: 20, end: 30, name: 'PHASE 3 // TURBULENCE ZONE', speed: 35, drain: 1.70, spawnInterval: 0.98, bugInterval: 11.5 },
+        { start: 30, end: 36, name: 'PHASE 4 // FINAL 10s SURGE', speed: 41, drain: 2.00, spawnInterval: 0.86, bugInterval: 10.5 },
+        { start: 36, end: 40, name: 'PHASE 5 // SKY EXTRACTION', speed: 54, drain: 0.65, spawnInterval: 99, bugInterval: 99 }
+      ];
+
+      /* =========================================================================
+       * 3. DOM REFERENCES
+       * ========================================================================= */
+      const dom = {
+        gameRoot: document.getElementById('game-root'),
+        host: document.getElementById('webgl-host'),
+        hud: document.getElementById('hud'),
+        powerVignette: document.getElementById('power-vignette'),
+        reactorBadge: document.getElementById('reactor-badge'),
+        energyPct: document.getElementById('energy-pct'),
+        energyFill: document.getElementById('energy-fill'),
+        suitPowerLabel: document.getElementById('suit-power-label'),
+        pillJump: document.getElementById('pill-jump'),
+        pillBoost: document.getElementById('pill-boost'),
+        pillBug: document.getElementById('pill-bug'),
+        phaseLabel: document.getElementById('phase-label'),
+        timerReadout: document.getElementById('timer-readout'),
+        missionProgressFill: document.getElementById('mission-progress-fill'),
+        scoreVal: document.getElementById('score-val'),
+        distanceVal: document.getElementById('distance-val'),
+        comboChip: document.getElementById('combo-chip'),
+        powerCard: document.getElementById('power-card'),
+        timerCard: document.getElementById('timer-card'),
+        scoreCard: document.getElementById('score-card'),
+        eventToast: document.getElementById('event-toast'),
+        bugWindowBackdrop: document.getElementById('bug-window-backdrop'),
+        btnBugBypass: document.getElementById('btn-bug-bypass'),
+        startScreen: document.getElementById('start-screen'),
+        instructionsScreen: document.getElementById('instructions-screen'),
+        countdownScreen: document.getElementById('countdown-screen'),
+        countdownText: document.getElementById('countdown-text'),
+        pauseScreen: document.getElementById('pause-screen'),
+        endScreen: document.getElementById('end-screen'),
+        endKicker: document.getElementById('end-kicker'),
+        endTitle: document.getElementById('end-title'),
+        endReason: document.getElementById('end-reason'),
+        statScore: document.getElementById('stat-score'),
+        statBest: document.getElementById('stat-best'),
+        statTime: document.getElementById('stat-time'),
+        statDist: document.getElementById('stat-dist'),
+        statAvoided: document.getElementById('stat-avoided'),
+        statMisc: document.getElementById('stat-misc'),
+        menuBestScore: document.getElementById('menu-best-score'),
+        menuAudioState: document.getElementById('menu-audio-state'),
+        btnMute: document.getElementById('btn-mute'),
+        heroImg: document.getElementById('hero-portrait-img')
+      };
+
+      /* =========================================================================
+       * 4. WEB AUDIO SYNTHESIZER
+       * ========================================================================= */
+      const AudioEngine = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => { });
+        },
+        toggleMute() {
+          this.muted = !this.muted;
+          dom.btnMute.textContent = this.muted ? '🔇' : '🔊';
+          dom.menuAudioState.textContent = this.muted ? 'OFF' : 'ON';
+        },
+        tone(freq, dur, type = 'sine', vol = 0.08, slideTo = null) {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur);
+          } catch (_) { }
+        },
+        playMove() { this.tone(300, 0.08, 'triangle', 0.06, 520); },
+        playClimb() { this.tone(240, 0.20, 'sawtooth', 0.06, 780); },
+        playDive() { this.tone(440, 0.14, 'triangle', 0.05, 170); },
+        playPickup() {
+          this.tone(680, 0.09, 'sine', 0.08, 1080);
+          setTimeout(() => this.tone(1140, 0.12, 'sine', 0.07, 1520), 55);
+        },
+        playHit() {
+          this.tone(140, 0.25, 'sawtooth', 0.12, 48);
+          this.tone(95, 0.20, 'square', 0.08, 35);
+        },
+        playBug() {
+          this.tone(440, 0.12, 'square', 0.07, 220);
+          setTimeout(() => this.tone(300, 0.16, 'sawtooth', 0.07, 160), 90);
+        },
+        playDebugSuccess() {
+          this.tone(523, 0.10, 'sine', 0.08);
+          setTimeout(() => this.tone(659, 0.10, 'sine', 0.08), 75);
+          setTimeout(() => this.tone(880, 0.20, 'triangle', 0.09), 150);
+        },
+        playDebugFail() { this.tone(240, 0.15, 'sawtooth', 0.08, 130); },
+        playVictory() {
+          [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.28, 'triangle', 0.09), i * 110));
+        },
+        playGameOver() {
+          this.tone(220, 0.22, 'sawtooth', 0.10, 90);
+          setTimeout(() => this.tone(130, 0.35, 'sawtooth', 0.11, 55), 140);
+        },
+        playTone(freq, dur, type = 'sine', vol = 0.08, slideTo = null) {
+          this.tone(freq, dur, type, vol, slideTo);
+        }
+      };
+
+      /* =========================================================================
+       * 5. GAME STATE & CORE MANAGERS
+       * ========================================================================= */
+      const game = {
+        state: 'MENU', // MENU | COUNTDOWN | PLAYING | PAUSED | GAMEOVER | VICTORY
+        elapsed: 0,
+        worldDistance: 0,
+        speed: STAGES[0].speed,
+        shake: 0,
+        toastTimer: 0,
+        countdownTimer: 0,
+        lastCountdownNum: 4,
+        lastStageIdx: 0,
+        bestScore: Number(localStorage.getItem(CONFIG.BEST_SCORE_KEY) || 0),
+        keys: new Set(),
+        touchStart: null,
+        boostTouchHeld: false,
+        lastTs: 0
+      };
+
+      const player = {
+        lane: 0,
+        visualLane: 0,
+        y: CONFIG.BASE_ALTITUDE,
+        vy: 0,
+        isClimbing: false,
+        diveTimer: 0,
+        boosting: false,
+        invulnTimer: 0,
+        hitsTaken: 0,
+        rollAngle: 0,
+        hoverPhase: 0,
+        delayedMoves: [],
+        reset() {
+          this.lane = 0;
+          this.visualLane = 0;
+          this.y = CONFIG.BASE_ALTITUDE;
+          this.vy = 0;
+          this.isClimbing = false;
+          this.diveTimer = 0;
+          this.boosting = false;
+          this.invulnTimer = 0;
+          this.hitsTaken = 0;
+          this.rollAngle = 0;
+          this.hoverPhase = 0;
+          this.delayedMoves = [];
+        }
+      };
+
+      const energySys = {
+        value: 100,
+        reset() { this.value = 100; },
+        getStatus() {
+          if (this.value > 55) return 'NORMAL';
+          if (this.value > 25) return 'WARN';
+          return 'CRITICAL';
+        },
+        getReactorHex() {
+          const s = this.getStatus();
+          if (s === 'NORMAL') return 0x00e5ff;
+          if (s === 'WARN') return 0xffb800;
+          return 0xff2a4b;
+        },
+        add(amount) { this.value = Math.min(100, this.value + amount); },
+        damage(amount) { this.value = Math.max(0, this.value - amount); }
+      };
+
+      const scoreSys = {
+        score: 0,
+        combo: 1,
+        comboProgress: 0,
+        energyCollected: 0,
+        obstaclesAvoided: 0,
+        debugsCompleted: 0,
+        reset() {
+          this.score = 0;
+          this.combo = 1;
+          this.comboProgress = 0;
+          this.energyCollected = 0;
+          this.obstaclesAvoided = 0;
+          this.debugsCompleted = 0;
+        },
+        addAvoided() {
+          this.obstaclesAvoided += 1;
+          this.comboProgress += 1;
+          if (this.comboProgress >= 3 && this.combo < 8) {
+            this.combo += 1;
+            this.comboProgress = 0;
+          }
+          this.score += 55 * this.combo;
+        },
+        breakCombo() { this.combo = 1; this.comboProgress = 0; }
+      };
+
+      /* =========================================================================
+       * 6. SINGLE 30s BUG WINDOW (30+10s SPLIT, FREEZES GAME, BYPASS ONLY)
+       * ========================================================================= */
+      const bugSys = {
+        active: null,
+        triggeredOnce: false,
+
+        reset() {
+          this.active = null;
+          this.triggeredOnce = false;
+          dom.powerCard.classList.remove('hud-glitching');
+          dom.timerCard.classList.remove('hud-glitching');
+          dom.scoreCard.classList.remove('hud-glitching');
+          dom.pillBug.style.display = 'none';
+        },
+
+        has() { return false; },
+
+        clearBug() {
+          this.active = null;
+          dom.powerCard.classList.remove('hud-glitching');
+          dom.timerCard.classList.remove('hud-glitching');
+          dom.scoreCard.classList.remove('hud-glitching');
+          dom.pillBug.style.display = 'none';
+        },
+
+        update() {
+          if (!this.triggeredOnce && game.elapsed >= 30.0) {
+            this.triggeredOnce = true;
+            AudioEngine.playBug();
+            debugSys.openWindow();
+          }
+        }
+      };
+
+      function setBlackoutMode(isDark) {
+        if (gfx.lights) {
+          gfx.lights.hemi.intensity = isDark ? 0.03 : 1.55;
+          gfx.lights.key.intensity = isDark ? 0.0 : 2.9;
+          gfx.lights.rim.intensity = isDark ? 0.0 : 2.4;
+          gfx.lights.backRim.intensity = isDark ? 0.0 : 1.4;
+        }
+        if (gfx.reactorLight) gfx.reactorLight.intensity = isDark ? 0.0 : 3.4;
+        if (gfx.thrusterLight) gfx.thrusterLight.intensity = isDark ? 0.0 : (player.boosting ? 5.2 : 3.2);
+        if (gfx.arcMat) gfx.arcMat.emissiveIntensity = isDark ? 0.0 : 5.5;
+        if (gfx.scene) {
+          gfx.scene.background.setHex(isDark ? 0x010204 : 0x040914);
+          if (gfx.scene.fog) {
+            gfx.scene.fog.color.setHex(isDark ? 0x010204 : 0x071329);
+            gfx.scene.fog.density = isDark ? 0.032 : 0.0095;
+          }
+        }
+        if (gfx.renderer) {
+          gfx.renderer.toneMappingExposure = isDark ? 0.18 : 1.35;
+        }
+        if (gfx.searchlights) {
+          gfx.searchlights.forEach(s => { if (s) s.visible = !isDark; });
+        }
+        if (gfx.towerRings) {
+          gfx.towerRings.forEach(r => { if (r) r.visible = !isDark; });
+        }
+        if (gfx.skyBeam) gfx.skyBeam.visible = !isDark;
+      }
+
+      const debugSys = {
+        active: false,
+
+        reset() {
+          this.active = false;
+          dom.bugWindowBackdrop.classList.remove('visible');
+          setBlackoutMode(false);
+        },
+
+        openWindow() {
+          if (this.active || game.state !== 'PLAYING') return;
+          this.active = true;
+          setBlackoutMode(true);
+          dom.bugWindowBackdrop.classList.add('visible');
+        },
+
+        bypass() {
+          if (!this.active) return;
+          this.active = false;
+          setBlackoutMode(false);
+          dom.bugWindowBackdrop.classList.remove('visible');
+          player.invulnTimer = Math.max(player.invulnTimer, 1.0);
+          scoreSys.debugsCompleted += 1;
+          AudioEngine.playDebugSuccess();
+          showToast('SYSTEMS ONLINE — RESUMING FLIGHT', '#00e5ff');
+        }
+      };
+
+      /* =========================================================================
+       * 7. THREE.JS 3D WEBGL SCENE, MARK 85 ARMOR & PHOTOREALISTIC OBSTACLES
+       * ========================================================================= */
+      const gfx = {
+        renderer: null,
+        scene: null,
+        camera: null,
+        obsTextures: {},
+        obsGlbTemplates: {},
+        hazardTex: null,
+        lights: null,
+        ironManGroup: null,
+        suitPivot: null,
+        leftFlap: null,
+        rightFlap: null,
+        leftArm: null,
+        rightArm: null,
+        leftLeg: null,
+        rightLeg: null,
+        arcMat: null,
+        reactorLight: null,
+        thrusterLight: null,
+        jetCones: [],
+        altRing: null,
+        lockedLaneMesh: null,
+        extractionBeacon: null,
+        deckTex: null,
+        speedLines: [],
+        searchlights: [],
+        towerRings: [],
+        embers: [],
+        buildings: [],
+        corridorArches: [],
+        chevrons: [],
+        clouds: [],
+        entities: [],
+        particles: [],
+        spawnTimer: 0.9
+      };
+
+      function makeLitBuildingTexture(accentHex) {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 512;
+        const g = c.getContext('2d');
+        g.fillStyle = '#040810';
+        g.fillRect(0, 0, 256, 512);
+
+        // Dark reflective glass curtain-wall bays
+        for (let x = 0; x < 256; x += 32) {
+          g.fillStyle = x % 64 === 0 ? 'rgba(14, 28, 52, 0.55)' : 'rgba(8, 16, 30, 0.55)';
+          g.fillRect(x + 2, 0, 28, 512);
+        }
+
+        // Dense realistic micro-window grid (crisp skyscraper scale that stays lit at distance)
+        for (let y = 6; y < 504; y += 8) {
+          const floorActive = Math.random();
+          if (floorActive < 0.22) continue;
+          for (let x = 5; x < 250; x += 10) {
+            if (Math.random() < (floorActive > 0.68 ? 0.68 : 0.32)) {
+              const r = Math.random();
+              g.fillStyle = r < 0.52 ? '#d8eeff' : (r < 0.84 ? '#ffd480' : accentHex);
+              g.globalAlpha = 0.42 + Math.random() * 0.54;
+              g.fillRect(x, y, 6, 4);
+            }
+          }
+        }
+        // Subtle architectural crown & mid-tower neon trims
+        g.globalAlpha = 0.48;
+        g.fillStyle = accentHex;
+        g.fillRect(0, 6, 256, 3);
+        g.fillRect(0, 170, 256, 2);
+        g.fillRect(0, 340, 256, 2);
+        g.globalAlpha = 1;
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      function makeSkyDomeTexture() {
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = 512;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 0, 512);
+        grad.addColorStop(0.0, '#010308');
+        grad.addColorStop(0.28, '#050d1f');
+        grad.addColorStop(0.45, '#0b2244');
+        grad.addColorStop(0.52, '#133b66');
+        grad.addColorStop(0.56, '#2e2236');
+        grad.addColorStop(0.62, '#16111c');
+        grad.addColorStop(1.0, '#020408');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 1024, 512);
+
+        // Sweeping volumetric aurora / storm cloud bands
+        for (let i = 0; i < 18; i++) {
+          const cx = Math.random() * 1024;
+          const cy = 90 + Math.random() * 165;
+          const rw = 160 + Math.random() * 240;
+          const neb = g.createRadialGradient(cx, cy, 4, cx, cy, rw);
+          const isCyan = i % 3 !== 0;
+          neb.addColorStop(0, isCyan ? 'rgba(0, 180, 255, 0.14)' : 'rgba(245, 165, 60, 0.10)');
+          neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          g.fillStyle = neb;
+          g.fillRect(cx - rw, cy - rw * 0.4, rw * 2, rw * 0.8);
+        }
+
+        // Crisp starfield
+        for (let i = 0; i < 420; i++) {
+          const sx = Math.random() * 1024;
+          const sy = Math.random() * 235;
+          const sr = 0.5 + Math.random() * 1.4;
+          g.fillStyle = `rgba(215, 240, 255, ${0.22 + Math.random() * 0.72})`;
+          g.fillRect(sx, sy, sr, sr);
+        }
+
+        // Horizon megalopolis atmospheric glow & distant skyline silhouette
+        const hGlow = g.createRadialGradient(512, 272, 12, 512, 272, 460);
+        hGlow.addColorStop(0, 'rgba(0, 229, 255, 0.36)');
+        hGlow.addColorStop(0.45, 'rgba(245, 165, 55, 0.18)');
+        hGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        g.fillStyle = hGlow;
+        g.fillRect(0, 140, 1024, 260);
+
+        g.fillStyle = 'rgba(3, 7, 16, 0.92)';
+        for (let x = 0; x < 1024; x += 14) {
+          const bh = 18 + Math.sin(x * 0.05) * 14 + Math.random() * 44;
+          g.fillRect(x, 286 - bh, 12, bh + 40);
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function makeFlightDeckTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const g = c.getContext('2d');
+        g.clearRect(0, 0, 512, 512);
+        g.fillStyle = 'rgba(3, 12, 28, 0.55)';
+        g.fillRect(0, 0, 512, 512);
+
+        g.strokeStyle = 'rgba(0, 210, 255, 0.16)';
+        g.lineWidth = 2;
+        for (let x = 0; x <= 512; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 512); g.stroke(); }
+        for (let y = 0; y <= 512; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+
+        g.strokeStyle = 'rgba(0, 229, 255, 0.42)';
+        g.lineWidth = 3;
+        [128, 384].forEach(cy => {
+          g.beginPath();
+          g.moveTo(194, cy + 24);
+          g.lineTo(256, cy - 16);
+          g.lineTo(318, cy + 24);
+          g.stroke();
+        });
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(1, 14);
+        return tex;
+      }
+
+      function makeEnvReflectionTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 256;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0.0, '#091529');
+        grad.addColorStop(0.45, '#123a63');
+        grad.addColorStop(0.55, '#2b2430');
+        grad.addColorStop(1.0, '#04060c');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 512, 256);
+        const tex = new THREE.CanvasTexture(c);
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function buildSculptedMark85Suit() {
+        /* Procedural fallback suit — plain clean Stark red & gold, displayed while async mesh loads */
+        const root = new THREE.Group();
+        const suit = new THREE.Group();
+        suit.rotation.x = -0.94;
+        root.add(suit);
+        gfx.suitPivot = suit;
+
+        const redMat = new THREE.MeshStandardMaterial({
+          color: 0xd01520, metalness: 0.30, roughness: 0.48, envMapIntensity: 0.35
+        });
+        const goldMat = new THREE.MeshStandardMaterial({
+          color: 0xe8ad35, metalness: 0.50, roughness: 0.36, envMapIntensity: 0.45
+        });
+        const darkRedMat = new THREE.MeshStandardMaterial({
+          color: 0x961018, metalness: 0.30, roughness: 0.50, envMapIntensity: 0.35
+        });
+        const titaniumMat = new THREE.MeshStandardMaterial({
+          color: 0x222c3d, metalness: 0.50, roughness: 0.42, envMapIntensity: 0.45
+        });
+        const arcMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff, emissive: 0x00e5ff,
+          emissiveIntensity: 4.0, roughness: 0.05, envMapIntensity: 1.0
+        });
+        gfx.arcMat = arcMat;
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.235, 32, 28), redMat);
+        head.scale.set(0.94, 1.22, 1.0);
+        head.position.set(0, 1.05, 0);
+        const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.22), goldMat);
+        jaw.position.set(0, 0.87, -0.14);
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.155, 0.16, 18), darkRedMat);
+        neck.position.set(0, 0.83, 0);
+        suit.add(head, jaw, neck);
+
+        const upperTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.26, 0.58, 22), redMat);
+        upperTorso.scale.set(1.08, 1.0, 0.63);
+        upperTorso.position.set(0, 0.50, 0);
+        const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.235, 0.33, 20), darkRedMat);
+        waist.scale.set(1.05, 1.0, 0.63);
+        waist.position.set(0, 0.08, 0);
+        const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.205, 0.22, 18), redMat);
+        pelvis.scale.set(1.07, 1.0, 0.65);
+        pelvis.position.set(0, -0.17, 0);
+        suit.add(upperTorso, waist, pelvis);
+
+        [-1, 1].forEach(s => {
+          const shPad = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), redMat);
+          shPad.scale.set(1.0, 0.65, 0.95);
+          shPad.position.set(s * 0.44, 0.60, 0.0);
+          suit.add(shPad);
+
+          const uArm = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.42, 12), redMat);
+          uArm.position.set(s * 0.56, 0.44, 0.0);
+          uArm.rotation.z = s * 0.18;
+          const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), goldMat);
+          elbow.position.set(s * 0.59, 0.20, 0.0);
+          const fArm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.075, 0.38, 12), redMat);
+          fArm.position.set(s * 0.60, -0.05, 0.0);
+          fArm.rotation.z = s * 0.08;
+          const armGroup = new THREE.Group();
+          armGroup.add(uArm, elbow, fArm);
+          suit.add(armGroup);
+          if (s < 0) gfx.leftArm = armGroup; else gfx.rightArm = armGroup;
+
+          const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.11, 0.48, 14), redMat);
+          thigh.position.set(s * 0.18, -0.52, 0.0);
+          const knee = new THREE.Mesh(new THREE.SphereGeometry(0.108, 10, 8), goldMat);
+          knee.position.set(s * 0.18, -0.78, 0.0);
+          const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.075, 0.44, 12), redMat);
+          shin.position.set(s * 0.18, -1.03, 0.0);
+          const bootHouse = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.17, 14), goldMat);
+          bootHouse.position.set(s * 0.18, -1.29, 0.0);
+
+          const thrusterInner = new THREE.Mesh(
+            new THREE.ConeGeometry(0.065, 0.28, 12, 1, true),
+            new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+          );
+          thrusterInner.rotation.x = Math.PI;
+          thrusterInner.position.set(s * 0.18, -1.52, 0.0);
+
+          const thrusterOuter = new THREE.Mesh(
+            new THREE.ConeGeometry(0.11, 0.42, 12, 1, true),
+            new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+          );
+          thrusterOuter.rotation.x = Math.PI;
+          thrusterOuter.position.set(s * 0.18, -1.56, 0.0);
+
+          const legGrp = new THREE.Group();
+          legGrp.add(thigh, knee, shin, bootHouse, thrusterInner, thrusterOuter);
+          suit.add(legGrp);
+          gfx.jetCones.push(
+            { mesh: thrusterInner, mat: thrusterInner.material, baseScale: 1.0 },
+            { mesh: thrusterOuter, mat: thrusterOuter.material, baseScale: 1.0 }
+          );
+          if (s < 0) gfx.leftLeg = legGrp; else gfx.rightLeg = legGrp;
+        });
+
+        const pLight = new THREE.PointLight(0x00e5ff, 2.8, 5.5);
+        pLight.position.set(0, 0.54, -0.5);
+        root.add(pLight);
+        gfx.reactorLight = pLight;
+        return root;
+      }
+
+      async function loadIronManMeshAsync() {
+        try {
+          const loader = new GLTFLoader();
+          let gltf;
+          if (IRONMAN_MK85_GLB_B64) {
+            const bin = atob(IRONMAN_MK85_GLB_B64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const ds = new DecompressionStream('gzip');
+            const stream = new Blob([bytes]).stream().pipeThrough(ds);
+            const ab = await new Response(stream).arrayBuffer();
+            gltf = await new Promise((resolve, reject) => loader.parse(ab, '', resolve, reject));
+          } else {
+            gltf = await loader.loadAsync('./assets/ironman_mk85.glb');
+          }
+
+          const modelRoot = gltf.scene;
+          const sharedArcMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            emissive: 0x00e5ff,
+            emissiveIntensity: 4.5,
+            roughness: 0.06,
+            metalness: 0.1,
+            side: THREE.DoubleSide
+          });
+
+          modelRoot.traverse((c) => {
+            if (!c.isMesh || !c.material) return;
+            const mat = c.material;
+            const nm = (mat.name || '').toLowerCase();
+            if (nm === 'material_4') {
+              c.visible = false;
+              return;
+            }
+            if (nm === 'material_3') {
+              c.material = sharedArcMat;
+              return;
+            }
+            // Convert heavy MeshPhysicalMaterial clearcoat to crisp single-pass MeshStandardMaterial for 60 FPS
+            const fastMat = new THREE.MeshStandardMaterial({
+              side: THREE.FrontSide,
+              envMap: gfx.scene.environment || null
+            });
+            if (nm === 'mat.1') {
+              fastMat.color.setHex(0xb41422);
+              fastMat.metalness = 0.78;
+              fastMat.roughness = 0.24;
+              fastMat.envMapIntensity = 1.45;
+            } else if (nm === 'mat.2') {
+              fastMat.color.setHex(0xe0b448);
+              fastMat.metalness = 0.88;
+              fastMat.roughness = 0.18;
+              fastMat.envMapIntensity = 1.55;
+            } else if (nm === 'material') {
+              fastMat.color.setHex(0x283240);
+              fastMat.metalness = 0.84;
+              fastMat.roughness = 0.28;
+              fastMat.envMapIntensity = 1.3;
+            } else {
+              fastMat.color.copy(mat.color || new THREE.Color(0xffffff));
+              if (mat.emissive) fastMat.emissive.copy(mat.emissive);
+              fastMat.emissiveIntensity = 2.6;
+              fastMat.roughness = 0.2;
+              fastMat.envMapIntensity = 1.2;
+            }
+            c.material = fastMat;
+          });
+
+          // Center the Mark 85 model around origin in local modelAlign space
+          const modelAlign = new THREE.Group();
+          modelRoot.position.set(0.0036, -0.8938, -0.0554);
+          modelAlign.add(modelRoot);
+
+          const nozzleMat = new THREE.MeshStandardMaterial({
+            color: 0x26303d, metalness: 0.88, roughness: 0.26, envMapIntensity: 1.2
+          });
+
+          // Twin Palm Repulsor Glows aligned to Mark 85 palms
+          const haloMat = new THREE.MeshBasicMaterial({
+            color: 0x00e5ff, transparent: true, opacity: 0.34,
+            blending: THREE.AdditiveBlending, depthWrite: false
+          });
+          [[-0.332, -0.018, 0.026], [0.330, -0.001, 0.039]].forEach(([hx, hy, hz]) => {
+            const palmCore = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), sharedArcMat);
+            palmCore.position.set(hx, hy, hz);
+            const palmHalo = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), haloMat.clone());
+            palmHalo.position.set(hx, hy, hz);
+            modelAlign.add(palmCore, palmHalo);
+          });
+
+          // Sleek Dual Ion Boot Thruster Plumes aligned to Mark 85 boot soles
+          const bootJets = [];
+          const coreMat = new THREE.MeshBasicMaterial({ color: 0xe6fbff, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+          const bootJetMat = new THREE.MeshBasicMaterial({ color: 0x00d4ff, transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+          const bootOuterMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+
+          [-0.127, 0.127].forEach((bx) => {
+            const cMat = coreMat.clone();
+            const iMat = bootJetMat.clone();
+            const oMat = bootOuterMat.clone();
+            const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.046, 0.035, 14), nozzleMat);
+            nozzle.position.set(bx, -0.895, -0.027);
+            const core = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.26, 12, 1, true), cMat);
+            core.rotation.x = Math.PI;
+            core.position.set(bx, -1.03, -0.027);
+            const inner = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.44, 14, 1, true), iMat);
+            inner.rotation.x = Math.PI;
+            inner.position.set(bx, -1.12, -0.027);
+            const outer = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.64, 14, 1, true), oMat);
+            outer.rotation.x = Math.PI;
+            outer.position.set(bx, -1.22, -0.027);
+            modelAlign.add(nozzle, core, inner, outer);
+            bootJets.push(
+              { mesh: core, mat: cMat, baseScale: 1.0 },
+              { mesh: inner, mat: iMat, baseScale: 1.0 },
+              { mesh: outer, mat: oMat, baseScale: 1.0 }
+            );
+          });
+
+          const meshGroup = new THREE.Group();
+          meshGroup.rotation.order = 'YXZ';
+          meshGroup.rotation.y = Math.PI;
+          meshGroup.scale.setScalar(1.42);
+          meshGroup.add(modelAlign);
+
+          if (gfx.ironManGroup) {
+            while (gfx.suitPivot.children.length) gfx.suitPivot.remove(gfx.suitPivot.children[0]);
+            gfx.leftArm = gfx.rightArm = gfx.leftLeg = gfx.rightLeg = gfx.leftFlap = gfx.rightFlap = null;
+            gfx.suitPivot.add(meshGroup);
+
+            if (gfx.reactorLight) {
+              gfx.reactorLight.position.set(0, 0.35, -0.55);
+              gfx.reactorLight.intensity = 3.4;
+            }
+            const thrusterLight = new THREE.PointLight(0x00e5ff, 3.8, 6.5);
+            thrusterLight.position.set(0, -1.30, 0.12);
+            gfx.suitPivot.add(thrusterLight);
+            gfx.thrusterLight = thrusterLight;
+            gfx.jetCones = bootJets;
+            gfx.arcMat = sharedArcMat;
+          }
+          console.log('[IronMan] Mark 85 GLB loaded ✓');
+        } catch (err) {
+          console.warn('[IronMan] Mark 85 GLB load failed, using procedural suit:', err.message);
+        }
+      }
+
+      function initThreeScene() {
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.32;
+        dom.host.appendChild(renderer.domElement);
+        gfx.renderer = renderer;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x040914);
+        scene.fog = new THREE.FogExp2(0x071329, 0.0095);
+        scene.environment = makeEnvReflectionTexture();
+        gfx.scene = scene;
+
+        const skyDome = new THREE.Mesh(
+          new THREE.SphereGeometry(185, 24, 16),
+          new THREE.MeshBasicMaterial({ map: makeSkyDomeTexture(), side: THREE.BackSide, fog: false, depthWrite: false })
+        );
+        scene.add(skyDome);
+
+        // Grand Monumental Stark Citadel & Orbital Energy Halo on the Horizon
+        const starkTower = new THREE.Group();
+        starkTower.position.set(0, -14, -155);
+        const towerBodyMat = new THREE.MeshStandardMaterial({ color: 0x0a1426, metalness: 0.92, roughness: 0.22, envMapIntensity: 2.2 });
+        const towerBase = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 9.0, 56, 8), towerBodyMat);
+        towerBase.position.y = 28;
+        const towerMid = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 4.4, 34, 8), towerBodyMat);
+        towerMid.position.y = 66;
+        const towerUpper = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.4, 24, 8), towerBodyMat);
+        towerUpper.position.y = 90;
+
+        const towerBeacon = new THREE.Mesh(
+          new THREE.TorusGeometry(5.6, 0.38, 10, 36),
+          new THREE.MeshBasicMaterial({ color: 0x00e5ff, fog: false })
+        );
+        towerBeacon.position.set(0, 74, 3.5);
+
+        // Giant counter-rotating holographic orbital rings crowning the Stark Citadel
+        const orbRing1 = new THREE.Mesh(
+          new THREE.TorusGeometry(13.5, 0.30, 8, 48),
+          new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, fog: false })
+        );
+        orbRing1.position.set(0, 84, 0);
+        orbRing1.rotation.x = Math.PI / 2.4;
+
+        const orbRing2 = new THREE.Mesh(
+          new THREE.TorusGeometry(18.5, 0.22, 8, 48),
+          new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, fog: false })
+        );
+        orbRing2.position.set(0, 84, 0);
+        orbRing2.rotation.x = -Math.PI / 2.8;
+
+        // Sky-piercing Arc Reactor atmospheric light pillar
+        const skyPillar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.55, 2.8, 120, 12, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })
+        );
+        skyPillar.position.y = 128;
+
+        starkTower.add(towerBase, towerMid, towerUpper, towerBeacon, orbRing1, orbRing2, skyPillar);
+        scene.add(starkTower);
+        gfx.towerRings = [orbRing1, orbRing2];
+
+        // Giant Sweeping Sky Defense Searchlight Beams
+        gfx.searchlights = [];
+        const beamMatCyan = new THREE.MeshBasicMaterial({
+          color: 0x00d8ff, transparent: true, opacity: 0.09,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+        });
+        const beamMatGold = new THREE.MeshBasicMaterial({
+          color: 0xf5b942, transparent: true, opacity: 0.08,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+        });
+        [
+          [-26, -12, -55, true], [26, -12, -55, false],
+          [-32, -12, -110, true], [32, -12, -110, false]
+        ].forEach(([bx, by, bz, isCyan], idx) => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(7.5, 110, 12, 1, true), isCyan ? beamMatCyan : beamMatGold);
+          cone.position.set(bx, by + 50, bz);
+          cone.rotation.x = Math.PI;
+          cone.userData.baseZ = (idx % 2 === 0 ? 0.24 : -0.24);
+          cone.userData.phase = idx * 1.1;
+          scene.add(cone);
+          gfx.searchlights.push(cone);
+        });
+
+        const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 220);
+        camera.position.set(0, 3.25, 5.1);
+        camera.lookAt(0, 2.0, -16);
+        gfx.camera = camera;
+
+        const hemiLight = new THREE.HemisphereLight(0x7cc4ff, 0x161224, 1.55);
+        scene.add(hemiLight);
+        const keyDir = new THREE.DirectionalLight(0xfff4e6, 2.9);
+        keyDir.position.set(9, 16, 11);
+        scene.add(keyDir);
+        const rimDir = new THREE.DirectionalLight(0x00e5ff, 2.4);
+        rimDir.position.set(-10, 7, -14);
+        scene.add(rimDir);
+        const backRimDir = new THREE.DirectionalLight(0xf5b942, 1.4);
+        backRimDir.position.set(6, 4, 10);
+        scene.add(backRimDir);
+        gfx.lights = { hemi: hemiLight, key: keyDir, rim: rimDir, backRim: backRimDir };
+
+        gfx.hazardTex = (() => {
+          const c = document.createElement('canvas');
+          c.width = 128; c.height = 128;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#151a24';
+          ctx.fillRect(0, 0, 128, 128);
+          ctx.fillStyle = '#f5b942';
+          for (let i = -128; i < 256; i += 32) {
+            ctx.beginPath();
+            ctx.moveTo(i, 0); ctx.lineTo(i + 16, 0);
+            ctx.lineTo(i - 112, 128); ctx.lineTo(i - 128, 128);
+            ctx.closePath(); ctx.fill();
+          }
+          const t = new THREE.CanvasTexture(c);
+          t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.repeat.set(3, 1);
+          return t;
+        })();
+
+        const deckW = CONFIG.LANE_WIDTH * 3.15;
+        const darkDeck = new THREE.Mesh(
+          new THREE.PlaneGeometry(deckW, 150),
+          new THREE.MeshStandardMaterial({ color: 0x050912, metalness: 0.85, roughness: 0.28 })
+        );
+        darkDeck.rotation.x = -Math.PI / 2;
+        darkDeck.position.set(0, -0.02, -60);
+        scene.add(darkDeck);
+
+        gfx.deckTex = makeFlightDeckTexture();
+        const deck = new THREE.Mesh(
+          new THREE.PlaneGeometry(deckW, 150),
+          new THREE.MeshBasicMaterial({
+            map: gfx.deckTex, transparent: true, opacity: 0.34,
+            side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+          })
+        );
+        deck.rotation.x = -Math.PI / 2;
+        deck.position.set(0, 0, -60);
+        scene.add(deck);
+
+        const railGeo = new THREE.BoxGeometry(0.10, 0.09, 150);
+        const outerRailMat = new THREE.MeshBasicMaterial({ color: 0x00b8e6, transparent: true, opacity: 0.75 });
+        const innerRailMat = new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.32 });
+        [-deckW * 0.5, deckW * 0.5].forEach(rx => {
+          const r = new THREE.Mesh(railGeo, outerRailMat);
+          r.position.set(rx, 0.05, -60);
+          scene.add(r);
+        });
+        [-CONFIG.LANE_WIDTH * 0.5, CONFIG.LANE_WIDTH * 0.5].forEach(lx => {
+          const r = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 150), innerRailMat);
+          r.position.set(lx, 0.02, -60);
+          scene.add(r);
+        });
+
+        const chevMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.16 });
+        for (let z = 6; z > -135; z -= 12) {
+          const cMesh = new THREE.Mesh(new THREE.BoxGeometry(deckW * 0.92, 0.02, 0.16), chevMat);
+          cMesh.position.set(0, 0.02, z);
+          scene.add(cMesh);
+          gfx.chevrons.push(cMesh);
+        }
+
+        const lockMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(CONFIG.LANE_WIDTH * 0.92, 145),
+          new THREE.MeshBasicMaterial({ color: 0xff2244, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false })
+        );
+        lockMesh.rotation.x = -Math.PI / 2;
+        lockMesh.position.set(0, 0.04, -60);
+        lockMesh.visible = false;
+        scene.add(lockMesh);
+        gfx.lockedLaneMesh = lockMesh;
+
+        const altRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.44, 0.72, 32),
+          new THREE.MeshBasicMaterial({ color: 0x00b4ff, transparent: true, opacity: 0.24, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
+        );
+        altRing.rotation.x = -Math.PI / 2;
+        altRing.position.set(0, 0.05, CONFIG.PLAYER_Z);
+        scene.add(altRing);
+        gfx.altRing = altRing;
+
+        // Multi-Layer Grand Stark Megalopolis Skyscrapers & Sleek Steel Gantry Arches
+        const texCyan = makeLitBuildingTexture('#00e5ff');
+        const texGold = makeLitBuildingTexture('#f5b942');
+        const bMatCyan = new THREE.MeshStandardMaterial({
+          map: texCyan, emissiveMap: texCyan, emissive: new THREE.Color(0xffffff),
+          emissiveIntensity: 1.75, roughness: 0.35, metalness: 0.40, envMapIntensity: 1.2
+        });
+        const bMatGold = new THREE.MeshStandardMaterial({
+          map: texGold, emissiveMap: texGold, emissive: new THREE.Color(0xffffff),
+          emissiveIntensity: 1.75, roughness: 0.35, metalness: 0.40, envMapIntensity: 1.2
+        });
+        const spireMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
+        const beaconMatRed = new THREE.MeshBasicMaterial({ color: 0xff2a4b });
+        const edgeMatCyan = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.75 });
+        const edgeMatGold = new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.75 });
+        const archSteelMat = new THREE.MeshStandardMaterial({
+          color: 0x263448, metalness: 0.85, roughness: 0.28, envMap: scene.environment, envMapIntensity: 1.5
+        });
+        const archTrimMat = new THREE.MeshBasicMaterial({ color: 0x00d8ff, transparent: true, opacity: 0.55 });
+        for (let z = 5; z > -145; z -= 14) {
+          [-1, 1].forEach(side => {
+            const h = 32 + Math.random() * 42;
+            const w = 7.5 + Math.random() * 6.5;
+            const d = 8.5 + Math.random() * 5.5;
+            const isCyan = Math.random() < 0.65;
+            const bMat = isCyan ? bMatCyan : bMatGold;
+            const bGrp = new THREE.Group();
+            const mainB = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bMat);
+            bGrp.add(mainB);
+
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(w * 0.64, h * 0.24, d * 0.64), bMat);
+            roof.position.y = h * 0.5 + h * 0.12;
+            const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.20, 7.5, 6), spireMat);
+            spire.position.y = h * 0.5 + h * 0.24 + 3.75;
+            const edgeStrip = new THREE.Mesh(
+              new THREE.BoxGeometry(0.14, h * 0.96, 0.14),
+              isCyan ? edgeMatCyan : edgeMatGold
+            );
+            edgeStrip.position.set(-side * (w * 0.5 + 0.04), 0, d * 0.45);
+            bGrp.add(roof, spire, edgeStrip);
+
+            bGrp.position.set(side * (deckW * 0.5 + 6.5 + w * 0.5 + Math.random() * 3.5), h * 0.22 - 14, z);
+            scene.add(bGrp);
+            gfx.buildings.push(bGrp);
+
+            const dh = 46 + Math.random() * 48;
+            const dw = 10 + Math.random() * 8;
+            const distB = new THREE.Mesh(new THREE.BoxGeometry(dw, dh, dw), bMat);
+            distB.position.set(side * (deckW * 0.5 + 24 + Math.random() * 14), dh * 0.20 - 18, z - 6);
+            scene.add(distB);
+            gfx.buildings.push(distB);
+          });
+
+          if (Math.random() < 0.48) {
+            const archGrp = new THREE.Group();
+            // Sleek dark-steel gantry pillars & subtle glowing telemetry arch (not cartoony flat torus)
+            [-deckW * 0.56, deckW * 0.56].forEach(px => {
+              const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 7.5, 0.38), archSteelMat);
+              pillar.position.set(px, 3.75, 0);
+              const trim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 7.2, 0.08), archTrimMat);
+              trim.position.set(px - Math.sign(px) * 0.14, 3.75, 0.17);
+              archGrp.add(pillar, trim);
+            });
+            const arch = new THREE.Mesh(
+              new THREE.TorusGeometry(deckW * 0.58, 0.06, 6, 32, Math.PI),
+              new THREE.MeshBasicMaterial({ color: 0x00b8e6, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending })
+            );
+            arch.position.y = 4.2;
+            const innerArch = new THREE.Mesh(
+              new THREE.TorusGeometry(deckW * 0.54, 0.03, 6, 32, Math.PI),
+              new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending })
+            );
+            innerArch.position.y = 4.2;
+            archGrp.add(arch, innerArch);
+            archGrp.position.set(0, 0, z);
+            scene.add(archGrp);
+            gfx.corridorArches.push(archGrp);
+          }
+        }
+
+        // Atmospheric Glowing Sky Embers (shared materials)
+        gfx.embers = [];
+        const emberGeo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
+        const emberMatCyan = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending });
+        const emberMatGold = new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending });
+        for (let i = 0; i < 36; i++) {
+          const em = new THREE.Mesh(emberGeo, i % 3 === 0 ? emberMatGold : emberMatCyan);
+          em.position.set((Math.random() - 0.5) * 26, 0.8 + Math.random() * 12, -Math.random() * 115);
+          em.userData.drift = (Math.random() - 0.5) * 1.4;
+          scene.add(em);
+          gfx.embers.push(em);
+        }
+
+        gfx.speedLines = [];
+        const speedGeo = new THREE.BoxGeometry(0.035, 0.035, 7.5);
+        const speedMatCyan = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
+        const speedMatGold = new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
+        for (let i = 0; i < 24; i++) {
+          const sl = new THREE.Mesh(speedGeo, i % 5 === 0 ? speedMatGold : speedMatCyan);
+          const angle = Math.random() * Math.PI;
+          const rad = 5.5 + Math.random() * 7.5;
+          sl.position.set(Math.cos(angle) * rad, Math.max(0.6, Math.sin(angle) * rad * 0.75), -Math.random() * 110);
+          scene.add(sl);
+          gfx.speedLines.push(sl);
+        }
+
+        const cloudMat = new THREE.MeshBasicMaterial({ color: 0x2c639e, transparent: true, opacity: 0.16, depthWrite: false });
+        const cloudGeo = new THREE.SphereGeometry(5, 8, 6);
+        for (let i = 0; i < 10; i++) {
+          const c = new THREE.Mesh(cloudGeo, cloudMat);
+          c.scale.set(2.4, 0.32, 1.8);
+          c.position.set((Math.random() - 0.5) * 44, -4 - Math.random() * 6, -Math.random() * 135);
+          scene.add(c);
+          gfx.clouds.push(c);
+        }
+
+        const beacon = new THREE.Group();
+        const portalCore = new THREE.Mesh(
+          new THREE.SphereGeometry(3.2, 24, 24),
+          new THREE.MeshBasicMaterial({ color: 0xffe488, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })
+        );
+        const portalRing1 = new THREE.Mesh(
+          new THREE.TorusGeometry(5.2, 0.28, 12, 48),
+          new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
+        );
+        const portalRing2 = new THREE.Mesh(
+          new THREE.TorusGeometry(6.6, 0.22, 12, 48),
+          new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending })
+        );
+        const skyBeam = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.8, 3.6, 80, 16, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+        );
+        skyBeam.position.y = 30;
+        beacon.add(portalCore, portalRing1, portalRing2, skyBeam);
+        beacon.userData.ring1 = portalRing1;
+        beacon.userData.ring2 = portalRing2;
+        beacon.position.set(0, 3.4, -95);
+        beacon.visible = false;
+        scene.add(beacon);
+        gfx.extractionBeacon = beacon;
+
+        gfx.ironManGroup = buildSculptedMark85Suit();
+        gfx.ironManGroup.position.set(0, CONFIG.BASE_ALTITUDE, CONFIG.PLAYER_Z);
+        scene.add(gfx.ironManGroup);
+      }
+
+      /* =========================================================================
+       * 8. 3D OBSTACLES & HIGH-DETAIL STARK ARC REACTOR COLLECTIBLES
+       * ========================================================================= */
+      async function loadObstacleGlbsAsync() {
+        if (!OBSTACLE_GLB_B64 || typeof OBSTACLE_GLB_B64 !== 'object') return;
+        const loader = new GLTFLoader();
+        const env = gfx.scene ? gfx.scene.environment : null;
+        const tplTints = {
+          xr88: null,
+          f15: { colorHex: 0x4b5563, emissiveHex: 0xff3a00, emissiveIntensity: 0.08, metalness: 0.85, roughness: 0.28 },
+          cubesat: { emissiveHex: 0xff1e44, emissiveIntensity: 0.10, metalness: 0.88, roughness: 0.22 }
+        };
+        for (const [key, b64] of Object.entries(OBSTACLE_GLB_B64)) {
+          if (!b64) continue;
+          try {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const ds = new DecompressionStream('gzip');
+            const ab = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+            const gltf = await new Promise((res, rej) => loader.parse(ab, '', res, rej));
+            const root = gltf.scene;
+            const cfg = tplTints[key];
+            root.traverse((c) => {
+              if (!c.isMesh || !c.material) return;
+              const mats = Array.isArray(c.material) ? c.material : [c.material];
+              const baked = mats.map((m) => {
+                const nm = new THREE.MeshStandardMaterial({
+                  color: cfg && cfg.colorHex !== undefined ? cfg.colorHex : (m.color ? m.color.clone() : 0xffffff),
+                  map: m.map || null,
+                  metalness: cfg && cfg.metalness !== undefined ? cfg.metalness : (m.metalness ?? 0.8),
+                  roughness: cfg && cfg.roughness !== undefined ? cfg.roughness : (m.roughness ?? 0.28),
+                  emissive: cfg && cfg.emissiveHex !== undefined ? cfg.emissiveHex : (m.emissive ? m.emissive.clone() : 0x000000),
+                  emissiveIntensity: cfg && cfg.emissiveIntensity !== undefined ? cfg.emissiveIntensity : (m.emissiveIntensity ?? 1.0),
+                  envMap: env,
+                  envMapIntensity: 1.45,
+                  side: THREE.FrontSide
+                });
+                return nm;
+              });
+              c.material = baked.length === 1 ? baked[0] : baked;
+            });
+            const box = new THREE.Box3().setFromObject(root);
+            const sz = new THREE.Vector3(), ct = new THREE.Vector3();
+            box.getSize(sz); box.getCenter(ct);
+            const normScale = 1.0 / Math.max(sz.x, sz.y, sz.z, 0.001);
+            const wrap = new THREE.Group();
+            root.scale.setScalar(normScale);
+            root.position.set(-ct.x * normScale, -ct.y * normScale, -ct.z * normScale);
+            wrap.add(root);
+            gfx.obsGlbTemplates[key] = wrap;
+          } catch (err) {
+            console.warn(`[ObstacleGLB] Failed loading ${key}:`, err.message);
+          }
+        }
+        // Pre-warm all 6 obstacle geometries & compile shaders once before flight starts (prevents mid-game stutter)
+        if (gfx.scene && gfx.renderer && gfx.camera) {
+          const warmTypes = ['drone_wall', 'electric', 'laser', 'sky_mine', 'debris', 'emp_cloud'];
+          const warmGrp = new THREE.Group();
+          warmTypes.forEach(t => warmGrp.add(createObstacleMesh(t, false)));
+          warmGrp.position.set(0, 0, -200);
+          gfx.scene.add(warmGrp);
+          gfx.renderer.compile(gfx.scene, gfx.camera);
+          gfx.scene.remove(warmGrp);
+        }
+        console.log('[Obstacles] 3D GLB templates loaded:', Object.keys(gfx.obsGlbTemplates).join(', '));
+      }
+
+      function getObstacleCache() {
+        if (gfx.obsCache) return gfx.obsCache;
+        const T = THREE;
+        const env = gfx.scene ? gfx.scene.environment : null;
+
+        const wingShape = new T.Shape();
+        wingShape.moveTo(-1.38, 0.0);
+        wingShape.lineTo(-0.92, 0.56);
+        wingShape.lineTo(0.92, 0.56);
+        wingShape.lineTo(1.38, 0.0);
+        wingShape.lineTo(0.92, -0.44);
+        wingShape.lineTo(-0.92, -0.44);
+        wingShape.closePath();
+        const wingHullGeo = new T.ExtrudeGeometry(wingShape, {
+          depth: 0.55, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.08, bevelSegments: 2
+        });
+        wingHullGeo.center();
+
+        const sawShape = new T.Shape();
+        const teeth = 14, innerR = 0.98, outerR = 1.42;
+        for (let i = 0; i < teeth; i++) {
+          const a0 = (i / teeth) * Math.PI * 2;
+          const a1 = ((i + 0.55) / teeth) * Math.PI * 2;
+          const a2 = ((i + 0.85) / teeth) * Math.PI * 2;
+          if (i === 0) sawShape.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          else sawShape.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+          sawShape.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+          sawShape.lineTo(Math.cos(a2) * (innerR + 0.08), Math.sin(a2) * (innerR + 0.08));
+        }
+        sawShape.closePath();
+        const hole = new T.Path();
+        hole.absarc(0, 0, 0.42, 0, Math.PI * 2, true);
+        sawShape.holes.push(hole);
+        const sawGeo = new T.ExtrudeGeometry(sawShape, {
+          depth: 0.09, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 2
+        });
+        sawGeo.center();
+
+        const makeStd = (color, metalness, roughness, fake, map) => new T.MeshStandardMaterial({
+          color, map: map || null, metalness, roughness, envMap: env, envMapIntensity: 1.5,
+          transparent: fake, opacity: fake ? 0.42 : 1.0, side: T.FrontSide
+        });
+
+        gfx.obsCache = {
+          wingHullGeo,
+          sawGeo,
+          real: {
+            darkArmor: makeStd(0x242f42, 0.82, 0.24, false),
+            brushedSteel: makeStd(0xb8c4d4, 0.92, 0.16, false),
+            crimsonArmor: makeStd(0xb81422, 0.78, 0.22, false),
+            hazardMat: makeStd(0xffffff, 0.45, 0.35, false, gfx.hazardTex),
+            copperMat: makeStd(0xc8742e, 0.90, 0.20, false),
+            holoMat: null
+          },
+          fake: {
+            darkArmor: makeStd(0x3b185f, 0.65, 0.35, true),
+            brushedSteel: makeStd(0x5c2b8a, 0.7, 0.3, true),
+            crimsonArmor: makeStd(0x7b2cbf, 0.65, 0.3, true),
+            hazardMat: makeStd(0xa855f7, 0.4, 0.4, true, gfx.hazardTex),
+            copperMat: makeStd(0x9333ea, 0.7, 0.3, true),
+            holoMat: new T.MeshStandardMaterial({
+              color: 0x8b44ff, emissive: 0x6b21a8, emissiveIntensity: 0.7,
+              transparent: true, opacity: 0.44, side: T.FrontSide
+            })
+          },
+          visorReal: new T.MeshBasicMaterial({ color: 0xff2238 }),
+          visorFake: new T.MeshBasicMaterial({ color: 0xd888ff, transparent: true, opacity: 0.42 }),
+          whiteCoreReal: new T.MeshBasicMaterial({ color: 0xffe8ee }),
+          whiteCoreFake: new T.MeshBasicMaterial({ color: 0xf5d0ff, transparent: true, opacity: 0.42 }),
+          boltWhiteReal: new T.LineBasicMaterial({ color: 0xffffff }),
+          boltCyanReal: new T.LineBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.65 }),
+          boltRedReal: new T.LineBasicMaterial({ color: 0xff1e44, transparent: true, opacity: 0.65 }),
+          boltFake: new T.LineBasicMaterial({ color: 0xd888ff, transparent: true, opacity: 0.45 }),
+          orbCyan: new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x00e5ff, emissiveIntensity: 3.0, roughness: 0.1 }),
+          orbFake: new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xcc44ff, emissiveIntensity: 1.4, transparent: true, opacity: 0.42 })
+        };
+        return gfx.obsCache;
+      }
+
+      function createObstacleMesh(type, fake) {
+        const g = new THREE.Group();
+        const fakeAlpha = fake ? 0.42 : 1.0;
+        const T = THREE;
+        const cache = getObstacleCache();
+        const mats = fake ? cache.fake : cache.real;
+        const { darkArmor, brushedSteel, crimsonArmor, hazardMat, copperMat } = mats;
+
+        function cloneGlb(key, targetSize) {
+          const tpl = gfx.obsGlbTemplates[key];
+          if (!tpl) return null;
+          const obj = tpl.clone(true);
+          obj.scale.setScalar(targetSize);
+          if (fake) {
+            obj.traverse((c) => { if (c.isMesh) c.material = cache.fake.holoMat; });
+          }
+          return obj;
+        }
+
+        // Batched single-draw-call jagged 3D lightning polyline
+        function addBatchedBolts(specs, isCyan) {
+          const pts = [];
+          specs.forEach(([x1, y1, z1, x2, y2, z2, segs, jitter]) => {
+            let px = x1, py = y1, pz = z1;
+            for (let s = 1; s <= segs; s++) {
+              const t = s / segs;
+              const nx = x1 + (x2 - x1) * t + (s === segs ? 0 : (Math.random() - 0.5) * jitter * 0.4);
+              const ny = y1 + (y2 - y1) * t + (s === segs ? 0 : (Math.random() - 0.5) * jitter);
+              const nz = z1 + (z2 - z1) * t + (s === segs ? 0 : (Math.random() - 0.5) * jitter * 0.5);
+              pts.push(px, py, pz, nx, ny, nz);
+              px = nx; py = ny; pz = nz;
+            }
+          });
+          const bGeo = new T.BufferGeometry();
+          bGeo.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+          const coreLine = new T.LineSegments(bGeo, fake ? cache.boltFake : cache.boltWhiteReal);
+          const glowLine = new T.LineSegments(bGeo, fake ? cache.boltFake : (isCyan ? cache.boltCyanReal : cache.boltRedReal));
+          glowLine.position.z += 0.03;
+          g.add(coreLine, glowLine);
+        }
+
+        if (type === 'drone_wall') {
+          const hull = new T.Mesh(cache.wingHullGeo, darkArmor);
+          hull.position.set(0, 2.02, 0);
+          g.add(hull);
+
+          const chestCowl = new T.Mesh(new T.BoxGeometry(1.18, 0.56, 0.78), crimsonArmor);
+          chestCowl.position.set(0, 2.06, 0.06);
+          const hazardTrim = new T.Mesh(new T.BoxGeometry(2.15, 0.14, 0.76), hazardMat);
+          hazardTrim.position.set(0, 1.72, 0.02);
+          g.add(chestCowl, hazardTrim);
+
+          const visorGlowMat = fake ? cache.visorFake : cache.visorReal;
+          const visor = new T.Mesh(new T.BoxGeometry(0.92, 0.15, 0.86), visorGlowMat);
+          visor.position.set(0, 2.15, 0.10);
+          const armorRib = new T.Mesh(new T.BoxGeometry(1.78, 0.12, 0.74), brushedSteel);
+          armorRib.position.set(0, 2.38, 0.04);
+          g.add(visor, armorRib);
+
+          const rotorDiscs = [];
+          const exhaustMat = new T.MeshBasicMaterial({
+            color: fake ? 0xc044ff : 0xff5500, transparent: true, opacity: 0.68 * fakeAlpha,
+            blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+          });
+          [-1.18, 1.18].forEach((sx) => {
+            const cannon = cloneGlb('xr88', 1.65);
+            if (cannon) { cannon.position.set(sx, 1.88, 0.28); g.add(cannon); }
+            const muzzleGlow = new T.Mesh(new T.SphereGeometry(0.11, 8, 6), visorGlowMat);
+            muzzleGlow.position.set(sx, 1.88, 1.06);
+            g.add(muzzleGlow);
+
+            const shroud = new T.Mesh(new T.TorusGeometry(0.42, 0.075, 8, 18), brushedSteel);
+            shroud.rotation.x = Math.PI / 2;
+            shroud.position.set(sx, 2.48, -0.05);
+            g.add(shroud);
+
+            const rotorGrp = new T.Group();
+            rotorGrp.position.set(sx, 2.48, -0.05);
+            for (let b = 0; b < 3; b++) {
+              const blade = new T.Mesh(new T.BoxGeometry(0.74, 0.025, 0.09), crimsonArmor);
+              blade.rotation.y = (b / 3) * Math.PI;
+              rotorGrp.add(blade);
+            }
+            g.add(rotorGrp);
+            rotorDiscs.push(rotorGrp);
+
+            const exhaust = new T.Mesh(new T.ConeGeometry(0.22, 0.85, 8, 1, true), exhaustMat);
+            exhaust.rotation.x = Math.PI;
+            exhaust.position.set(sx, 1.18, -0.05);
+            g.add(exhaust);
+          });
+          g.userData.rotorDiscs = rotorDiscs;
+          g.userData.pulseMat = exhaustMat;
+          g.userData.pulseBase = 0.68 * fakeAlpha;
+
+        } else if (type === 'electric') {
+          const arcColor = fake ? 0xcc44ff : 0x00e5ff;
+          const orbMat = fake ? cache.orbFake : cache.orbCyan;
+          const rotorRings = [];
+          [-1.28, 1.28].forEach((px) => {
+            const base = new T.Mesh(new T.CylinderGeometry(0.36, 0.48, 0.45, 8), darkArmor);
+            base.position.set(px, 0.22, 0);
+            const collar = new T.Mesh(new T.CylinderGeometry(0.32, 0.36, 0.35, 8), hazardMat);
+            collar.position.set(px, 0.62, 0);
+            const coreMast = new T.Mesh(new T.CylinderGeometry(0.16, 0.22, 3.25, 10), brushedSteel);
+            coreMast.position.set(px, 2.38, 0);
+            g.add(base, collar, coreMast);
+
+            [1.3, 1.95, 2.6, 3.25].forEach((cy) => {
+              const coil = new T.Mesh(new T.TorusGeometry(0.27, 0.068, 8, 16), copperMat);
+              coil.rotation.x = Math.PI / 2;
+              coil.position.set(px, cy, 0);
+              g.add(coil);
+            });
+
+            const terminal = new T.Mesh(new T.SphereGeometry(0.28, 12, 10), orbMat);
+            terminal.position.set(px, 4.12, 0);
+            const haloRing = new T.Mesh(new T.TorusGeometry(0.42, 0.04, 6, 18), copperMat);
+            haloRing.position.set(px, 4.12, 0);
+            g.add(terminal, haloRing);
+            rotorRings.push(haloRing);
+          });
+
+          const curtainMat = new T.MeshBasicMaterial({
+            color: arcColor, transparent: true, opacity: 0.34 * fakeAlpha,
+            blending: T.AdditiveBlending, depthWrite: false
+          });
+          const boltSpecs = [];
+          [1.2, 1.95, 2.75, 3.55].forEach((by) => {
+            boltSpecs.push([-1.12, by, 0, 1.12, by, 0, 7, 0.36]);
+            const bar = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 2.25, 6), curtainMat);
+            bar.rotation.z = Math.PI / 2;
+            bar.position.set(0, by, 0);
+            g.add(bar);
+          });
+          addBatchedBolts(boltSpecs, true);
+          g.userData.rotorDiscs = rotorRings;
+          g.userData.pulseMat = curtainMat;
+          g.userData.pulseBase = 0.34 * fakeAlpha;
+
+        } else if (type === 'laser') {
+          const laserColor = fake ? 0xff44cc : 0xff162e;
+          const gantry = new T.Mesh(new T.BoxGeometry(3.48, 0.48, 0.68), darkArmor);
+          gantry.position.set(0, 4.18, 0);
+          const hazardBar = new T.Mesh(new T.BoxGeometry(3.52, 0.18, 0.72), hazardMat);
+          hazardBar.position.set(0, 4.18, 0);
+          g.add(gantry, hazardBar);
+
+          const beaconMat = fake ? cache.visorFake : cache.visorReal;
+          [-1.56, 1.56].forEach((sx) => {
+            const sideRail = new T.Mesh(new T.BoxGeometry(0.28, 2.65, 0.44), darkArmor);
+            sideRail.position.set(sx, 2.95, 0);
+            const railAccent = new T.Mesh(new T.BoxGeometry(0.30, 1.9, 0.14), brushedSteel);
+            railAccent.position.set(sx, 2.65, 0.18);
+            const beacon = new T.Mesh(new T.SphereGeometry(0.14, 10, 8), beaconMat);
+            beacon.position.set(sx, 4.54, 0.16);
+            g.add(sideRail, railAccent, beacon);
+          });
+
+          const podGlowMat = fake ? cache.whiteCoreFake : cache.whiteCoreReal;
+          [-0.9, 0, 0.9].forEach((ex) => {
+            const pod = new T.Mesh(new T.CylinderGeometry(0.13, 0.18, 0.34, 10), crimsonArmor);
+            pod.position.set(ex, 3.80, 0.08);
+            const lens = new T.Mesh(new T.SphereGeometry(0.11, 10, 8), podGlowMat);
+            lens.position.set(ex, 3.63, 0.08);
+            g.add(pod, lens);
+          });
+
+          const beamGlowMat = new T.MeshBasicMaterial({
+            color: laserColor, transparent: true, opacity: 0.56 * fakeAlpha,
+            blending: T.AdditiveBlending, depthWrite: false
+          });
+          [1.82, 2.48, 3.14].forEach((ly) => {
+            const core = new T.Mesh(new T.CylinderGeometry(0.036, 0.036, 3.02, 8), podGlowMat);
+            core.rotation.z = Math.PI / 2;
+            core.position.set(0, ly, 0);
+            const halo = new T.Mesh(new T.CylinderGeometry(0.14, 0.14, 3.02, 8), beamGlowMat);
+            halo.rotation.z = Math.PI / 2;
+            halo.position.set(0, ly, 0);
+            g.add(core, halo);
+            [-1.44, 1.44].forEach((tx) => {
+              const tip = new T.Mesh(new T.SphereGeometry(0.11, 8, 6), podGlowMat);
+              tip.position.set(tx, ly, 0);
+              g.add(tip);
+            });
+          });
+
+          const floorWarnMat = new T.MeshBasicMaterial({
+            color: laserColor, transparent: true, opacity: 0.34 * fakeAlpha,
+            blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+          });
+          const floorWarn = new T.Mesh(new T.PlaneGeometry(2.9, 1.3), floorWarnMat);
+          floorWarn.rotation.x = -Math.PI / 2;
+          floorWarn.position.set(0, 0.05, 0);
+          g.add(floorWarn);
+          g.userData.pulseMat = floorWarnMat;
+          g.userData.pulseBase = 0.34 * fakeAlpha;
+
+        } else if (type === 'sky_mine') {
+          const mineCenter = new T.Group();
+          mineCenter.position.set(0, 2.05, 0);
+
+          const bladeMesh = new T.Mesh(cache.sawGeo, brushedSteel);
+          const crimsonRing = new T.Mesh(new T.TorusGeometry(0.92, 0.055, 6, 20), crimsonArmor);
+          const bladeSpin = new T.Group();
+          bladeSpin.add(bladeMesh, crimsonRing);
+          mineCenter.add(bladeSpin);
+          g.userData.spinZ = bladeSpin;
+
+          const hubSphere = new T.Mesh(new T.SphereGeometry(0.56, 16, 12), darkArmor);
+          const clampBand = new T.Mesh(new T.TorusGeometry(0.58, 0.06, 6, 18), hazardMat);
+          const eyeMat = fake ? cache.visorFake : cache.visorReal;
+          const eyeGlow = new T.Mesh(new T.SphereGeometry(0.24, 12, 10), eyeMat);
+          eyeGlow.position.z = 0.48;
+          mineCenter.add(hubSphere, clampBand, eyeGlow);
+
+          for (let s = 0; s < 8; s++) {
+            const ang = (s / 8) * Math.PI * 2;
+            const zTilt = (s % 2 === 0 ? 0.36 : -0.36);
+            const dirVec = new T.Vector3(Math.cos(ang), Math.sin(ang) * 0.65, zTilt).normalize();
+            const spike = new T.Mesh(new T.ConeGeometry(0.075, 0.42, 6), darkArmor);
+            spike.position.copy(dirVec).multiplyScalar(0.66);
+            spike.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dirVec);
+            const tip = new T.Mesh(new T.SphereGeometry(0.055, 6, 6), eyeMat);
+            tip.position.copy(dirVec).multiplyScalar(0.86);
+            mineCenter.add(spike, tip);
+          }
+
+          const gyroCage = new T.Mesh(new T.TorusGeometry(1.48, 0.048, 6, 24), darkArmor);
+          mineCenter.add(gyroCage);
+          g.add(mineCenter);
+          g.userData.orbitRing = gyroCage;
+
+        } else if (type === 'debris') {
+          const cluster = new T.Group();
+          cluster.position.set(0, 9.0, 0);
+
+          const jet = cloneGlb('f15', 3.1);
+          if (jet) {
+            jet.rotation.set(0.48, 0.42, 0.32);
+            cluster.add(jet);
+          } else {
+            cluster.add(new T.Mesh(new T.DodecahedronGeometry(0.85, 0), darkArmor));
+          }
+
+          const girder = new T.Mesh(new T.BoxGeometry(2.2, 0.22, 0.28), hazardMat);
+          girder.rotation.set(0.3, 0.2, -0.55);
+          cluster.add(girder);
+          const fireMat = new T.MeshBasicMaterial({
+            color: fake ? 0xc055ff : 0xff5500, transparent: true, opacity: 0.72 * fakeAlpha, blending: T.AdditiveBlending
+          });
+          cluster.add(new T.Mesh(new T.SphereGeometry(0.42, 10, 8), fireMat));
+
+          const trailMat = new T.MeshBasicMaterial({
+            color: fake ? 0xb855ff : 0xff4400, transparent: true, opacity: 0.46 * fakeAlpha,
+            blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+          });
+          const trail = new T.Mesh(new T.ConeGeometry(0.58, 2.4, 10, 1, true), trailMat);
+          trail.rotation.x = Math.PI;
+          trail.position.set(0, 1.45, 0);
+          cluster.add(trail);
+          g.add(cluster);
+
+          const ringMat = new T.MeshBasicMaterial({ color: fake ? 0xd855ff : 0xff2233, side: T.DoubleSide, transparent: true, opacity: 0.78 * fakeAlpha });
+          const ring = new T.Mesh(new T.RingGeometry(0.82, 1.25, 20), ringMat);
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = 0.06;
+          const innerReticle = new T.Mesh(new T.RingGeometry(0.32, 0.48, 14), ringMat);
+          innerReticle.rotation.x = -Math.PI / 2;
+          innerReticle.position.y = 0.07;
+          g.add(ring, innerReticle);
+
+          g.userData.fallingChunk = cluster;
+          g.userData.pulseMat = ringMat;
+          g.userData.pulseBase = 0.78 * fakeAlpha;
+
+        } else if (type === 'emp_cloud') {
+          const baseColor = fake ? 0xff2288 : 0xff1e44;
+          const empCore = new T.Group();
+          empCore.position.set(0, 2.05, 0);
+
+          const sat = cloneGlb('cubesat', 2.05);
+          if (sat) {
+            sat.rotation.set(0.35, 0.65, 0.25);
+            empCore.add(sat);
+          } else {
+            empCore.add(new T.Mesh(new T.OctahedronGeometry(0.75, 1), darkArmor));
+          }
+          g.add(empCore);
+          g.userData.spin = empCore;
+
+          const empRingMat = new T.MeshBasicMaterial({
+            color: baseColor, transparent: true, opacity: 0.78 * fakeAlpha,
+            blending: T.AdditiveBlending, depthWrite: false
+          });
+          const ringA = new T.Mesh(new T.TorusGeometry(1.42, 0.055, 8, 24), crimsonArmor);
+          ringA.position.y = 2.05;
+          ringA.rotation.x = Math.PI / 3;
+          ringA.add(new T.Mesh(new T.TorusGeometry(1.42, 0.09, 6, 24), empRingMat));
+
+          const ringB = new T.Mesh(new T.TorusGeometry(1.18, 0.042, 6, 22), empRingMat);
+          ringB.position.y = 2.05;
+          ringB.rotation.x = -Math.PI / 4;
+
+          const empSphere = new T.Mesh(
+            new T.SphereGeometry(1.15, 14, 10),
+            new T.MeshBasicMaterial({
+              color: baseColor, transparent: true, opacity: 0.14 * fakeAlpha,
+              blending: T.AdditiveBlending, depthWrite: false
+            })
+          );
+          empSphere.position.y = 2.05;
+          g.add(ringA, ringB, empSphere);
+
+          const boltSpecs = [];
+          for (let si = 0; si < 5; si++) {
+            const ang = (si / 5) * Math.PI * 2 + 0.3;
+            boltSpecs.push([0, 2.05, 0.1, Math.cos(ang) * 1.48, 2.05 + (si % 2 === 0 ? 0.58 : -0.58), Math.sin(ang) * 0.72, 5, 0.36]);
+          }
+          addBatchedBolts(boltSpecs, false);
+          g.userData.orbitRing = ringA;
+          g.userData.rotorDiscs = [ringB];
+          g.userData.pulseMat = empRingMat;
+          g.userData.pulseBase = 0.78 * fakeAlpha;
+        }
+        return g;
+      }
+
+      function createPickupMesh(isOvercharge) {
+        const g = new THREE.Group();
+        const mainHex = isOvercharge ? 0xf5b942 : 0x00e5ff;
+        const housingMat = new THREE.MeshStandardMaterial({
+          color: isOvercharge ? 0xd49422 : 0x2a3c54, metalness: 0.9, roughness: 0.2
+        });
+        const glowMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff, emissive: mainHex, emissiveIntensity: 2.6, roughness: 0.1
+        });
+
+        const housing = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.08, 12, 28), housingMat);
+        const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.065, 12, 24), glowMat);
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2;
+          const coil = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.20, 0.14), glowMat);
+          coil.position.set(Math.cos(ang) * 0.67, Math.sin(ang) * 0.67, 0);
+          coil.rotation.z = ang + Math.PI / 2;
+          g.add(coil);
+        }
+        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), glowMat);
+        const beacon = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.42, 3.2, 12, 1, true),
+          new THREE.MeshBasicMaterial({
+            color: mainHex, transparent: true, opacity: 0.18,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+          })
+        );
+        beacon.position.y = 0.2;
+
+        if (isOvercharge) {
+          const gyro = new THREE.Mesh(
+            new THREE.TorusGeometry(0.98, 0.04, 8, 28),
+            new THREE.MeshBasicMaterial({ color: 0xffe488 })
+          );
+          gyro.rotation.x = Math.PI / 3;
+          g.add(gyro);
+          g.userData.gyro = gyro;
+        }
+
+        const aura = new THREE.Mesh(
+          new THREE.SphereGeometry(1.05, 14, 10),
+          new THREE.MeshBasicMaterial({
+            color: mainHex, transparent: true, opacity: 0.16,
+            blending: THREE.AdditiveBlending, depthWrite: false
+          })
+        );
+
+        g.position.y = CONFIG.BASE_ALTITUDE;
+        g.add(housing, innerRing, core, beacon, aura);
+        g.userData.core = core;
+        return g;
+      }
+
+      function getStageIndex(t) {
+        for (let i = 0; i < STAGES.length; i++) {
+          if (t < STAGES[i].end) return i;
+        }
+        return STAGES.length - 1;
+      }
+
+      function spawnWave() {
+        if (!gfx.scene || game.elapsed >= 35) return;
+        const stageIdx = getStageIndex(game.elapsed);
+        const availableTypes = ['drone_wall', 'electric', 'laser'];
+        if (stageIdx >= 1 || game.elapsed > 10) availableTypes.push('debris', 'sky_mine', 'emp_cloud');
+
+        const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5);
+        const locked = bugSys.has('LANE_LOCK') ? bugSys.active.lockedLane : null;
+        const freeLanes = lanes.filter(l => l !== locked);
+        const obsCount = stageIdx >= 2 && Math.random() < 0.42 ? 2 : 1;
+
+        for (let i = 0; i < obsCount; i++) {
+          const lane = freeLanes[i] !== undefined ? freeLanes[i] : lanes[i];
+          const type = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+          const isFake = bugSys.has('FALSE_OBS') && Math.random() < 0.45;
+          const mesh = createObstacleMesh(type, isFake);
+          mesh.position.set(lane * CONFIG.LANE_WIDTH, 0, CONFIG.SPAWN_Z);
+          gfx.scene.add(mesh);
+          gfx.entities.push({
+            kind: 'obstacle', type, lane, z: CONFIG.SPAWN_Z,
+            fake: isFake, hit: false, passed: false, pulse: Math.random() * Math.PI * 2, mesh
+          });
+        }
+
+        if (Math.random() < 0.72) {
+          const pickupLane = freeLanes[obsCount] !== undefined ? freeLanes[obsCount] : freeLanes[0];
+          if (pickupLane !== undefined) {
+            const isOver = Math.random() < 0.25;
+            const mesh = createPickupMesh(isOver);
+            mesh.position.set(pickupLane * CONFIG.LANE_WIDTH, CONFIG.BASE_ALTITUDE, CONFIG.SPAWN_Z - 4.5);
+            gfx.scene.add(mesh);
+            gfx.entities.push({
+              kind: 'pickup', type: isOver ? 'overcharge' : 'arc', lane: pickupLane,
+              z: CONFIG.SPAWN_Z - 4.5, collected: false, pulse: Math.random() * Math.PI * 2, mesh
+            });
+          }
+        }
+      }
+
+      function spawn3DParticles(x, y, z, hexColor, count) {
+        if (!gfx.scene) return;
+        if (!gfx.particleGeo) gfx.particleGeo = new THREE.BoxGeometry(0.035, 0.035, 0.44);
+        for (let i = 0; i < count; i++) {
+          const mat = new THREE.MeshBasicMaterial({
+            color: hexColor, transparent: true, opacity: 0.85,
+            blending: THREE.AdditiveBlending, depthWrite: false
+          });
+          const m = new THREE.Mesh(gfx.particleGeo, mat);
+          m.position.set(x + (Math.random() - 0.5) * 0.35, y - 0.45, z + 0.55);
+          gfx.scene.add(m);
+          gfx.particles.push({
+            mesh: m, mat,
+            vx: (Math.random() - 0.5) * 2.4,
+            vy: (Math.random() - 0.5) * 1.4 - 0.4,
+            vz: 4.5 + Math.random() * 4.5,
+            life: 0.24 + Math.random() * 0.22,
+            maxLife: 0.46
+          });
+        }
+      }
+
+      function spawnCollectRingBurst(x, y, z, hexColor) {
+        if (!gfx.scene) return;
+        const mat = new THREE.MeshBasicMaterial({
+          color: hexColor, transparent: true, opacity: 0.9,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+        });
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 24), mat);
+        ring.position.set(x, y, z);
+        gfx.scene.add(ring);
+        gfx.particles.push({
+          mesh: ring, mat, vx: 0, vy: 0, vz: 0,
+          life: 0.38, maxLife: 0.38, expand: true
+        });
+      }
+
+      function showToast(text, color) {
+        dom.eventToast.textContent = text;
+        dom.eventToast.style.borderColor = color;
+        dom.eventToast.style.color = color;
+        dom.eventToast.classList.add('visible');
+        game.toastTimer = 2.0;
+      }
+
+      /* =========================================================================
+       * 9. INPUT HANDLING (KEYBOARD + TOUCH SWIPE)
+       * ========================================================================= */
+      function executeLaneMove(dir) {
+        const finalDir = bugSys.has('INVERTED') ? -dir : dir;
+        const target = Math.max(-1, Math.min(1, player.lane + finalDir));
+        if (bugSys.has('LANE_LOCK') && target === bugSys.active.lockedLane) {
+          AudioEngine.playDebugFail();
+          showToast('LANE LOCKED BY SYSTEM BUG!', '#ff2a4b');
+          return;
+        }
+        player.lane = target;
+        player.rollAngle = -finalDir * 0.42;
+        AudioEngine.playMove();
+      }
+
+      function requestLaneMove(dir) {
+        if (game.state !== 'PLAYING' || debugSys.active) return;
+        if (bugSys.has('LAG')) {
+          player.delayedMoves.push({ dir, delay: 0.24 });
+          return;
+        }
+        executeLaneMove(dir);
+      }
+
+      function triggerClimb() {
+        if (game.state !== 'PLAYING' || debugSys.active) return;
+        if (bugSys.has('NO_JUMP')) {
+          AudioEngine.playDebugFail();
+          showToast('CLIMB THRUSTERS OFFLINE!', '#ff2a4b');
+          return;
+        }
+        if (player.y <= CONFIG.BASE_ALTITUDE + 0.35) {
+          player.vy = CONFIG.CLIMB_VEL;
+          player.isClimbing = true;
+          player.diveTimer = 0;
+          AudioEngine.playClimb();
+          spawn3DParticles(player.visualLane * CONFIG.LANE_WIDTH, player.y, CONFIG.PLAYER_Z, 0x00e5ff, 10);
+        }
+      }
+
+      function triggerDive() {
+        if (game.state !== 'PLAYING' || debugSys.active) return;
+        if (player.y > CONFIG.BASE_ALTITUDE + 0.2) player.vy = Math.min(player.vy, -20);
+        player.diveTimer = CONFIG.DIVE_DURATION;
+        AudioEngine.playDive();
+      }
+
+      function handleKeyDown(e) {
+        AudioEngine.init();
+        const code = e.code;
+        if (code === 'KeyP' || code === 'Escape') {
+          if (debugSys.active) return;
+          if (game.state === 'PLAYING') pauseGame();
+          else if (game.state === 'PAUSED') resumeGame();
+          return;
+        }
+        if (game.state !== 'PLAYING') {
+          if ((code === 'Enter' || code === 'Space') && game.state === 'MENU') startCountdown();
+          return;
+        }
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(code)) e.preventDefault();
+
+        if (!game.keys.has(code)) {
+          game.keys.add(code);
+          if (debugSys.active) {
+            if (code === 'Enter' || code === 'Space') debugSys.bypass();
+            return;
+          }
+          if (code === 'ArrowLeft' || code === 'KeyA') requestLaneMove(-1);
+          else if (code === 'ArrowRight' || code === 'KeyD') requestLaneMove(1);
+          else if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW') triggerClimb();
+          else if (code === 'ArrowDown' || code === 'KeyS') triggerDive();
+        }
+      }
+
+      function handleKeyUp(e) {
+        game.keys.delete(e.code);
+      }
+
+      let touchStart = null;
+      window.addEventListener('touchstart', e => {
+        if (e.touches.length) touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }, { passive: true });
+
+      window.addEventListener('touchend', e => {
+        if (!touchStart || !e.changedTouches.length || game.state !== 'PLAYING' || debugSys.active) return;
+        const dx = e.changedTouches[0].clientX - touchStart.x;
+        const dy = e.changedTouches[0].clientY - touchStart.y;
+        touchStart = null;
+        if (Math.hypot(dx, dy) < 26) return;
+        if (Math.abs(dx) > Math.abs(dy)) requestLaneMove(dx > 0 ? 1 : -1);
+        else if (dy < 0) triggerClimb();
+        else triggerDive();
+      }, { passive: true });
+
+      /* =========================================================================
+       * 10. MAIN GAMEPLAY & 3D SCENE UPDATE
+       * ========================================================================= */
+      function updateGame(dt) {
+        if (debugSys.active) return;
+
+        game.elapsed = Math.min(CONFIG.TOTAL_DURATION, game.elapsed + dt);
+        if (game.elapsed >= CONFIG.TOTAL_DURATION) {
+          finishGame(true, '40-second Stark City flight test survived!');
+          return;
+        }
+
+        const stage = STAGES[getStageIndex(game.elapsed)];
+        const wantsBoost = game.keys.has('ShiftLeft') || game.keys.has('ShiftRight');
+        player.boosting = wantsBoost && !bugSys.has('NO_BOOST') && energySys.value > 6;
+        game.speed = stage.speed * (player.boosting ? CONFIG.BOOST_MULT : 1.0);
+
+        for (let i = player.delayedMoves.length - 1; i >= 0; i--) {
+          player.delayedMoves[i].delay -= dt;
+          if (player.delayedMoves[i].delay <= 0) executeLaneMove(player.delayedMoves.splice(i, 1)[0].dir);
+        }
+
+        if (bugSys.has('LANE_LOCK') && player.lane === bugSys.active.lockedLane) {
+          player.lane = [-1, 0, 1].find(l => l !== bugSys.active.lockedLane);
+        }
+
+        player.visualLane += (player.lane - player.visualLane) * Math.min(1, dt * 14);
+        player.rollAngle *= Math.pow(0.03, dt);
+        player.hoverPhase += dt * (player.boosting ? 11 : 6.5);
+
+        const targetFloor = player.diveTimer > 0 ? CONFIG.DIVE_ALTITUDE : CONFIG.BASE_ALTITUDE;
+        if (player.isClimbing || player.y > targetFloor + 0.05) {
+          player.y += player.vy * dt;
+          player.vy -= CONFIG.GRAVITY * dt;
+          if (player.y <= targetFloor) {
+            player.y = targetFloor;
+            player.vy = 0;
+            player.isClimbing = false;
+          }
+        } else {
+          player.y += (targetFloor - player.y) * Math.min(1, dt * 16);
+        }
+
+        if (player.diveTimer > 0) player.diveTimer = Math.max(0, player.diveTimer - dt);
+        if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+
+        const distDelta = game.speed * dt;
+        game.worldDistance += distDelta;
+        scoreSys.score += distDelta * 2.0 * scoreSys.combo * (player.boosting ? 2 : 1);
+
+        let drainRate = stage.drain;
+        if (bugSys.has('POWER_DRAIN')) drainRate *= 1.8;
+        if (player.boosting) drainRate += CONFIG.BOOST_DRAIN;
+        energySys.damage(drainRate * dt);
+
+        if (energySys.value <= 0) {
+          finishGame(false, 'Arc Reactor depleted to 0%. Flight thrusters offline.');
+          return;
+        }
+
+        bugSys.update(dt);
+        if (debugSys.active) return;
+
+        gfx.spawnTimer -= dt;
+        if (gfx.spawnTimer <= 0) {
+          spawnWave();
+          const variance = 0.88 + Math.random() * 0.30;
+          gfx.spawnTimer = stage.spawnInterval * variance / (player.boosting ? 1.22 : 1);
+        }
+
+        if (gfx.deckTex) gfx.deckTex.offset.y -= distDelta * 0.095;
+        gfx.speedLines.forEach(sl => {
+          sl.position.z += distDelta * (player.boosting ? 2.4 : 1.35);
+          sl.material.opacity = player.boosting ? 0.62 : 0.24;
+          if (sl.position.z > 10) sl.position.z -= 120;
+        });
+        gfx.chevrons.forEach(c => {
+          c.position.z += distDelta;
+          if (c.position.z > 10) c.position.z -= 140;
+        });
+        gfx.buildings.forEach(b => {
+          b.position.z += distDelta;
+          if (b.position.z > 15) b.position.z -= 145;
+        });
+        gfx.corridorArches.forEach(a => {
+          a.position.z += distDelta;
+          if (a.position.z > 15) a.position.z -= 145;
+        });
+        gfx.clouds.forEach(c => {
+          c.position.z += distDelta * 0.72;
+          if (c.position.z > 14) c.position.z -= 140;
+        });
+        gfx.embers.forEach(em => {
+          em.position.z += distDelta * 1.15;
+          em.position.y += em.userData.drift * dt;
+          if (em.position.z > 10) em.position.z -= 120;
+          if (em.position.y > 14 || em.position.y < 0.4) em.userData.drift *= -1;
+        });
+
+        if (gfx.extractionBeacon) {
+          gfx.extractionBeacon.visible = game.elapsed >= 34;
+          if (gfx.extractionBeacon.visible) {
+            gfx.extractionBeacon.position.z = -Math.max(14, (40 - game.elapsed) * 14);
+            if (gfx.extractionBeacon.userData.ring1) gfx.extractionBeacon.userData.ring1.rotation.z += dt * 1.4;
+            if (gfx.extractionBeacon.userData.ring2) gfx.extractionBeacon.userData.ring2.rotation.z -= dt * 2.1;
+          }
+        }
+
+        if (Math.random() < (player.boosting ? 0.95 : 0.55)) {
+          const col = player.boosting ? 0xf5b942 : energySys.getReactorHex();
+          spawn3DParticles(player.visualLane * CONFIG.LANE_WIDTH, player.y - 0.3, CONFIG.PLAYER_Z + 0.5, col, player.boosting ? 2 : 1);
+        }
+
+        const playerDiving = player.diveTimer > 0 && player.y < 1.25;
+        for (let i = gfx.entities.length - 1; i >= 0; i--) {
+          const ent = gfx.entities[i];
+          ent.z += distDelta;
+          ent.pulse += dt * 4;
+          ent.mesh.position.z = ent.z;
+
+          if (ent.mesh.userData.spin) {
+            ent.mesh.userData.spin.rotation.y += dt * 3;
+            ent.mesh.userData.spin.rotation.x += dt * 2;
+          }
+          if (ent.mesh.userData.spinZ) {
+            ent.mesh.userData.spinZ.rotation.z += dt * 9.5;
+          }
+          if (ent.mesh.userData.orbitRing) {
+            ent.mesh.userData.orbitRing.rotation.y += dt * 2.2;
+            ent.mesh.userData.orbitRing.rotation.z += dt * 0.9;
+          }
+          if (ent.mesh.userData.rotorDiscs) {
+            ent.mesh.userData.rotorDiscs.forEach(r => { r.rotation.y += dt * 16.0; });
+          }
+          if (ent.mesh.userData.pulseMat) {
+            const _base = ent.mesh.userData.pulseBase || 0.3;
+            ent.mesh.userData.pulseMat.opacity = _base + Math.sin(game.elapsed * 8 + ent.mesh.position.z) * 0.14;
+          }
+          if (ent.kind === 'pickup') {
+            ent.mesh.rotation.y += dt * 2.4;
+            ent.mesh.position.y = CONFIG.BASE_ALTITUDE + Math.sin(ent.pulse) * 0.24;
+            if (ent.mesh.userData.core) ent.mesh.userData.core.rotation.x += dt * 3.5;
+            if (ent.mesh.userData.gyro) ent.mesh.userData.gyro.rotation.z += dt * 3.2;
+
+            const zGap = Math.abs(ent.z - CONFIG.PLAYER_Z);
+            if (zGap < 6.0 && Math.abs(player.visualLane - ent.lane) < 1.1) {
+              ent.mesh.position.x += (player.visualLane * CONFIG.LANE_WIDTH - ent.mesh.position.x) * Math.min(1, dt * 8);
+              ent.mesh.position.y += (player.y - ent.mesh.position.y) * Math.min(1, dt * 8);
+            }
+          }
+          if (ent.mesh.userData.fallingChunk) {
+            const prog = Math.min(1, Math.max(0, (ent.z - CONFIG.SPAWN_Z) / (CONFIG.PLAYER_Z - CONFIG.SPAWN_Z)));
+            ent.mesh.userData.fallingChunk.position.y = Math.max(1.2, (1 - prog) * 11 + 1.2);
+            ent.mesh.userData.fallingChunk.rotation.z += dt * 1.4;
+          }
+
+          const zDist = Math.abs(ent.z - CONFIG.PLAYER_Z);
+          const laneDist = Math.abs(player.visualLane - ent.lane);
+
+          if (ent.kind === 'pickup' && !ent.collected && zDist < 2.3 && laneDist < 0.92) {
+            ent.collected = true;
+            const isOver = ent.type === 'overcharge';
+            const gain = isOver ? 30 : 18;
+            const pts = (isOver ? 280 : 140) * scoreSys.combo;
+            energySys.add(gain);
+            scoreSys.energyCollected += 1;
+            scoreSys.score += pts;
+            AudioEngine.playPickup();
+            const burstCol = isOver ? 0xf5b942 : 0x00e5ff;
+            spawn3DParticles(player.visualLane * CONFIG.LANE_WIDTH, player.y, CONFIG.PLAYER_Z, burstCol, 14);
+            spawnCollectRingBurst(player.visualLane * CONFIG.LANE_WIDTH, player.y, CONFIG.PLAYER_Z, burstCol);
+            showToast(isOver ? `OVERCHARGE CORE! +30% POWER` : `ARC CORE +18% POWER`, isOver ? '#f5b942' : '#00e5ff');
+            gfx.scene.remove(ent.mesh);
+            gfx.entities.splice(i, 1);
+            continue;
+          }
+
+          if (ent.kind === 'obstacle' && !ent.hit && zDist < 1.35 && laneDist < 0.48) {
+            if (ent.fake) {
+              ent.hit = true;
+              spawn3DParticles(ent.lane * CONFIG.LANE_WIDTH, player.y, CONFIG.PLAYER_Z, 0xb86bff, 8);
+              showToast('HOLO-PHANTOM PASSED', '#b86bff');
+            } else if (ent.type === 'emp_cloud') {
+              energySys.damage(14 * dt);
+              game.shake = Math.max(game.shake, 0.12);
+            } else {
+              let cleared = false;
+              if (ent.type === 'laser' && playerDiving) cleared = true;
+              else if ((ent.type === 'drone_wall' || ent.type === 'sky_mine') && player.y > 2.95) cleared = true;
+              else if (ent.type === 'debris' && player.y > 3.15) cleared = true;
+
+              if (!cleared && player.boosting && (ent.type === 'drone_wall' || ent.type === 'sky_mine' || ent.type === 'debris')) {
+                cleared = true;
+                ent.hit = true;
+                scoreSys.score += 200 * scoreSys.combo;
+                spawn3DParticles(ent.lane * CONFIG.LANE_WIDTH, player.y, CONFIG.PLAYER_Z, 0xf5b942, 16);
+                showToast('REPULSOR SMASH!', '#f5b942');
+              }
+
+              if (!cleared && player.invulnTimer <= 0) {
+                ent.hit = true;
+                player.hitsTaken += 1;
+                AudioEngine.playHit();
+                game.shake = 0.75;
+                scoreSys.breakCombo();
+                spawn3DParticles(player.visualLane * CONFIG.LANE_WIDTH, player.y, CONFIG.PLAYER_Z, 0xff2a4b, 22);
+                energySys.damage(CONFIG.HIT_PENALTY);
+                player.invulnTimer = 1.6;
+                if (player.hitsTaken >= 2) {
+                  finishGame(false, '2 direct hazard impacts — Suit integrity failed.');
+                  return;
+                }
+                if (energySys.value <= 0) {
+                  finishGame(false, 'Collision drained remaining Arc Reactor flight power.');
+                  return;
+                }
+                showToast('CRITICAL HULL DAMAGE! 1 HIT LEFT', '#ff2a4b');
+              }
+            }
+          }
+
+          if (ent.kind === 'obstacle' && !ent.passed && !ent.fake && !ent.hit && ent.z > CONFIG.PLAYER_Z + 1.8) {
+            ent.passed = true;
+            scoreSys.addAvoided();
+          }
+
+          if (ent.z > CONFIG.DESPAWN_Z) {
+            gfx.scene.remove(ent.mesh);
+            gfx.entities.splice(i, 1);
+          }
+        }
+
+        for (let i = gfx.particles.length - 1; i >= 0; i--) {
+          const p = gfx.particles[i];
+          if (p.expand) {
+            const s = 1 + (1 - p.life / p.maxLife) * 3.5;
+            p.mesh.scale.set(s, s, s);
+          } else {
+            p.mesh.position.x += p.vx * dt;
+            p.mesh.position.y += p.vy * dt;
+            p.mesh.position.z += p.vz * dt;
+          }
+          p.life -= dt;
+          p.mat.opacity = Math.max(0, p.life / p.maxLife);
+          if (p.life <= 0) {
+            gfx.scene.remove(p.mesh);
+            gfx.particles.splice(i, 1);
+          }
+        }
+
+        game.shake = Math.max(0, game.shake - dt * 2.2);
+        if (game.toastTimer > 0) {
+          game.toastTimer -= dt;
+          if (game.toastTimer <= 0) dom.eventToast.classList.remove('visible');
+        }
+      }
+
+      function updateThreeScene() {
+        if (!gfx.renderer || !gfx.scene || !gfx.camera) return;
+
+        const hex = energySys.getReactorHex();
+        const px = player.visualLane * CONFIG.LANE_WIDTH;
+        const bob = Math.sin(player.hoverPhase) * 0.12;
+
+        if (gfx.ironManGroup) {
+          gfx.ironManGroup.position.set(px, player.y + bob, CONFIG.PLAYER_Z);
+          gfx.ironManGroup.rotation.z = player.rollAngle;
+          gfx.ironManGroup.visible = !(player.invulnTimer > 0 && Math.floor(player.invulnTimer * 16) % 2 === 0);
+        }
+        if (gfx.suitPivot) {
+          const climbTilt = (player.y - CONFIG.BASE_ALTITUDE) * 0.12;
+          const boostPitch = player.boosting ? -0.16 : 0;
+          const targetPitch = -0.94 + climbTilt + boostPitch;
+          gfx.suitPivot.rotation.x += (targetPitch - gfx.suitPivot.rotation.x) * 0.16;
+        }
+        if (gfx.leftArm && gfx.rightArm) {
+          const armTrim = Math.sin(player.hoverPhase * 0.5) * 0.04 + (player.boosting ? 0.15 : 0);
+          gfx.leftArm.rotation.z = -0.28 - armTrim;
+          gfx.rightArm.rotation.z = 0.28 + armTrim;
+        }
+        if (gfx.leftLeg && gfx.rightLeg) {
+          const legTrim = Math.sin(player.hoverPhase * 0.5) * 0.03;
+          gfx.leftLeg.rotation.x = legTrim;
+          gfx.rightLeg.rotation.x = -legTrim;
+        }
+
+        if (gfx.arcMat) {
+          gfx.arcMat.emissive.setHex(hex);
+          gfx.arcMat.emissiveIntensity = debugSys.active ? 0.0 : 5.5;
+        }
+        if (gfx.reactorLight) {
+          gfx.reactorLight.color.setHex(hex);
+          gfx.reactorLight.intensity = debugSys.active ? 0.0 : 3.4;
+        }
+        if (gfx.thrusterLight) {
+          gfx.thrusterLight.color.setHex(player.boosting ? 0xf5b942 : hex);
+          gfx.thrusterLight.intensity = debugSys.active ? 0.0 : (player.boosting ? 5.2 : 3.2);
+        }
+
+        const flicker = debugSys.active ? 1.0 : (0.85 + Math.random() * 0.3);
+        const boostMult = player.boosting ? 1.65 : 1.0;
+        gfx.jetCones.forEach(j => {
+          j.mesh.scale.set(j.baseScale * boostMult, j.baseScale * boostMult * flicker, j.baseScale * boostMult);
+          if (j.mat.color.getHex() !== 0xffffff) {
+            j.mat.color.setHex(player.boosting ? 0xf5b942 : hex);
+          }
+        });
+
+        if (gfx.altRing) {
+          gfx.altRing.position.x = px;
+          gfx.altRing.material.color.setHex(hex);
+        }
+
+        if (gfx.lockedLaneMesh) {
+          gfx.lockedLaneMesh.visible = bugSys.has('LANE_LOCK');
+          if (gfx.lockedLaneMesh.visible) {
+            gfx.lockedLaneMesh.position.x = bugSys.active.lockedLane * CONFIG.LANE_WIDTH;
+          }
+        }
+
+        const targetFov = player.boosting ? 72 : 62;
+        gfx.camera.fov += (targetFov - gfx.camera.fov) * 0.12;
+        gfx.camera.updateProjectionMatrix();
+        if (dom.gameRoot) dom.gameRoot.classList.toggle('boosting', !!player.boosting);
+
+        const nowSec = performance.now() * 0.001;
+        gfx.towerRings.forEach((r, idx) => {
+          r.visible = !debugSys.active;
+          r.rotation.z += (idx === 0 ? 0.012 : -0.009);
+        });
+        gfx.searchlights.forEach(sl => {
+          sl.visible = !debugSys.active;
+          sl.rotation.z = sl.userData.baseZ + Math.sin(nowSec * 0.85 + sl.userData.phase) * 0.22;
+        });
+
+        const shakeX = game.shake > 0.01 ? (Math.random() - 0.5) * game.shake * 0.55 : 0;
+        const shakeY = game.shake > 0.01 ? (Math.random() - 0.5) * game.shake * 0.55 : 0;
+        gfx.camera.position.set(px * 0.45 + shakeX, 3.4 + (player.y - CONFIG.BASE_ALTITUDE) * 0.42 + shakeY, 5.4);
+        gfx.camera.lookAt(px * 0.72, player.y + 0.15, -18);
+
+        gfx.renderer.render(gfx.scene, gfx.camera);
+      }
+
+      /* =========================================================================
+       * 11. HUD UPDATE & STATE TRANSITIONS
+       * ========================================================================= */
+      function scrambleText(str) {
+        const chars = '!@#%&?01X9F';
+        return str.split('').map(c => (c === ' ' ? ' ' : (Math.random() < 0.42 ? chars[Math.floor(Math.random() * chars.length)] : c))).join('');
+      }
+
+      const hudCache = {};
+      function updateHUD() {
+        const pct = Math.max(0, Math.min(100, energySys.value));
+        const status = energySys.getStatus();
+        const scrambled = bugSys.has('HUD_SCRAMBLE');
+
+        const fillW = `${pct.toFixed(1)}%`;
+        if (hudCache.fillW !== fillW) {
+          hudCache.fillW = fillW;
+          dom.energyFill.style.width = fillW;
+        }
+        const pctTxt = scrambled ? scrambleText(`${Math.round(pct)}%`) : `${Math.round(pct)}%`;
+        if (hudCache.pctTxt !== pctTxt) {
+          hudCache.pctTxt = pctTxt;
+          dom.energyPct.textContent = pctTxt;
+        }
+
+        const statusKey = `${status}_${scrambled}`;
+        if (hudCache.statusKey !== statusKey) {
+          hudCache.statusKey = statusKey;
+          dom.reactorBadge.classList.remove('warn', 'crit');
+          dom.powerVignette.classList.remove('warn', 'critical');
+          if (status === 'CRITICAL') {
+            dom.reactorBadge.classList.add('crit');
+            dom.powerVignette.classList.add('critical');
+            dom.energyFill.style.background = 'linear-gradient(90deg, #a80820, #ff2a4b)';
+            dom.energyPct.style.color = '#ff2a4b';
+            dom.suitPowerLabel.textContent = scrambled ? 'SYS_ERR!!' : 'CRITICAL POWER';
+          } else if (status === 'WARN') {
+            dom.reactorBadge.classList.add('warn');
+            dom.powerVignette.classList.add('warn');
+            dom.energyFill.style.background = 'linear-gradient(90deg, #d98200, #ffb800)';
+            dom.energyPct.style.color = '#ffb800';
+            dom.suitPowerLabel.textContent = scrambled ? 'ARC_FLX?' : 'LOW POWER';
+          } else {
+            dom.energyFill.style.background = 'linear-gradient(90deg, #0099ff, #00e5ff)';
+            dom.energyPct.style.color = '#00e5ff';
+            dom.suitPowerLabel.textContent = scrambled ? 'ARC_0x??' : 'ARC OUTPUT';
+          }
+        }
+
+        const noJump = bugSys.has('NO_JUMP');
+        if (hudCache.noJump !== noJump) {
+          hudCache.noJump = noJump;
+          dom.pillJump.classList.toggle('offline', noJump);
+          dom.pillJump.textContent = noJump ? 'CLIMB ERR' : 'CLIMB OK';
+        }
+        const boostKey = `${bugSys.has('NO_BOOST')}_${player.boosting}`;
+        if (hudCache.boostKey !== boostKey) {
+          hudCache.boostKey = boostKey;
+          const noB = bugSys.has('NO_BOOST');
+          dom.pillBoost.classList.toggle('offline', noB);
+          dom.pillBoost.textContent = noB ? 'BOOST ERR' : (player.boosting ? 'AFTERBURNER!' : 'BOOST OK');
+        }
+
+        const stage = STAGES[getStageIndex(game.elapsed)];
+        if (hudCache.phase !== stage.name) {
+          hudCache.phase = stage.name;
+          dom.phaseLabel.textContent = stage.name;
+        }
+        const rem = Math.max(0, CONFIG.TOTAL_DURATION - game.elapsed);
+        const timerTxt = `${rem.toFixed(1)}s`;
+        if (hudCache.timerTxt !== timerTxt) {
+          hudCache.timerTxt = timerTxt;
+          dom.timerReadout.textContent = timerTxt;
+        }
+        const progW = `${((game.elapsed / CONFIG.TOTAL_DURATION) * 100).toFixed(1)}%`;
+        if (hudCache.progW !== progW) {
+          hudCache.progW = progW;
+          dom.missionProgressFill.style.width = progW;
+        }
+
+        const scoreTxt = scrambled ? scrambleText(String(Math.floor(scoreSys.score))) : Math.floor(scoreSys.score).toLocaleString();
+        if (hudCache.scoreTxt !== scoreTxt) {
+          hudCache.scoreTxt = scoreTxt;
+          dom.scoreVal.textContent = scoreTxt;
+        }
+        const distTxt = `${Math.floor(game.worldDistance)} m`;
+        if (hudCache.distTxt !== distTxt) {
+          hudCache.distTxt = distTxt;
+          dom.distanceVal.textContent = distTxt;
+        }
+        const comboTxt = `x${scoreSys.combo * (player.boosting ? 2 : 1)}`;
+        if (hudCache.comboTxt !== comboTxt) {
+          hudCache.comboTxt = comboTxt;
+          dom.comboChip.textContent = comboTxt;
+        }
+      }
+
+      function hideAllScreens() {
+        [dom.startScreen, dom.instructionsScreen, dom.countdownScreen, dom.pauseScreen, dom.endScreen]
+          .forEach(s => s.classList.remove('active'));
+      }
+
+      function resetWorld() {
+        game.elapsed = 0;
+        game.worldDistance = 0;
+        game.shake = 0;
+        game.toastTimer = 0;
+        gfx.spawnTimer = 0.9;
+        dom.eventToast.classList.remove('visible');
+
+        gfx.entities.forEach(e => gfx.scene && gfx.scene.remove(e.mesh));
+        gfx.entities = [];
+        gfx.particles.forEach(p => gfx.scene && gfx.scene.remove(p.mesh));
+        gfx.particles = [];
+
+        player.reset();
+        energySys.reset();
+        scoreSys.reset();
+        bugSys.reset();
+        debugSys.reset();
+        updateHUD();
+      }
+
+      function startCountdown() {
+        AudioEngine.init();
+        resetWorld();
+        hideAllScreens();
+        dom.hud.classList.remove('hidden');
+        dom.countdownScreen.classList.add('active');
+        game.state = 'COUNTDOWN';
+        game.countdownTimer = 2.4;
+        game.lastCountdownNum = 4;
+      }
+
+      function pauseGame() {
+        if (game.state !== 'PLAYING') return;
+        game.state = 'PAUSED';
+        dom.pauseScreen.classList.add('active');
+      }
+
+      function resumeGame() {
+        if (game.state !== 'PAUSED') return;
+        dom.pauseScreen.classList.remove('active');
+        game.state = 'PLAYING';
+        game.lastFrameTime = performance.now();
+      }
+
+      function showMainMenu() {
+        resetWorld();
+        hideAllScreens();
+        dom.hud.classList.add('hidden');
+        dom.menuBestScore.textContent = game.bestScore.toLocaleString();
+        dom.startScreen.classList.add('active');
+        game.state = 'MENU';
+      }
+
+      function finishGame(victory, reasonText) {
+        game.state = victory ? 'VICTORY' : 'GAMEOVER';
+        debugSys.reset();
+        const finalScore = Math.floor(scoreSys.score + (victory ? 2000 : 0));
+        if (finalScore > game.bestScore) {
+          game.bestScore = finalScore;
+          try { localStorage.setItem(CONFIG.BEST_SCORE_KEY, String(game.bestScore)); } catch { }
+        }
+
+        if (victory) AudioEngine.playVictory();
+        else AudioEngine.playGameOver();
+
+        dom.hud.classList.add('hidden');
+        dom.endKicker.textContent = victory ? '40s Flight Test Complete' : 'Flight Telemetry Terminated';
+        dom.endTitle.textContent = victory ? 'FLIGHT SURVIVED' : 'POWER CRASH';
+        dom.endTitle.className = `game-title ${victory ? 'victory-title' : 'gameover-title'}`;
+        dom.endReason.textContent = reasonText;
+
+        dom.statScore.textContent = finalScore.toLocaleString();
+        dom.statBest.textContent = game.bestScore.toLocaleString();
+        dom.statTime.textContent = `${game.elapsed.toFixed(1)}s`;
+        dom.statDist.textContent = `${Math.floor(game.worldDistance)}m`;
+        dom.statAvoided.textContent = scoreSys.obstaclesAvoided;
+        dom.statMisc.textContent = `${scoreSys.energyCollected} / ${scoreSys.debugsCompleted}`;
+
+        hideAllScreens();
+        dom.endScreen.classList.add('active');
+      }
+
+      function loop(now) {
+        const rawDt = Math.min(0.05, (now - game.lastFrameTime) / 1000);
+        game.lastFrameTime = now;
+
+        if (game.state === 'PLAYING') {
+          updateGame(rawDt);
+          updateHUD();
+        } else if (game.state === 'COUNTDOWN') {
+          game.countdownTimer -= rawDt;
+          const num = Math.ceil(game.countdownTimer / 0.8);
+          if (num !== game.lastCountdownNum && num >= 1) {
+            game.lastCountdownNum = num;
+            dom.countdownText.textContent = String(num);
+            dom.countdownText.style.animation = 'none';
+            void dom.countdownText.offsetWidth;
+            dom.countdownText.style.animation = '';
+            AudioEngine.playTone(440 + (4 - num) * 140, 0.12, 'triangle', 0.08);
+          }
+          if (game.countdownTimer <= 0) {
+            dom.countdownScreen.classList.remove('active');
+            game.state = 'PLAYING';
+            AudioEngine.playTone(980, 0.22, 'sine', 0.11);
+            showToast('THRUSTERS ONLINE — FLY!', '#00e5ff');
+          }
+        } else {
+          player.hoverPhase += rawDt * 3.5;
+        }
+
+        updateThreeScene();
+        requestAnimationFrame(loop);
+      }
+
+      /* =========================================================================
+       * 12. EVENT WIRING & BOOTSTRAP
+       * ========================================================================= */
+      function toggleMute() {
+        AudioEngine.muted = !AudioEngine.muted;
+        dom.btnMute.textContent = AudioEngine.muted ? 'SFX OFF' : 'SFX ON';
+        dom.menuAudioState.textContent = AudioEngine.muted ? 'OFF' : 'ON';
+      }
+
+      function init() {
+        try {
+          game.bestScore = Number(localStorage.getItem(CONFIG.BEST_SCORE_KEY) || 0);
+        } catch { game.bestScore = 0; }
+        dom.menuBestScore.textContent = game.bestScore.toLocaleString();
+
+        initThreeScene();
+        loadIronManMeshAsync();
+        loadObstacleGlbsAsync();
+
+        window.addEventListener('resize', () => {
+          if (!gfx.renderer || !gfx.camera) return;
+          gfx.camera.aspect = window.innerWidth / window.innerHeight;
+          gfx.camera.updateProjectionMatrix();
+          gfx.renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('keyup', handleKeyUp);
+
+        document.getElementById('btn-play').onclick = startCountdown;
+        document.getElementById('btn-how').onclick = () => {
+          dom.startScreen.classList.remove('active');
+          dom.instructionsScreen.classList.add('active');
+        };
+        document.getElementById('btn-close-how').onclick = () => {
+          dom.instructionsScreen.classList.remove('active');
+          dom.startScreen.classList.add('active');
+        };
+        document.getElementById('btn-menu-audio').onclick = toggleMute;
+        dom.btnMute.onclick = toggleMute;
+        document.getElementById('btn-pause').onclick = pauseGame;
+        document.getElementById('btn-resume').onclick = resumeGame;
+        document.getElementById('btn-pause-restart').onclick = startCountdown;
+        document.getElementById('btn-pause-menu').onclick = showMainMenu;
+        document.getElementById('btn-restart').onclick = startCountdown;
+        document.getElementById('btn-end-menu').onclick = showMainMenu;
+        dom.btnBugBypass.onclick = () => debugSys.bypass();
+
+        if (EMBEDDED_HERO_WEBP && EMBEDDED_HERO_WEBP.startsWith('data:')) {
+          dom.heroImg.src = EMBEDDED_HERO_WEBP;
+        }
+
+        game.lastFrameTime = performance.now();
+        requestAnimationFrame(loop);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+
+</html>

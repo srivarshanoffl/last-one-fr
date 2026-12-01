@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silent Gamma</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="viewport">
+    <div class="stage" id="stage" aria-label="Silent Gamma 16:9 Game Stage">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <!-- Minimal Cinematic HUD -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="hud-left">
+            <div class="hud-chip character-chip" id="hudCharacter">
+              <span class="chip-dot" id="hudCharDot"></span>
+              <div class="chip-text">
+                <span class="chip-label">ACTIVE FORM</span>
+                <span class="chip-value" id="hudCharName">HULK</span>
+              </div>
+            </div>
+
+            <div class="hud-chip objective-chip">
+              <span class="chip-label">OBJECTIVE</span>
+              <span class="chip-value" id="hudObjective">Aim &amp; destroy the 5 Ward Lamps as Hulk</span>
+            </div>
+
+            <div class="hud-chip lamps-chip">
+              <span class="chip-label">WARD LAMPS</span>
+              <span class="chip-value" id="hudLampsCount">0 / 5</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="hud-controls-mini">
+              <span><kbd>A</kbd><kbd>D</kbd> Move</span>
+              <span><kbd>S</kbd> Hide (Banner)</span>
+              <span><kbd>T</kbd> Switch</span>
+              <span><kbd>Mouse</kbd>/<kbd>E</kbd> <em id="hudActionHint">Aim &amp; Throw</em></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="systemBanner" class="system-banner hidden" role="status" aria-live="polite"></div>
+
+        <div class="hud-bottom">
+          <div id="promptBar" class="prompt-bar hidden"></div>
+        </div>
+      </div>
+
+      <!-- Mid-Game Barrier Bug Console Panel (Solved by Bruce Banner!) -->
+      <div id="bugPanel" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bugTitle">
+        <div class="bug-console">
+          <div class="bug-header">
+            <div class="bug-badge" id="bugBadge">SENTINEL LOCK · BANNER OVERRIDE</div>
+            <h2 id="bugTitle">Ward Barrier Console — Target-Lock Bug</h2>
+            <p class="bug-desc" id="bugDesc">
+              Bruce Banner linked into Doom’s barrier terminal. Override <code>barrier.locked</code>
+              via <strong>CODEBYPASS</strong> to shatter the energy shield and advance to the final lamp &amp; Gate.
+            </p>
+          </div>
+
+          <div class="bug-code-card">
+            <div class="bug-code-topbar">
+              <span>ward_barrier.sys</span>
+              <span class="live-pill" id="liveTrackingPill">LIVE: barrier.locked = true</span>
+            </div>
+            <pre class="bug-code"><code><span class="ln">01</span> <span class="kw">const</span> sig = wardScanner.read(<span class="str">"GAMMA_CORE"</span>);
+<span class="ln">02</span> <span class="kw">if</span> (sig.present || tracker.glitch) {
+<span class="ln" id="bugLineHighlight">03   barrier.locked = <span class="val-true" id="bugCodeVal">true</span>; <span class="cm">// &lt;-- TARGET LOCK ACTIVE</span></span>
+<span class="ln">04</span> }
+<span class="ln">05</span> barrierField.engage(barrier.locked);</code></pre>
+          </div>
+
+          <div class="bug-telemetry">
+            <div class="telemetry-row">
+              <span class="tele-key">barrier.locked</span>
+              <span class="tele-val is-true" id="teleTrackingVal">true</span>
+            </div>
+            <div class="telemetry-row">
+              <span class="tele-key">barrierField.status</span>
+              <span class="tele-val is-true" id="teleGridStatus">LOCKED — SHIELD ACTIVE</span>
+            </div>
+          </div>
+
+          <div class="bug-actions">
+            <button id="codeBypassBtn" class="btn-bypass" type="button">CODEBYPASS</button>
+            <button id="bugContinueBtn" class="btn-continue hidden" type="button">Continue [E]</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Title Screen -->
+      <section id="titleScreen" class="overlay-screen">
+        <div class="title-card">
+          <div class="eyebrow">LATVERIAN BORDERLANDS · CINEMATIC STEALTH</div>
+          <h1 class="game-title">SILENT GAMMA</h1>
+          <p class="game-subtitle">
+            Aim carefully against the night crosswind as <strong>Hulk</strong> to shatter Doom’s 5 Ward Lamps
+            (time past rotating crystal shields), then switch to <strong>Bruce Banner</strong> to hide,
+            solve the Sentinel Bug, and unlock the Final Fortress Gate.
+          </p>
+
+          <div class="controls-grid">
+            <div class="control-item">
+              <div class="keys"><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd></div>
+              <span>Move along cliff path</span>
+            </div>
+            <div class="control-item">
+              <div class="keys"><kbd>T</kbd></div>
+              <span>Transform Hulk ↔ Bruce Banner</span>
+            </div>
+            <div class="control-item">
+              <div class="keys"><kbd>Mouse Aim</kbd> + <kbd>Click</kbd> / <kbd>E</kbd></div>
+              <span>Hulk: Aim &amp; throw stone at Ward Lamps</span>
+            </div>
+            <div class="control-item">
+              <div class="keys"><kbd>S</kbd> / <kbd>E</kbd> as Banner</div>
+              <span>Crouch-hide in shadows · Hack Bug &amp; Final Gate</span>
+            </div>
+          </div>
+
+          <button id="startBtn" class="btn-primary" type="button">BEGIN INFILTRATION</button>
+        </div>
+      </section>
+
+      <!-- Ending Screen -->
+      <section id="endScreen" class="overlay-screen hidden">
+        <div class="title-card end-card">
+          <div class="eyebrow">FORTRESS GATE BREACHED</div>
+          <h1 class="game-title end-title">SILENT GAMMA</h1>
+          <p class="game-subtitle">
+            All Ward Lamps shattered and the Fortress Gate calibrated by Bruce Banner,
+            the Gamma Core ignites the portal into Doom’s inner keep.
+          </p>
+          <div class="end-stats" id="endStats"></div>
+          <button id="replayBtn" class="btn-primary" type="button">PLAY AGAIN</button>
+        </div>
+      </section>
+
+      <!-- Game Over Screen (0.1s Beam Exposure) -->
+      <section id="gameOverScreen" class="overlay-screen hidden">
+        <div class="title-card gameover-card">
+          <div class="eyebrow eyebrow-danger">WARD LOCK · EXPOSED 0.1S</div>
+          <h1 class="game-title gameover-title">GAME OVER</h1>
+          <p class="game-subtitle">
+            Doom’s Ward Lamp beam locked onto you in the open for 0.1 seconds.
+            Stay out of the beam, crouch-hide with <strong>[S]</strong> as Bruce Banner, or shatter lamps first as Hulk.
+          </p>
+          <div class="end-stats gameover-stats" id="gameOverStats"></div>
+          <button id="retryBtn" class="btn-primary btn-danger" type="button">RETRY INFILTRATION</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/assets.js"></script>
+  <script src="js/level.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

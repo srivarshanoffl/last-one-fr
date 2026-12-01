@@ -2647,6 +2647,7 @@
         </div>
     </section>
 
+    <a id="next-mission" href="../Loki-Game/index.html" style="display:none; position:fixed; bottom:18px; right:148px; z-index:40; padding:10px 18px; border-radius:999px; background:linear-gradient(135deg,#0f766e,#14b8a6); color:#fff; font-family:inherit; font-weight:700; font-size:13px; letter-spacing:0.08em; text-decoration:none; border:1px solid rgba(255,255,255,0.28); box-shadow:0 8px 24px rgba(0,0,0,0.45);" aria-label="Next Mission: Loki">NEXT MISSION →</a>
     <button id="restart" type="button" aria-label="Restart game">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
@@ -3451,6 +3452,8 @@
                 blastPulse = 1.0;
                 const panel = $('#panel');
                 if (panel) panel.hidden = true;
+                const nm = $('#next-mission');
+                if (nm) nm.style.display = 'inline-flex';
                 $('#objective').textContent = 'OBJECTIVE COMPLETE — Ten Rings Mastered: 5 on left arm, 5 on right arm.';
                 $('#mission').textContent = 'The Ten Rings burn with glorious dragon chi. Click or tap anywhere to unleash Chi Blasts!';
 
@@ -3468,6 +3471,8 @@
         function restart() {
             cancelAnimationFrame(finalRAF);
             blastPulse = 0;
+            const nm = $('#next-mission');
+            if (nm) nm.style.display = 'none';
             if (shangchiPoll) clearInterval(shangchiPoll);
 
             // Restore buggy CSS

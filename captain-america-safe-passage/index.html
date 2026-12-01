@@ -111,7 +111,7 @@
     </section>
 
     <section class="scene-screen outcome-screen" id="outcomeScreen" hidden>
-      <div class="outcome-copy"><span class="eyebrow" id="outcomeEyebrow">CHECKPOINT</span><h2 id="outcomeTitle">THE GROUP NEEDS COVER</h2><p id="outcomeText">The last hazard got through. Reset this section and try again.</p><button class="action-button" id="outcomeButton">RETRY SECTION <b>↻</b></button></div>
+      <div class="outcome-copy"><span class="eyebrow" id="outcomeEyebrow">CHECKPOINT</span><h2 id="outcomeTitle">THE GROUP NEEDS COVER</h2><p id="outcomeText">The last hazard got through. Reset this section and try again.</p><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;"><button class="action-button" id="outcomeButton">RETRY SECTION <b>↻</b></button><a class="action-button" id="nextMissionButton" href="../thor/index.html" hidden style="text-decoration:none;">NEXT MISSION: THOR <b>→</b></a></div></div>
     </section>
   </main>
   <script>
@@ -776,6 +776,8 @@
         outcomeTitle.textContent = 'SAFE PASSAGE.';
         outcomeText.textContent = 'The civilians reached the far end of the route. Captain America held the line.';
         outcomeButton.innerHTML = 'PLAY AGAIN <b>↻</b>';
+        const nm = document.querySelector('#nextMissionButton');
+        if (nm) nm.hidden = false;
       }, 1600);
       return;
     }
@@ -811,6 +813,8 @@
     outcomeTitle.textContent = 'THE GROUP NEEDS COVER';
     outcomeText.textContent = 'A threat reached the civilians. Reset this section and try the interception again.';
     outcomeButton.innerHTML = 'RETRY SECTION <b>↻</b>';
+    const nm = document.querySelector('#nextMissionButton');
+    if (nm) nm.hidden = true;
   }
   function fixBug() {}
   function clearInterruption() {
