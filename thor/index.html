@@ -10,8 +10,1649 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/hub.css">
-  <link rel="stylesheet" href="css/game.css">
+  <style>
+/* css/hub.css */
+/* ==========================================================================
+   MARVEL MINI-GAMES HUB STYLES — V2 OVERHAUL
+   ========================================================================== */
+
+/* Fonts loaded via link tag in head for non-blocking performance */
+
+:root {
+  --marvel-red: #e23636;
+  --marvel-red-dark: #b71c1c;
+  --marvel-gold: #ffd200;
+  --marvel-blue: #0088ff;
+  --marvel-cyan: #00f0ff;
+  --multiverse-purple: #8a2be2;
+  --multiverse-pink: #ff007f;
+  --bg-dark: #08090d;
+  --bg-card: rgba(18, 21, 32, 0.85);
+  --bg-card-hover: rgba(28, 33, 48, 0.95);
+  --bg-glass: rgba(255, 255, 255, 0.04);
+  --text-main: #f0f2f5;
+  --text-muted: #9ba1b0;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-glow: rgba(226, 54, 54, 0.4);
+  --comic-font: 'Bangers', cursive, sans-serif;
+  --body-font: 'Outfit', sans-serif;
+  --card-radius: 18px;
+  --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-dark);
+  background-image:
+    radial-gradient(ellipse at 10% 15%, rgba(226, 54, 54, 0.10) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 80%, rgba(138, 43, 226, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(0, 136, 255, 0.05) 0%, transparent 60%);
+  color: var(--text-main);
+  font-family: var(--body-font);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Animated dot grid background */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Loading splash screen */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--bg-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.loading-screen.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loading-logo {
+  font-family: var(--comic-font);
+  font-size: 48px;
+  color: var(--marvel-red);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  animation: loadPulse 1.2s ease-in-out infinite alternate;
+  text-shadow: 0 0 30px rgba(226, 54, 54, 0.6);
+}
+
+.loading-bar-track {
+  width: 200px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  margin-top: 24px;
+  overflow: hidden;
+}
+
+.loading-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--marvel-red), var(--marvel-gold));
+  border-radius: 4px;
+  animation: loadBar 1.8s ease forwards;
+}
+
+@keyframes loadPulse {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes loadBar {
+  0% { width: 0%; }
+  60% { width: 75%; }
+  100% { width: 100%; }
+}
+
+/* Animated background particle canvas */
+#bgParticles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   HEADER & HERO SECTION
+   ========================================================================== */
+.hero-header {
+  position: relative;
+  padding: 48px 20px 28px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(180deg,
+    rgba(226, 54, 54, 0.12) 0%,
+    rgba(138, 43, 226, 0.06) 40%,
+    rgba(8, 9, 13, 0.98) 100%);
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Animated top gradient stripe */
+.hero-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    var(--marvel-red),
+    var(--marvel-gold),
+    var(--multiverse-purple),
+    var(--marvel-cyan),
+    var(--marvel-red));
+  background-size: 200% 100%;
+  animation: gradientShift 4s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 0%; }
+  100% { background-position: 0% 0%; }
+}
+
+/* Floating cosmic particles in hero */
+.hero-header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(2px 2px at 15% 35%, rgba(255, 210, 0, 0.3), transparent),
+    radial-gradient(2px 2px at 75% 20%, rgba(0, 240, 255, 0.3), transparent),
+    radial-gradient(2px 2px at 45% 70%, rgba(138, 43, 226, 0.3), transparent),
+    radial-gradient(1px 1px at 85% 60%, rgba(226, 54, 54, 0.4), transparent),
+    radial-gradient(1px 1px at 25% 80%, rgba(0, 136, 255, 0.3), transparent);
+  animation: floatStars 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes floatStars {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-8px); }
+}
+
+.marvel-logo-badge {
+  display: inline-block;
+  background: var(--marvel-red);
+  color: #fff;
+  font-family: var(--comic-font);
+  font-size: 28px;
+  letter-spacing: 3px;
+  padding: 5px 22px;
+  text-transform: uppercase;
+  transform: skewX(-10deg);
+  box-shadow: 4px 4px 0 #000, 0 0 20px rgba(226, 54, 54, 0.4);
+  margin-bottom: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  position: relative;
+  z-index: 2;
+}
+
+.hero-title {
+  font-family: var(--comic-font);
+  font-size: clamp(40px, 6.5vw, 68px);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 10%, var(--marvel-gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 10px;
+  line-height: 1.1;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 4px 12px rgba(255, 210, 0, 0.25));
+}
+
+.hero-subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 660px;
+  margin: 0 auto 22px;
+  line-height: 1.6;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+}
+
+.stat-pill {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 7px 18px;
+  border-radius: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.3px;
+  transition: all 0.3s var(--transition-smooth);
+}
+
+.stat-pill:hover {
+  border-color: rgba(255, 210, 0, 0.3);
+  background: rgba(255, 210, 0, 0.06);
+}
+
+.stat-pill span {
+  color: var(--marvel-gold);
+  font-family: var(--comic-font);
+  font-size: 18px;
+}
+
+/* ==========================================================================
+   NAVIGATION & CATEGORY FILTER
+   ========================================================================== */
+.filter-bar {
+  max-width: 1200px;
+  margin: 28px auto 22px;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.category-tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--body-font);
+  font-size: 13px;
+  font-weight: 800;
+  padding: 9px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s var(--transition-smooth);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: relative;
+  overflow: hidden;
+}
+
+.tab-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--marvel-red);
+  opacity: 0;
+  border-radius: inherit;
+  transition: opacity 0.25s ease;
+}
+
+.tab-btn.active::before, .tab-btn:hover::before {
+  opacity: 1;
+}
+
+.tab-btn.active, .tab-btn:hover {
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(226, 54, 54, 0.35);
+}
+
+.tab-btn span, .tab-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.audio-toggle-btn {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  padding: 9px 18px;
+  border-radius: 12px;
+  font-family: var(--body-font);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.25s var(--transition-smooth);
+}
+
+.audio-toggle-btn:hover {
+  border-color: var(--marvel-cyan);
+  color: var(--marvel-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+}
+
+/* ==========================================================================
+   GAMES GRID
+   ========================================================================== */
+.games-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 20px 70px;
+  position: relative;
+  z-index: 2;
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 24px;
+}
+
+/* ==========================================================================
+   GAME CARDS — Premium Glassmorphism + Glow
+   ========================================================================== */
+.game-card {
+  --accent: var(--accent-color, var(--marvel-red));
+  position: relative;
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--transition-smooth),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+  animation: cardEntrance 0.5s ease backwards;
+}
+
+/* Staggered entrance: JS will set --card-index */
+.game-card { animation-delay: calc(var(--card-index, 0) * 0.07s); }
+
+@keyframes cardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Accent glow border on hover */
+.game-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--card-radius);
+  background: linear-gradient(135deg, var(--accent), transparent 60%);
+  opacity: 0;
+  z-index: -1;
+  transition: opacity 0.35s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-8px) scale(1.015);
+  border-color: var(--accent);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.5),
+    0 0 24px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.game-card:hover::before {
+  opacity: 0.15;
+}
+
+.card-banner {
+  position: relative;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* Character-themed gradient — set via inline style or JS */
+  background: linear-gradient(135deg, rgba(30, 34, 48, 1) 0%, rgba(18, 21, 32, 1) 100%);
+}
+
+/* Animated shimmer on card banner */
+.card-banner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
+  transition: left 0.6s ease;
+}
+
+.game-card:hover .card-banner::after {
+  left: 120%;
+}
+
+.card-character-icon {
+  font-size: 58px;
+  z-index: 2;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.game-card:hover .card-character-icon {
+  transform: scale(1.2) rotate(-5deg);
+}
+
+.card-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  z-index: 3;
+}
+
+.card-category-tag {
+  position: absolute;
+  bottom: 10px;
+  left: 14px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--marvel-gold);
+  z-index: 3;
+  opacity: 0.8;
+}
+
+.card-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.card-title {
+  font-family: var(--comic-font);
+  font-size: 23px;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  color: #fff;
+  margin-bottom: 5px;
+}
+
+.card-mechanic-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--marvel-cyan);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.card-score {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.card-score b {
+  color: var(--marvel-gold);
+  font-family: var(--comic-font);
+  font-size: 16px;
+}
+
+.card-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.play-btn {
+  background: var(--marvel-red);
+  color: #fff;
+  border: none;
+  font-family: var(--comic-font);
+  font-size: 16px;
+  letter-spacing: 1px;
+  padding: 7px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s var(--transition-smooth);
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.play-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 2px 4px 0 rgba(0,0,0,0.5);
+}
+
+.play-btn:active {
+  transform: translateY(0);
+  box-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+}
+
+.play-btn.standalone-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 7px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.play-btn.standalone-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.game-card:hover .play-btn.arena-launch-btn {
+  background: var(--accent);
+}
+
+/* Multiverse Card Tint */
+.game-card.multiverse-card {
+  --accent-color: var(--multiverse-purple);
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+.hub-footer {
+  text-align: center;
+  padding: 36px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  font-size: 13px;
+  position: relative;
+  z-index: 2;
+}
+
+.hub-footer p {
+  margin-bottom: 6px;
+}
+
+.hub-footer a {
+  color: var(--marvel-cyan);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.hub-footer a:hover {
+  color: var(--marvel-gold);
+}
+
+/* Doomsday Event Card Flare */
+.doomsday-card {
+  border-color: rgba(168, 85, 247, 0.35);
+  box-shadow: 0 4px 20px rgba(88, 28, 135, 0.25);
+}
+
+.doomsday-card:hover {
+  border-color: #c084fc;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.6),
+    0 0 28px rgba(192, 132, 252, 0.4);
+}
+
+.doomsday-card .card-badge {
+  background: linear-gradient(135deg, #7e22ce, #dc2626);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 768px) {
+  .hero-header {
+    padding: 28px 16px 20px;
+  }
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .category-tabs {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .audio-toggle-btn {
+    justify-content: center;
+  }
+  .games-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .card-banner {
+    height: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: 32px;
+  }
+  .hero-subtitle {
+    font-size: 14px;
+  }
+  .stat-pill {
+    font-size: 11px;
+    padding: 5px 12px;
+  }
+  .tab-btn {
+    font-size: 11px;
+    padding: 7px 12px;
+  }
+}
+
+/* ==========================================================================
+   ENHANCED HUB CONTROLS: SEARCH, ROULETTE, TROPHIES & BGM
+   ========================================================================== */
+.hub-toolbar-row {
+  max-width: 1200px;
+  margin: 0 auto 16px;
+  padding: 0 20px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+
+.search-wrapper {
+  flex: 1;
+  min-width: 280px;
+  position: relative;
+}
+
+.game-search-input {
+  width: 100%;
+  background: rgba(18, 21, 32, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  font-family: var(--body-font);
+  font-size: 14px;
+  padding: 10px 16px 10px 38px;
+  border-radius: 12px;
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+.game-search-input:focus {
+  border-color: var(--marvel-gold);
+  box-shadow: 0 0 16px rgba(255, 210, 0, 0.35);
+  background: rgba(26, 30, 46, 0.95);
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 14px;
+  opacity: 0.6;
+}
+
+.hub-actions-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.action-pill-btn {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  color: #fff;
+  font-family: var(--comic-font);
+  font-size: 15px;
+  letter-spacing: 0.8px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.25s ease;
+  user-select: none;
+}
+
+.action-pill-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.action-pill-btn.roulette-btn {
+  background: linear-gradient(135deg, rgba(226, 54, 54, 0.3), rgba(255, 210, 0, 0.3));
+  border-color: var(--marvel-gold);
+  color: #fff;
+}
+.action-pill-btn.roulette-btn:hover {
+  background: linear-gradient(135deg, #e23636, #ffd200);
+  color: #000;
+  box-shadow: 0 4px 20px rgba(255, 210, 0, 0.4);
+}
+
+.action-pill-btn.trophy-btn {
+  border-color: #ffd200;
+  color: #ffd200;
+}
+.action-pill-btn.trophy-btn:hover {
+  background: #ffd200;
+  color: #000;
+  box-shadow: 0 4px 20px rgba(255, 210, 0, 0.5);
+}
+
+.action-pill-btn.bgm-btn {
+  border-color: #00f0ff;
+  color: #00f0ff;
+}
+.action-pill-btn.bgm-btn:hover {
+  background: #00f0ff;
+  color: #000;
+  box-shadow: 0 4px 20px rgba(0, 240, 255, 0.4);
+}
+
+/* Trophy Room Modal */
+.trophy-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 12, 0.85);
+  backdrop-filter: blur(10px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.trophy-modal-backdrop.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.trophy-modal-box {
+  background: #0f1322;
+  border: 2px solid var(--marvel-gold);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 820px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(255, 210, 0, 0.25);
+  padding: 28px;
+  position: relative;
+}
+
+.trophy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+.trophy-header h2 {
+  font-family: var(--comic-font);
+  font-size: 28px;
+  letter-spacing: 1.5px;
+  color: var(--marvel-gold);
+  margin: 0;
+}
+
+.trophy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.trophy-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  transition: all 0.25s ease;
+}
+
+.trophy-card.unlocked {
+  background: rgba(255, 210, 0, 0.08);
+  border-color: rgba(255, 210, 0, 0.4);
+  box-shadow: 0 4px 16px rgba(255, 210, 0, 0.15);
+}
+
+.trophy-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.trophy-info h4 {
+  font-family: var(--comic-font);
+  font-size: 16px;
+  letter-spacing: 0.8px;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.trophy-card.unlocked .trophy-info h4 {
+  color: var(--marvel-gold);
+}
+
+.trophy-info p {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.trophy-close-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-family: var(--comic-font);
+  font-size: 18px;
+  padding: 4px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.trophy-close-btn:hover {
+  background: var(--marvel-red);
+  border-color: var(--marvel-red);
+}
+
+
+</style>
+  <style>
+/* css/game.css */
+/* ==========================================================================
+   GAME ARENA & CANVAS HUD STYLES — V2 OVERHAUL
+   ========================================================================== */
+
+/* ===== Fullscreen Modal Wrapper ===== */
+/* CRITICAL FIX: Use visibility+opacity instead of display:none to prevent
+   click-blocking bugs and enable smooth CSS transitions */
+.game-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 7, 11, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.game-modal.active {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Arena Header */
+.arena-header {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  color: #fff;
+}
+
+.arena-title-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arena-hero-badge {
+  background: var(--marvel-red, #e23636);
+  color: #fff;
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: 15px;
+  padding: 3px 12px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(226, 54, 54, 0.3);
+}
+
+.arena-game-name {
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: 22px;
+  letter-spacing: 1px;
+  color: #fff;
+}
+
+.arena-controls-hint {
+  font-size: 11px;
+  color: var(--text-muted, #9ba1b0);
+  opacity: 0.8;
+}
+
+.arena-close-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: 18px;
+  padding: 5px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 1px;
+}
+
+.arena-close-btn:hover {
+  background: var(--marvel-red, #e23636);
+  border-color: #fff;
+  box-shadow: 0 0 16px rgba(226, 54, 54, 0.4);
+}
+
+/* ===== Canvas Viewport Container ===== */
+.canvas-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 2px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.8),
+    0 0 40px rgba(226, 54, 54, 0.12),
+    inset 0 0 1px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Subtle CRT scanline overlay */
+.canvas-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 5;
+  border-radius: inherit;
+}
+
+#gameCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* ===== HUD Overlay Layer ===== */
+.game-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 18px;
+  z-index: 10;
+}
+
+.hud-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.hud-stat-box {
+  background: rgba(8, 10, 16, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 6px 14px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.hud-label {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--text-muted, #9ba1b0);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.hud-value {
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: 20px;
+  color: var(--marvel-gold, #ffd200);
+  line-height: 1;
+}
+
+.hud-bar-container {
+  width: 130px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-top: 4px;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #00c853, #69f0ae);
+  border-radius: 3px;
+  transition: width 0.2s ease-out;
+  box-shadow: 0 0 6px rgba(0, 200, 83, 0.3);
+}
+
+.hud-bar-fill.energy {
+  background: linear-gradient(90deg, var(--marvel-blue, #0088ff), var(--marvel-cyan, #00f0ff));
+  box-shadow: 0 0 6px rgba(0, 136, 255, 0.3);
+}
+
+.hud-bar-fill.danger {
+  background: linear-gradient(90deg, #d50000, #ff5252);
+  box-shadow: 0 0 6px rgba(213, 0, 0, 0.4);
+  animation: dangerPulse 0.6s ease infinite alternate;
+}
+
+@keyframes dangerPulse {
+  from { opacity: 0.85; }
+  to { opacity: 1; }
+}
+
+.hud-center-alert {
+  align-self: center;
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: 36px;
+  color: var(--marvel-gold, #ffd200);
+  text-shadow: 0 0 16px rgba(255, 210, 0, 0.8), 3px 3px 0 #000;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+}
+
+.hud-center-alert.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ===== Modal Overlay Screens (Ready, Victory, Game Over, Pause) ===== */
+.canvas-screen-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 10, 16, 0.90);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.canvas-screen-overlay.hidden {
+  display: none;
+  pointer-events: none;
+}
+
+.overlay-badge {
+  background: var(--marvel-red, #e23636);
+  color: #fff;
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: 14px;
+  padding: 4px 14px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 8px rgba(226, 54, 54, 0.3);
+}
+
+.overlay-title {
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: clamp(28px, 5vw, 46px);
+  color: #fff;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.overlay-title.victory {
+  color: var(--marvel-gold, #ffd200);
+  text-shadow: 0 0 24px rgba(255, 210, 0, 0.6), 3px 3px 0 #000;
+  animation: victoryShine 1.5s ease infinite alternate;
+}
+
+@keyframes victoryShine {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.2); }
+}
+
+.overlay-title.defeat {
+  color: var(--marvel-red, #e23636);
+  text-shadow: 0 0 24px rgba(226, 54, 54, 0.6), 3px 3px 0 #000;
+}
+
+.overlay-instructions {
+  max-width: 460px;
+  font-size: 14px;
+  color: var(--text-muted, #9ba1b0);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.overlay-controls-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--marvel-cyan, #00f0ff);
+  margin-bottom: 26px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.overlay-btn-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.overlay-btn {
+  background: var(--marvel-red, #e23636);
+  color: #fff;
+  border: none;
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: 21px;
+  letter-spacing: 1px;
+  padding: 11px 30px;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.overlay-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  transition: left 0.4s ease;
+}
+
+.overlay-btn:hover::after {
+  left: 120%;
+}
+
+.overlay-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 3px 6px 0 rgba(0, 0, 0, 0.6);
+  filter: brightness(1.1);
+}
+
+.overlay-btn:active {
+  transform: translateY(0);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.overlay-btn.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main, #f0f2f5);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.overlay-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* ===== Mobile Virtual Touch Controls ===== */
+.touch-controls {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  display: none;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.touch-dpad, .touch-actions {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  width: 52px;
+  height: 52px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+  border-radius: 50%;
+  color: #fff;
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: manipulation;
+  transition: all 0.15s ease;
+}
+
+.touch-btn:active {
+  background: var(--marvel-red, #e23636);
+  transform: scale(0.9);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .canvas-wrapper {
+    aspect-ratio: 16 / 10;
+    border-radius: 10px;
+  }
+  .arena-header {
+    padding: 8px 12px;
+  }
+  .arena-game-name {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hud-stat-box {
+    padding: 4px 10px;
+  }
+  .hud-value {
+    font-size: 16px;
+  }
+  .hud-bar-container {
+    width: 90px;
+  }
+  .overlay-title {
+    font-size: 24px;
+  }
+  .overlay-btn {
+    font-size: 18px;
+    padding: 9px 22px;
+  }
+}
+
+/* ==========================================================================
+   ASGARDIAN RUNIC DEBUGGING TERMINAL STYLES
+   ========================================================================== */
+.debug-terminal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 7, 16, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.debug-terminal-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.debug-terminal-window {
+  width: 100%;
+  max-width: 620px;
+  background: rgba(12, 16, 28, 0.96);
+  border: 2px solid #00f0ff;
+  border-radius: 14px;
+  box-shadow: 0 0 35px rgba(0, 240, 255, 0.35), inset 0 0 20px rgba(0, 240, 255, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.terminal-header {
+  background: rgba(0, 240, 255, 0.12);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.terminal-title {
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: 18px;
+  color: #00f0ff;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.terminal-close-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+.terminal-close-btn:hover {
+  background: rgba(255, 0, 85, 0.4);
+  color: #ff1744;
+}
+
+.terminal-body {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.terminal-briefing {
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.5;
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 3px solid #ffd200;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.code-editor-box {
+  background: #090d16;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 10px;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  user-select: none;
+}
+
+.code-line {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  color: #94a3b8;
+}
+
+.code-line:hover {
+  background: rgba(0, 240, 255, 0.1);
+  color: #fff;
+}
+
+.code-line.selected {
+  background: rgba(255, 210, 0, 0.18);
+  border: 1px solid #ffd200;
+  color: #fff;
+}
+
+.code-line.error-target {
+  background: rgba(255, 23, 68, 0.2);
+  border: 1px solid #ff1744;
+}
+
+.line-num {
+  width: 28px;
+  color: #475569;
+  font-size: 11px;
+}
+
+.line-code {
+  flex: 1;
+}
+
+.line-code .kw { color: #f43f5e; font-weight: bold; }
+.line-code .prop { color: #38bdf8; }
+.line-code .val { color: #f59e0b; }
+.line-code .comm { color: #64748b; font-style: italic; }
+
+.fix-selection-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.fix-prompt {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.fix-options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.fix-option-btn {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #e2e8f0;
+  font-family: monospace;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fix-option-btn:hover {
+  border-color: #00f0ff;
+  background: rgba(0, 240, 255, 0.08);
+  color: #fff;
+}
+
+.fix-option-btn.active {
+  border-color: #00ff88;
+  background: rgba(0, 255, 136, 0.15);
+  color: #00ff88;
+  font-weight: bold;
+}
+
+.terminal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  gap: 12px;
+}
+
+.terminal-status-msg {
+  font-size: 12px;
+  font-weight: bold;
+  flex: 1;
+}
+.terminal-status-msg.error { color: #ff1744; }
+.terminal-status-msg.success { color: #00ff88; }
+
+.verify-patch-btn {
+  background: linear-gradient(90deg, #0088ff, #00f0ff);
+  border: none;
+  color: #000;
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: 17px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 14px rgba(0, 240, 255, 0.35);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.verify-patch-btn:hover:not(:disabled) {
+  filter: brightness(1.2);
+  transform: translateY(-1px);
+}
+.verify-patch-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bypass-patch-btn {
+  background: linear-gradient(90deg, #f59e0b, #ffd200);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #000;
+  font-family: var(--comic-font, 'Bangers', cursive);
+  font-size: 17px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 14px rgba(255, 210, 0, 0.4);
+  transition: all 0.2s;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bypass-patch-btn:hover {
+  filter: brightness(1.2);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(255, 210, 0, 0.65);
+}
+.bypass-patch-btn:active {
+  transform: translateY(1px);
+}
+
+</style>
   <!-- INTENTIONAL CODE DEFECT: BIFROST WARD MATRIX (INSPECT & EDIT IN DEVTOOLS) -->
   <style id="bifrost-ward-css">
     /* Asgardian Bifrost Barrier Defenses */
@@ -720,9 +2361,2708 @@
   </div>
 
   <!-- SCRIPTS -->
-  <script src="js/engine/SoundFX.js"></script>
-  <script src="js/engine/GameEngine.js"></script>
-  <script src="js/games/thor-hammer.js"></script>
+  <script>
+// js/engine/SoundFX.js
+/**
+ * SoundFX.js
+ * Zero-dependency procedural Web Audio API sound synthesizer for Marvel Mini-Games.
+ * Delivers immediate retro/arcade audio feedback with zero external file requests.
+ */
+
+class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.masterGain = null;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+        this.masterGain.connect(this.ctx.destination);
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.25, this.ctx.currentTime);
+    }
+    return this.muted;
+  }
+
+  play(name) {
+    if (typeof this[name] === 'function') {
+      try { this[name](); } catch (e) {}
+    }
+  }
+
+  click() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(800, t);
+      osc.frequency.exponentialRampToValueAtTime(400, t + 0.04);
+      gain.gain.setValueAtTime(0.15, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.04);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.05);
+    } catch (e) {}
+  }
+
+  // Spider-Man Web Thwip
+  thwip() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(1400, t);
+      osc.frequency.exponentialRampToValueAtTime(300, t + 0.08);
+
+      gain.gain.setValueAtTime(0.3, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.08);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.09);
+    } catch (e) {}
+  }
+
+  // Captain America Shield Ricochet Clang
+  shieldBounce() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      [880, 1320, 1760].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq + (i * 40), t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.7, t + 0.2);
+
+        gain.gain.setValueAtTime(0.25 / (i + 1), t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      });
+    } catch (e) {}
+  }
+
+  // Iron Man Repulsor Blast
+  repulsor() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(200, t);
+      osc.frequency.exponentialRampToValueAtTime(950, t + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(300, t + 0.18);
+
+      gain.gain.setValueAtTime(0.35, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    } catch (e) {}
+  }
+
+  // Thor Thunder Strike
+  thunder() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      // White noise buffer for lightning crackle
+      const bufferSize = this.ctx.sampleRate * 0.4;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.12));
+      }
+
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, t);
+      filter.frequency.exponentialRampToValueAtTime(80, t + 0.4);
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.6, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+      noise.start(t);
+    } catch (e) {}
+  }
+
+  // Ant-Man Quantum Shift
+  quantumShift(grow = false) {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+
+      if (grow) {
+        osc.frequency.setValueAtTime(150, t);
+        osc.frequency.exponentialRampToValueAtTime(80, t + 0.2);
+      } else {
+        osc.frequency.setValueAtTime(300, t);
+        osc.frequency.exponentialRampToValueAtTime(1200, t + 0.15);
+      }
+
+      gain.gain.setValueAtTime(0.25, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.22);
+    } catch (e) {}
+  }
+
+  // Doctor Strange Portal Whoosh
+  portal() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, t);
+      osc.frequency.linearRampToValueAtTime(660, t + 0.1);
+      osc.frequency.linearRampToValueAtTime(330, t + 0.25);
+
+      gain.gain.setValueAtTime(0.2, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.26);
+    } catch (e) {}
+  }
+
+  // Scarlet Witch Reality Phase Swap
+  realitySwap() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(550, t);
+      osc.frequency.exponentialRampToValueAtTime(880, t + 0.1);
+
+      gain.gain.setValueAtTime(0.2, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.18);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    } catch (e) {}
+  }
+
+  // TVA / Loki Time Rewind Chirp
+  timeRewind() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(300, t);
+      osc.frequency.linearRampToValueAtTime(1200, t + 0.15);
+
+      gain.gain.setValueAtTime(0.15, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.16);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.18);
+    } catch (e) {}
+  }
+
+  // General Hit / Explosion
+  hit() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, t);
+      osc.frequency.exponentialRampToValueAtTime(30, t + 0.15);
+
+      gain.gain.setValueAtTime(0.3, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.16);
+    } catch (e) {}
+  }
+
+  // Victory Fanfare
+  victory() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const notes = [440, 554, 659, 880];
+      notes.forEach((f, idx) => {
+        const t = this.ctx.currentTime + (idx * 0.1);
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, t);
+
+        gain.gain.setValueAtTime(0.2, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  // Defeat / Game Over Tone
+  defeat() {
+    this.gameOver();
+  }
+
+  gameOver() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const notes = [400, 350, 280, 200];
+      notes.forEach((f, idx) => {
+        const t = this.ctx.currentTime + (idx * 0.12);
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, t);
+
+        gain.gain.setValueAtTime(0.2, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(t);
+        osc.stop(t + 0.22);
+      });
+    } catch (e) {}
+  }
+
+  // Collectible pickup chime
+  collect() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, t);
+      osc.frequency.exponentialRampToValueAtTime(1760, t + 0.06);
+
+      gain.gain.setValueAtTime(0.2, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.12);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.13);
+    } catch (e) {}
+  }
+
+  // Combo streak ascending notes
+  combo(level = 1) {
+    if (this.muted || !this.ctx) return;
+    try {
+      const baseFreq = 600 + Math.min(level, 8) * 80;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(baseFreq, t);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, t + 0.08);
+
+      gain.gain.setValueAtTime(0.18, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.12);
+    } catch (e) {}
+  }
+
+  // Level Up / Stage Clear fanfare
+  levelUp() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const notes = [523, 659, 784, 1047];
+      notes.forEach((f, idx) => {
+        const t = this.ctx.currentTime + (idx * 0.08);
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t);
+
+        gain.gain.setValueAtTime(0.22, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(t);
+        osc.stop(t + 0.22);
+      });
+    } catch (e) {}
+  }
+
+  // Iron Man Unibeam - Powerful sustained energy beam
+  unibeam() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      // High energy laser charge and blast
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(180, t);
+      osc.frequency.exponentialRampToValueAtTime(800, t + 0.15);
+      osc.frequency.setValueAtTime(450, t + 0.2);
+      osc.frequency.exponentialRampToValueAtTime(120, t + 0.9);
+
+      gain.gain.setValueAtTime(0.4, t);
+      gain.gain.setValueAtTime(0.5, t + 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.9);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.9);
+    } catch (e) {}
+  }
+
+  // Power Punch Heavy Impact
+  heavyPunch() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(140, t);
+      osc.frequency.exponentialRampToValueAtTime(30, t + 0.2);
+
+      gain.gain.setValueAtTime(0.45, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.22);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.23);
+    } catch (e) {}
+  }
+
+  // Thanos Cosmic Titan Blast
+  titanBlast() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(380, t);
+      osc.frequency.exponentialRampToValueAtTime(90, t + 0.35);
+
+      gain.gain.setValueAtTime(0.4, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.38);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.4);
+    } catch (e) {}
+  }
+
+  // Thanos Ground Shockwave / Infinity Wave
+  cosmicWave() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(90, t);
+      osc.frequency.exponentialRampToValueAtTime(35, t + 0.45);
+
+      gain.gain.setValueAtTime(0.5, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.52);
+    } catch (e) {}
+  }
+
+  // Attack Telegraph Warning Chime
+  warningBeep() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, t);
+      osc.frequency.setValueAtTime(1100, t + 0.08);
+
+      gain.gain.setValueAtTime(0.22, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.18);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    } catch (e) {}
+  }
+
+  // Shield Block Deflect Clink
+  blockDeflect() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1500, t);
+      osc.frequency.exponentialRampToValueAtTime(600, t + 0.12);
+
+      gain.gain.setValueAtTime(0.35, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.14);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.15);
+    } catch (e) {}
+  }
+
+  // Aliases for compatibility
+  laser() { this.repulsor(); }
+  explosion() { this.thunder(); }
+  powerUp() { this.collect(); }
+
+  // Deadpool Whistle Bomb
+  deadpoolWhistle() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1200, t);
+      osc.frequency.exponentialRampToValueAtTime(250, t + 0.35);
+
+      gain.gain.setValueAtTime(0.25, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.35);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    } catch (e) {}
+  }
+
+  // Cluster Bomb Mini Bursts
+  clusterBurst() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const offset = i * 0.06;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(450 - i * 60, t + offset);
+        osc.frequency.exponentialRampToValueAtTime(80, t + offset + 0.08);
+
+        gain.gain.setValueAtTime(0.3, t + offset);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + offset + 0.09);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(t + offset);
+        osc.stop(t + offset + 0.1);
+      }
+    } catch (e) {}
+  }
+
+  // Mystical Portal Swirl (Doctor Strange)
+  portalWarp() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const freqs = [523.25, 659.25, 783.99, 1046.50]; // C Major chord shimmer
+      freqs.forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.linearRampToValueAtTime(f * 1.25, t + 0.25);
+        osc.frequency.exponentialRampToValueAtTime(f, t + 0.45);
+
+        gain.gain.setValueAtTime(0.12 / (idx + 1), t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(t + idx * 0.03);
+        osc.stop(t + 0.48);
+      });
+    } catch (e) {}
+  }
+
+  // Reality Glitch / Polarity Swap (Scarlet Witch)
+  realityGlitch() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(320, t);
+      osc.frequency.linearRampToValueAtTime(140, t + 0.06);
+      osc.frequency.linearRampToValueAtTime(880, t + 0.12);
+      osc.frequency.exponentialRampToValueAtTime(110, t + 0.22);
+
+      gain.gain.setValueAtTime(0.2, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.22);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.23);
+    } catch (e) {}
+  }
+
+  // Chaos Magic Energy Beam (Scarlet Witch)
+  chaosBlast() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(600, t);
+      osc.frequency.exponentialRampToValueAtTime(120, t + 0.28);
+
+      gain.gain.setValueAtTime(0.25, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    } catch (e) {}
+  }
+
+  // Time Loop Rewind (TVA Loki)
+  timeRewind() {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(120, t);
+      osc.frequency.exponentialRampToValueAtTime(1400, t + 0.3);
+
+      gain.gain.setValueAtTime(0.25, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.32);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.33);
+    } catch (e) {}
+  }
+
+  // Procedural BGM Synthesizer (Marvel Heroic Pulse)
+  initBGM() {
+    this.bgmPlaying = false;
+    this.bgmInterval = null;
+    this.bgmStep = 0;
+  }
+
+  toggleBGM() {
+    this.init();
+    if (this.bgmPlaying) {
+      this.stopBGM();
+      return false;
+    } else {
+      this.startBGM();
+      return true;
+    }
+  }
+
+  startBGM() {
+    if (this.bgmPlaying || !this.ctx) return;
+    this.bgmPlaying = true;
+    this.bgmStep = 0;
+
+    // Cinematic chord progression (D minor, Bb major, F major, C major)
+    const chords = [
+      [146.83, 220.00, 261.63], // Dm
+      [116.54, 174.61, 233.08], // Bb
+      [174.61, 220.00, 261.63], // F
+      [130.81, 196.00, 261.63]  // C
+    ];
+
+    const pulseNotes = [146.83, 174.61, 220.00, 293.66];
+
+    this.bgmInterval = setInterval(() => {
+      if (this.muted || !this.bgmPlaying || !this.ctx) return;
+      try {
+        const t = this.ctx.currentTime;
+        const chordIdx = Math.floor(this.bgmStep / 4) % chords.length;
+        const chord = chords[chordIdx];
+        const pulse = pulseNotes[this.bgmStep % pulseNotes.length];
+
+        // Bass/Pad tone
+        if (this.bgmStep % 4 === 0) {
+          chord.forEach((freq) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.04, t);
+            gain.gain.exponentialRampToValueAtTime(0.005, t + 0.9);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.95);
+          });
+        }
+
+        // Arpeggiated pulse
+        const pulseOsc = this.ctx.createOscillator();
+        const pulseGain = this.ctx.createGain();
+        pulseOsc.type = 'sine';
+        pulseOsc.frequency.setValueAtTime(pulse * 1.5, t);
+        pulseGain.gain.setValueAtTime(0.03, t);
+        pulseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        pulseOsc.connect(pulseGain);
+        pulseGain.connect(this.masterGain);
+        pulseOsc.start(t);
+        pulseOsc.stop(t + 0.22);
+
+        this.bgmStep = (this.bgmStep + 1) % 16;
+      } catch (e) {}
+    }, 240); // ~125 BPM
+  }
+
+  stopBGM() {
+    this.bgmPlaying = false;
+    if (this.bgmInterval) {
+      clearInterval(this.bgmInterval);
+      this.bgmInterval = null;
+    }
+  }
+}
+
+window.soundFX = new SoundFX();
+
+
+
+</script>
+  <script>
+// js/engine/GameEngine.js
+/**
+ * GameEngine.js — V2 OVERHAUL
+ * Base Canvas2D Game Engine for Marvel Mini-Games.
+ * Handles game loops, input management, particle effects, comic text bursts,
+ * screen shake, state transitions, and responsive letterboxing.
+ * 
+ * V2 Changes:
+ * - Added default background fill to prevent black flash
+ * - Improved resize with debouncing
+ * - Added score popup floating text system
+ * - Added trail/afterimage system
+ * - Improved particle rendering with glow
+ * - Better touch handling
+ */
+
+class GameEngine {
+  constructor(canvasId, hudConfig = {}) {
+    this.canvas = document.getElementById(canvasId);
+    this.ctx = this.canvas.getContext('2d');
+    this.vWidth = window.innerWidth;
+    this.vHeight = window.innerHeight;
+    this.scale = 1;
+
+    // Game state
+    this.state = 'READY'; // READY, PLAYING, PAUSED, STAGE_CLEAR, GAME_OVER, VICTORY
+    this.stage = 1;
+    this.maxStages = 3;
+    this.score = 0;
+    this.health = 100;
+    this.maxHealth = 100;
+    this.energy = 100;
+    this.maxEnergy = 100;
+
+    // Background color (games can override)
+    this.bgColor = '#0a0c14';
+
+    // Timing
+    this.lastTime = 0;
+    this.running = false;
+    this.animId = null;
+
+    // Screen Shake
+    this.shakeIntensity = 0;
+    this.shakeDuration = 0;
+
+    // Particle System
+    this.particles = [];
+    this.comicTexts = [];
+    this.scorePopups = [];
+
+    // Inputs
+    this.keys = {};
+    this.pointer = { x: 0, y: 0, isDown: false, justPressed: false, justReleased: false };
+
+    // Event cleanup
+    this._boundHandlers = [];
+
+    // HUD bindings
+    this.hudConfig = hudConfig;
+    this.bindEvents();
+    this.resize();
+
+    // Debounced resize
+    this._resizeTimeout = null;
+    const resizeHandler = () => {
+      clearTimeout(this._resizeTimeout);
+      this._resizeTimeout = setTimeout(() => this.resize(), 100);
+    };
+    window.addEventListener('resize', resizeHandler);
+    this._boundHandlers.push({ target: window, event: 'resize', handler: resizeHandler });
+  }
+
+  resize() {
+    if (!this.canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    this.vWidth = window.innerWidth;
+    this.vHeight = window.innerHeight;
+    
+    this.canvas.style.width = `${this.vWidth}px`;
+    this.canvas.style.height = `${this.vHeight}px`;
+    this.canvas.width = this.vWidth * dpr;
+    this.canvas.height = this.vHeight * dpr;
+    this.scale = 1;
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.scale(dpr, dpr);
+    
+    // Custom hook for games that need to re-position entities
+    if (this.onResize) this.onResize();
+  }
+
+  bindEvents() {
+    // Keyboard
+    const keydownHandler = (e) => {
+      this.keys[e.code] = true;
+      this.keys[e.key] = true;
+      if (e.code === 'KeyP' || e.code === 'Escape') {
+        this.togglePause();
+      }
+      if (this.onKeyDown) this.onKeyDown(e);
+    };
+
+    const keyupHandler = (e) => {
+      this.keys[e.code] = false;
+      this.keys[e.key] = false;
+      if (this.onKeyUp) this.onKeyUp(e);
+    };
+
+    window.addEventListener('keydown', keydownHandler);
+    window.addEventListener('keyup', keyupHandler);
+    this._boundHandlers.push({ target: window, event: 'keydown', handler: keydownHandler });
+    this._boundHandlers.push({ target: window, event: 'keyup', handler: keyupHandler });
+
+    // Pointer (Mouse + Touch)
+    const getPos = (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * this.vWidth,
+        y: ((clientY - rect.top) / rect.height) * this.vHeight
+      };
+    };
+
+    const handleDown = (e) => {
+      if (this.state !== 'PLAYING') return;
+      const pos = getPos(e);
+      this.pointer.x = pos.x;
+      this.pointer.y = pos.y;
+      this.pointer.isDown = true;
+      this.pointer.justPressed = true;
+      if (this.onPointerDown) this.onPointerDown(pos.x, pos.y);
+    };
+
+    const handleMove = (e) => {
+      if (e.touches && e.touches.length === 0) return;
+      const pos = getPos(e);
+      this.pointer.x = pos.x;
+      this.pointer.y = pos.y;
+      if (this.onPointerMove) this.onPointerMove(pos.x, pos.y);
+    };
+
+    const handleUp = (e) => {
+      this.pointer.isDown = false;
+      this.pointer.justReleased = true;
+      if (this.onPointerUp) this.onPointerUp();
+    };
+
+    this.canvas.addEventListener('mousedown', handleDown);
+    window.addEventListener('mousemove', handleMove);
+    window.addEventListener('mouseup', handleUp);
+    this._boundHandlers.push({ target: this.canvas, event: 'mousedown', handler: handleDown });
+    this._boundHandlers.push({ target: window, event: 'mousemove', handler: handleMove });
+    this._boundHandlers.push({ target: window, event: 'mouseup', handler: handleUp });
+
+    const touchStartHandler = (e) => { handleDown(e); e.preventDefault(); };
+    this.canvas.addEventListener('touchstart', touchStartHandler, { passive: false });
+    window.addEventListener('touchmove', handleMove, { passive: true });
+    window.addEventListener('touchend', handleUp, { passive: true });
+    this._boundHandlers.push({ target: this.canvas, event: 'touchstart', handler: touchStartHandler });
+    this._boundHandlers.push({ target: window, event: 'touchmove', handler: handleMove });
+    this._boundHandlers.push({ target: window, event: 'touchend', handler: handleUp });
+  }
+
+  start() {
+    this.running = true;
+    this.lastTime = performance.now();
+    this.animId = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  stop() {
+    this.running = false;
+    if (this.animId) {
+      cancelAnimationFrame(this.animId);
+      this.animId = null;
+    }
+  }
+
+  loop(currentTime) {
+    if (!this.running) return;
+
+    const dt = Math.min((currentTime - this.lastTime) / 1000, 0.1);
+    this.lastTime = currentTime;
+
+    if (this.state === 'PLAYING') {
+      this.update(dt);
+      this.updateScreenShake(dt);
+      this.updateParticles(dt);
+      this.updateScorePopups(dt);
+    }
+
+    this.renderInternal();
+
+    this.pointer.justPressed = false;
+    this.pointer.justReleased = false;
+
+    this.animId = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  updateScreenShake(dt) {
+    if (this.shakeDuration > 0) {
+      this.shakeDuration -= dt;
+      if (this.shakeDuration <= 0) {
+        this.shakeIntensity = 0;
+      }
+    }
+  }
+
+  shake(intensity = 6, duration = 0.25) {
+    this.shakeIntensity = intensity;
+    this.shakeDuration = duration;
+  }
+
+  spawnParticle(x, y, vx, vy, color, radius = 3, life = 0.5) {
+    this.particles.push({
+      x, y, vx, vy, color, radius,
+      alpha: 1, life, maxLife: life
+    });
+  }
+
+  spawnComicText(text, x, y, color = '#ffd200') {
+    this.comicTexts.push({
+      text, x, y, color,
+      alpha: 1, scale: 0.5, life: 0.8, maxLife: 0.8
+    });
+  }
+
+  /**
+   * Spawn a floating score popup (e.g., "+150") that drifts upward and fades.
+   */
+  spawnScorePopup(text, x, y, color = '#ffd200') {
+    this.scorePopups.push({
+      text, x, y, color,
+      alpha: 1, life: 1.0, maxLife: 1.0
+    });
+  }
+
+  updateParticles(dt) {
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      p.alpha = Math.max(0, p.life / p.maxLife);
+      if (p.life <= 0) {
+        this.particles.splice(i, 1);
+      }
+    }
+
+    for (let i = this.comicTexts.length - 1; i >= 0; i--) {
+      const ct = this.comicTexts[i];
+      ct.y -= 25 * dt;
+      ct.life -= dt;
+      ct.scale = Math.min(1.4, ct.scale + dt * 3);
+      ct.alpha = Math.max(0, ct.life / ct.maxLife);
+      if (ct.life <= 0) {
+        this.comicTexts.splice(i, 1);
+      }
+    }
+  }
+
+  updateScorePopups(dt) {
+    for (let i = this.scorePopups.length - 1; i >= 0; i--) {
+      const sp = this.scorePopups[i];
+      sp.y -= 40 * dt;
+      sp.life -= dt;
+      sp.alpha = Math.max(0, sp.life / sp.maxLife);
+      if (sp.life <= 0) {
+        this.scorePopups.splice(i, 1);
+      }
+    }
+  }
+
+  renderInternal() {
+    this.ctx.save();
+
+    // Default background fill to prevent black flash
+    this.ctx.fillStyle = this.bgColor;
+    this.ctx.fillRect(0, 0, this.vWidth, this.vHeight);
+
+    // Apply screen shake
+    if (this.shakeDuration > 0) {
+      const ox = (Math.random() * 2 - 1) * this.shakeIntensity;
+      const oy = (Math.random() * 2 - 1) * this.shakeIntensity;
+      this.ctx.translate(ox, oy);
+    }
+
+    // Call game specific render
+    this.render(this.ctx);
+
+    // Render Particles with glow
+    for (const p of this.particles) {
+      this.ctx.save();
+      this.ctx.globalAlpha = p.alpha;
+      this.ctx.fillStyle = p.color;
+      this.ctx.shadowColor = p.color;
+      this.ctx.shadowBlur = p.radius * 2;
+      this.ctx.beginPath();
+      this.ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      this.ctx.fill();
+      this.ctx.restore();
+    }
+
+    // Render Comic Pop Words
+    for (const ct of this.comicTexts) {
+      this.ctx.save();
+      this.ctx.globalAlpha = ct.alpha;
+      this.ctx.font = `bold ${Math.floor(28 * ct.scale)}px 'Bangers', cursive, sans-serif`;
+      this.ctx.textAlign = 'center';
+      this.ctx.fillStyle = ct.color;
+      this.ctx.strokeStyle = '#000';
+      this.ctx.lineWidth = 4;
+      this.ctx.strokeText(ct.text, ct.x, ct.y);
+      this.ctx.fillText(ct.text, ct.x, ct.y);
+      this.ctx.restore();
+    }
+
+    // Render Score Popups
+    for (const sp of this.scorePopups) {
+      this.ctx.save();
+      this.ctx.globalAlpha = sp.alpha;
+      this.ctx.font = `bold 18px 'Outfit', sans-serif`;
+      this.ctx.textAlign = 'center';
+      this.ctx.fillStyle = sp.color;
+      this.ctx.shadowColor = sp.color;
+      this.ctx.shadowBlur = 6;
+      this.ctx.fillText(sp.text, sp.x, sp.y);
+      this.ctx.restore();
+    }
+
+    this.ctx.restore();
+  }
+
+  togglePause() {
+    if (this.state === 'PLAYING') {
+      this.state = 'PAUSED';
+      this.showPauseOverlay(true);
+    } else if (this.state === 'PAUSED') {
+      this.state = 'PLAYING';
+      this.showPauseOverlay(false);
+    }
+  }
+
+  showPauseOverlay(show) {
+    const pauseEl = document.getElementById('pauseOverlay');
+    if (pauseEl) {
+      if (show) pauseEl.classList.remove('hidden');
+      else pauseEl.classList.add('hidden');
+    }
+  }
+
+  setHUD(values = {}) {
+    if (values.score !== undefined) {
+      this.score = values.score;
+      const el = document.getElementById('hudScore');
+      if (el) el.textContent = this.score.toLocaleString();
+    }
+    if (values.stage !== undefined) {
+      this.stage = values.stage;
+      const el = document.getElementById('hudStage');
+      if (el) el.textContent = `${this.stage}/${this.maxStages}`;
+    }
+    if (values.health !== undefined) {
+      this.health = Math.max(0, Math.min(this.maxHealth, values.health));
+      const el = document.getElementById('hudHealthFill');
+      if (el) {
+        const pct = (this.health / this.maxHealth) * 100;
+        el.style.width = `${pct}%`;
+        if (pct < 30) el.classList.add('danger');
+        else el.classList.remove('danger');
+      }
+    }
+    if (values.energy !== undefined) {
+      this.energy = Math.max(0, Math.min(this.maxEnergy, values.energy));
+      const el = document.getElementById('hudEnergyFill');
+      if (el) {
+        el.style.width = `${(this.energy / this.maxEnergy) * 100}%`;
+      }
+    }
+  }
+
+  showAlert(text, duration = 1.5) {
+    const el = document.getElementById('hudCenterAlert');
+    if (el) {
+      el.textContent = text;
+      el.classList.add('show');
+      setTimeout(() => {
+        el.classList.remove('show');
+      }, duration * 1000);
+    }
+  }
+
+  triggerGameOver(reason = 'Mission Failed!') {
+    this.state = 'GAME_OVER';
+    if (window.soundFX) window.soundFX.defeat();
+    const overlay = document.getElementById('gameOverOverlay');
+    const reasonEl = document.getElementById('gameOverReason');
+    const scoreEl = document.getElementById('gameOverScore');
+    if (reasonEl) reasonEl.textContent = reason;
+    if (scoreEl) scoreEl.textContent = `Score: ${this.score.toLocaleString()}`;
+    if (overlay) overlay.classList.remove('hidden');
+  }
+
+  triggerVictory(message = 'Mission Accomplished!') {
+    this.state = 'VICTORY';
+    if (window.soundFX) window.soundFX.victory();
+    const overlay = document.getElementById('victoryOverlay');
+    const msgEl = document.getElementById('victoryMessage');
+    const scoreEl = document.getElementById('victoryScore');
+    if (msgEl) msgEl.textContent = message;
+    if (scoreEl) scoreEl.textContent = `Final Score: ${this.score.toLocaleString()}`;
+    if (overlay) overlay.classList.remove('hidden');
+
+    // Save high score
+    if (this.gameId && window.hub) {
+      window.hub.recordScore(this.gameId, this.score);
+    }
+  }
+
+  // To be implemented by child game classes
+  update(dt) {}
+  render(ctx) {}
+  reset() {}
+}
+
+window.GameEngine = GameEngine;
+
+</script>
+  <script>
+// js/games/thor-hammer.js
+/**
+ * thor-hammer.js
+ * MJÖLNIR RETURN — CLEAN CINEMATIC SUPERHERO GAMEPLAY
+ * 
+ * Progression:
+ *   TRAITORS HOLD CIVILIANS AS SHIELDS (Stage 1: SHIELDS_ACTIVE)
+ *        ↓
+ *   SOLVE BUG VIA DISCREET CONTROL (Stage 2: REPAIRING)
+ *        ↓
+ *   CELESTIAL THUNDER EVACUATES CIVILIANS (Stage 3: THUNDER_SEQUENCE)
+ *        ↓
+ *   TRAITORS EXPOSED & TARGET-LOCKED (Stage 4: TRAITORS_EXPOSED)
+ *        ↓
+ *   THOR UNLEASHES MJÖLNIR (Stage 5: COMBAT)
+ *        ↓
+ *   ALL TRAITORS PURGED → REALM SECURED (Stage 6: VICTORY)
+ */
+
+class ThorHammerGame extends GameEngine {
+  constructor() {
+    super('gameCanvas');
+    this.gameId = 'thorhammer';
+    this.bgColor = '#03050a';
+
+    // Offscreen illumination mask canvas for dynamic 2D lighting
+    try {
+      if (typeof document !== 'undefined' && document.createElement) {
+        this.lightCanvas = document.createElement('canvas');
+        this.lightCanvas.width = window.innerWidth;
+        this.lightCanvas.height = window.innerHeight;
+        this.lightCtx = this.lightCanvas.getContext('2d');
+      }
+    } catch (e) {
+      this.lightCanvas = null;
+      this.lightCtx = null;
+    }
+
+    // Atmospheric stormy rain mist
+    this.ambientStorm = [];
+    for (let i = 0; i < 40; i++) {
+      this.ambientStorm.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        speedX: -60 - Math.random() * 30,
+        speedY: 160 + Math.random() * 80,
+        len: Math.random() * 14 + 6,
+        alpha: Math.random() * 0.25 + 0.1
+      });
+    }
+
+    // Cinematic Asgardian Battlefield Background Image
+    this.bgImg = new Image();
+    this.bgImg.src = 'assets/asgard_battlefield.jpg';
+
+    // Realistic Thor character image asset
+    this.thorImg = new Image();
+    this.thorImg.src = 'assets/thor.png';
+
+    // Generated High-Fidelity Villain Character Assets
+    this.traitorImages = [
+      new Image(),
+      new Image(),
+      new Image()
+    ];
+    this.traitorImages[0].src = 'assets/traitor1.png';
+    this.traitorImages[1].src = 'assets/traitor2.png';
+    this.traitorImages[2].src = 'assets/traitor3.png';
+
+    // Realistic Asgardian Civilian character assets
+    this.civilianImages = [
+      new Image(),
+      new Image(),
+      new Image()
+    ];
+    this.civilianImages[0].src = 'assets/civilian1.png';
+    this.civilianImages[1].src = 'assets/civilian2.png';
+    this.civilianImages[2].src = 'assets/civilian3.png';
+
+    // High-Fidelity Metallic Uru Mjölnir Hammer Sprite
+    this.mjolnirImg = new Image();
+    this.mjolnirImg.src = 'assets/mjolnir_highres.png';
+
+    this.activeStrikes = [];
+    this.groundY = window.innerHeight * 0.82;
+
+    this.reset();
+  }
+
+  onResize() {
+    if (this.lightCanvas) {
+      this.lightCanvas.width = this.vWidth;
+      this.lightCanvas.height = this.vHeight;
+    }
+    this.groundY = this.vHeight * 0.82;
+    this.entityScale = Math.min(1.0, Math.max(0.48, this.vWidth / 1280));
+
+    // Reposition Thor if initialized
+    if (this.thor) {
+      this.thor.width = 300 * this.entityScale;
+      this.thor.height = 345 * this.entityScale;
+      this.thor.x = Math.max(this.thor.width * 0.55, this.vWidth * 0.16);
+      this.thor.y = this.groundY;
+      this.thor.handX = this.thor.x + 65 * this.entityScale;
+      this.thor.handY = this.groundY - 150 * this.entityScale;
+    }
+
+    if (this.hammer && this.hammer.state === 'IDLE' && this.thor) {
+      this.hammer.x = this.thor.handX;
+      this.hammer.y = this.thor.handY;
+      this.hammer.prevX = this.thor.handX;
+      this.hammer.prevY = this.thor.handY;
+    }
+
+    // Reposition Traitors and Civilians proportionally with spacing
+    if (this.traitors) {
+      const basePositions = [0.48, 0.68, 0.86];
+      this.traitors.forEach((t, i) => {
+        t.w = (i === 2 ? 220 : 195) * this.entityScale;
+        t.h = (i === 2 ? 265 : 245) * this.entityScale;
+        t.r = (i === 2 ? 58 : 52) * this.entityScale;
+
+        const targetX = this.vWidth * basePositions[i];
+        const maxX = this.vWidth - t.w * 0.55;
+        const minX = (this.thor ? this.thor.x + this.thor.width * 0.6 : 100) + i * (t.w * 0.85);
+        t.x = Math.max(minX, Math.min(maxX, targetX));
+        t.y = this.groundY;
+      });
+    }
+
+    if (this.civilians && this.traitors) {
+      this.civilians.forEach((civ, i) => {
+        civ.r = 36 * this.entityScale;
+        civ.x = this.traitors[i].x;
+        if (!civ.rescued && !civ.evacuating) {
+          civ.y = this.groundY - 15 * this.entityScale;
+        }
+      });
+    }
+  }
+
+  playSound(name) {
+    try {
+      if (window.soundFX && typeof window.soundFX[name] === 'function') {
+        window.soundFX[name]();
+      }
+    } catch (e) {}
+  }
+
+  showToast(message, duration = 1400) {
+    const toast = document.getElementById('cinematicToast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(this._toastTimeout);
+    this._toastTimeout = setTimeout(() => {
+      toast.classList.remove('show');
+    }, duration);
+  }
+
+  // ===========================================================================
+  // GAME INITIALIZATION & DETERMINISTIC RESTART
+  // ===========================================================================
+  reset() {
+    this.state = 'PLAYING';
+    this.powerLocked = true;
+    this.powerUnlocked = false;
+    this.civiliansRescued = false;
+    this.intrudersDefeated = false;
+    this.progressionState = 'powerLocked';
+    this.missionState = 'SHIELDS_ACTIVE';
+    this.terminalOpen = false;
+    this.bugSolved = false;
+
+    this.groundY = this.vHeight * 0.82;
+
+    // 1. DOMINANT, ENLARGED THOR (Massive Cinematic Superhero Scale)
+    this.thor = {
+      x: this.vWidth * 0.16,
+      y: this.groundY,
+      width: 300,
+      height: 345,
+      handX: this.vWidth * 0.16 + 70,
+      handY: this.groundY - 155,
+      hp: 100,
+      maxHp: 100
+    };
+
+    // 2. MJÖLNIR HAMMER (Locked until Stage 4/5)
+    this.hammer = {
+      state: 'IDLE',
+      x: this.thor.handX,
+      y: this.thor.handY,
+      prevX: this.thor.handX,
+      prevY: this.thor.handY,
+      vx: 0,
+      vy: 0,
+      speed: 0,
+      maxRange: this.vWidth * 1.2,
+      distanceTraveled: 0,
+      radius: 28,
+      rotation: 0
+    };
+
+    this.power = 0;
+    this.isCharging = false;
+    this.aimAngle = 0;
+    this.lightningTimer = 0;
+    this.thunderTimer = 0;
+
+    this.particles = [];
+    this.activeStrikes = [];
+
+    // 3. DISTINCT ASGARDIAN TRAITORS (Enlarged Menacing Warriors)
+    this.traitors = [
+      {
+        id: 't1',
+        name: 'Cyber Vanguard',
+        x: this.vWidth * 0.50,
+        y: this.groundY,
+        w: 195,
+        h: 245,
+        r: 52,
+        hp: 1,
+        maxHp: 1,
+        eliminated: false,
+        imgIdx: 0,
+        shieldCivId: 'civ1',
+        vulnerable: false,
+        fade: 1.0,
+        hitTimer: 0
+      },
+      {
+        id: 't2',
+        name: 'Shadow Operative',
+        x: this.vWidth * 0.69,
+        y: this.groundY,
+        w: 195,
+        h: 245,
+        r: 52,
+        hp: 1,
+        maxHp: 1,
+        eliminated: false,
+        imgIdx: 1,
+        shieldCivId: 'civ2',
+        vulnerable: false,
+        fade: 1.0,
+        hitTimer: 0
+      },
+      {
+        id: 't3',
+        name: 'Dread Warlord',
+        x: this.vWidth * 0.86,
+        y: this.groundY,
+        w: 220,
+        h: 265,
+        r: 58,
+        hp: 1,
+        maxHp: 1,
+        eliminated: false,
+        imgIdx: 2,
+        shieldCivId: 'civ3',
+        vulnerable: false,
+        fade: 1.0,
+        hitTimer: 0
+      }
+    ];
+
+    // 4. CAPTURED CIVILIANS HELD DIRECTLY IN FRONT AS HUMAN SHIELDS (Enlarged)
+    this.civilians = [
+      {
+        id: 'civ1',
+        name: 'Lady Sigrid',
+        x: this.vWidth * 0.50,
+        y: this.groundY - 15,
+        r: 36,
+        tunicColor: '#1e824c',
+        hairColor: '#5c3a21',
+        fade: 1.0,
+        rescued: false,
+        heldByTraitorId: 't1',
+        evacuating: false,
+        evacProgress: 0
+      },
+      {
+        id: 'civ2',
+        name: 'Sage Harek',
+        x: this.vWidth * 0.69,
+        y: this.groundY - 15,
+        r: 36,
+        tunicColor: '#2980b9',
+        hairColor: '#d35400',
+        fade: 1.0,
+        rescued: false,
+        heldByTraitorId: 't2',
+        evacuating: false,
+        evacProgress: 0
+      },
+      {
+        id: 'civ3',
+        name: 'Villager Bryn',
+        x: this.vWidth * 0.86,
+        y: this.groundY - 15,
+        r: 36,
+        tunicColor: '#8e44ad',
+        hairColor: '#f39c12',
+        fade: 1.0,
+        rescued: false,
+        heldByTraitorId: 't3',
+        evacuating: false,
+        evacProgress: 0
+      }
+    ];
+
+    // Initial aim towards first enemy position
+    const dx = this.traitors[0].x - this.thor.handX;
+    const dy = this.traitors[0].y - 80 - this.thor.handY;
+    this.aimAngle = Math.atan2(dy, dx);
+
+    this.updateHUD();
+  }
+
+  // ===========================================================================
+  // DEBUG TERMINAL INTERACTION
+  // ===========================================================================
+  openDebugTerminal() {
+    if (this.missionState !== 'SHIELDS_ACTIVE') return;
+    this.terminalOpen = true;
+    const overlay = document.getElementById('debugTerminalOverlay');
+    if (overlay) overlay.classList.remove('hidden');
+    this.playSound('click');
+  }
+
+  closeDebugTerminal() {
+    this.terminalOpen = false;
+    const overlay = document.getElementById('debugTerminalOverlay');
+    if (overlay) overlay.classList.add('hidden');
+  }
+
+  // ===========================================================================
+  // STAGE 2 — SOLVE THE BUG & UNLOCK THUNDER
+  // ===========================================================================
+  solveCodingBug() {
+    if (this.bugSolved) return;
+
+    this.bugSolved = true;
+    this.powerLocked = false;
+    this.powerUnlocked = true;
+    this.progressionState = 'powerUnlocked';
+    this.missionState = 'REPAIRING';
+
+    this.playSound('powerup');
+    this.shake(12, 0.35);
+    this.showToast('⚡ THUNDER UNLOCKED');
+
+    // Cinematic burst of electricity around Thor
+    this.spawnLightningStrike(this.thor.x, this.thor.y - 120);
+    this.spawnImpactParticles(this.thor.x, this.thor.y - 80, '#00f0ff', 24);
+    this.spawnImpactParticles(this.thor.x, this.thor.y - 80, '#ffd200', 20);
+
+    // Golden & Cyan celebration burst
+    for (let i = 0; i < 32; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = Math.random() * 220 + 60;
+      this.spawnParticle(
+        this.thor.x, this.thor.y - 80,
+        Math.cos(ang) * spd, Math.sin(ang) * spd,
+        Math.random() > 0.5 ? '#ffd200' : '#00f0ff',
+        Math.random() * 4 + 2, 0.6
+      );
+    }
+
+    this.updateHUD();
+
+    // Automatically initiate the civilian rescue thunder sequence after power restoration burst
+    setTimeout(() => {
+      this.startThunderSequence();
+    }, 750);
+  }
+
+  // ===========================================================================
+  // STAGE 3 — CELESTIAL THUNDER & CIVILIAN EVACUATION
+  // ===========================================================================
+  startThunderSequence() {
+    if (this.civiliansRescued) return;
+
+    this.missionState = 'THUNDER_SEQUENCE';
+    this.thunderTimer = 0;
+    this.playSound('thunder');
+    this.shake(16, 0.5);
+    this.showToast('⚡ RESCUING CIVILIANS...');
+
+    // Initial massive lightning strikes over captured civilians
+    this.civilians.forEach(civ => {
+      this.spawnLightningStrike(civ.x, civ.y);
+      civ.evacuating = true;
+    });
+
+    this.spawnLightningStrike(this.thor.x, this.thor.y - 100);
+    this.updateHUD();
+  }
+
+  // ===========================================================================
+  // STAGE 4 — CIVILIANS RESCUED & INTRUDERS EXPOSED
+  // ===========================================================================
+  startTraitorExposure() {
+    this.civiliansRescued = true;
+    this.progressionState = 'civiliansRescued';
+    this.missionState = 'TRAITORS_EXPOSED';
+    this.playSound('powerup');
+    this.shake(8, 0.25);
+    this.showToast('CIVILIANS SAFE! SMASH INTRUDERS!');
+
+    this.traitors.forEach(t => {
+      t.vulnerable = true;
+    });
+
+    this.updateHUD();
+
+    // Unlock combat after short exposure lock-on transition
+    setTimeout(() => {
+      if (this.missionState === 'TRAITORS_EXPOSED') {
+        this.missionState = 'COMBAT';
+        this.updateHUD();
+      }
+    }, 700);
+  }
+
+  // ===========================================================================
+  // LIGHTNING GENERATION
+  // ===========================================================================
+  spawnLightningStrike(x, y) {
+    const segments = [];
+    const startX = x + (Math.random() - 0.5) * 60;
+    const startY = -20;
+
+    segments.push({ x: startX, y: startY });
+    let currX = startX;
+    let currY = startY;
+    const steps = 10;
+    const dy = (y - startY) / steps;
+
+    for (let i = 1; i < steps; i++) {
+      currY += dy;
+      currX += (x - currX) * 0.25 + (Math.random() - 0.5) * 55;
+      segments.push({ x: currX, y: currY });
+    }
+    segments.push({ x: x, y: y });
+
+    // Procedural side branches
+    const branches = [];
+    for (let i = 2; i < steps - 1; i += 2) {
+      const bSeg = [];
+      let bx = segments[i].x;
+      let by = segments[i].y;
+      const branchDir = Math.random() > 0.5 ? 1 : -1;
+      for (let j = 0; j < 3; j++) {
+        bx += (Math.random() * 30 + 15) * branchDir;
+        by += Math.random() * 25 + 12;
+        bSeg.push({ x: bx, y: by });
+      }
+      branches.push({ from: segments[i], path: bSeg });
+    }
+
+    this.activeStrikes.push({
+      x: x,
+      y: y,
+      segments: segments,
+      branches: branches,
+      timer: 0.4,
+      maxTimer: 0.4
+    });
+
+    // Impact sparks on ground
+    this.spawnImpactParticles(x, y, '#00f0ff', 16);
+    this.spawnImpactParticles(x, y, '#ffffff', 10);
+  }
+
+  spawnImpactParticles(x, y, color, count = 16) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = Math.random() * 240 + 40;
+      this.spawnParticle(
+        x, y,
+        Math.cos(ang) * spd, Math.sin(ang) * spd,
+        color, Math.random() * 4 + 2, 0.4
+      );
+    }
+  }
+
+  // ===========================================================================
+  // GAME UPDATE LOOP
+  // ===========================================================================
+  update(dt) {
+    if (this.state !== 'PLAYING') return;
+
+    this.lightningTimer += dt;
+
+    // Atmospheric mist animation
+    for (const drop of this.ambientStorm) {
+      drop.x += drop.speedX * dt;
+      drop.y += drop.speedY * dt;
+      if (drop.y > this.vHeight) {
+        drop.y = -10;
+        drop.x = Math.random() * this.vWidth + 100;
+      }
+      if (drop.x < 0) {
+        drop.x = this.vWidth;
+      }
+    }
+
+    // Active lightning strikes decay
+    for (let i = this.activeStrikes.length - 1; i >= 0; i--) {
+      this.activeStrikes[i].timer -= dt;
+      if (this.activeStrikes[i].timer <= 0) {
+        this.activeStrikes.splice(i, 1);
+      }
+    }
+
+    // Traitors hit feedback decay
+    for (const t of this.traitors) {
+      if (t.hitTimer > 0) t.hitTimer -= dt;
+      if (t.eliminated && t.fade > 0) {
+        t.fade = Math.max(0, t.fade - dt * 2.5);
+      }
+    }
+
+    // =========================================================================
+    // THUNDER & EVACUATION UPDATE
+    // =========================================================================
+    if (this.missionState === 'THUNDER_SEQUENCE') {
+      this.thunderTimer += dt;
+
+      // Intermittent lightning strikes during evacuation
+      if (Math.random() < dt * 4.5) {
+        const randX = this.vWidth * (0.35 + Math.random() * 0.55);
+        this.spawnLightningStrike(randX, this.groundY);
+        this.shake(5, 0.15);
+      }
+
+      // Evacuate civilians
+      let allEvacuated = true;
+      for (const civ of this.civilians) {
+        if (!civ.rescued) {
+          allEvacuated = false;
+          civ.evacProgress = Math.min(1.0, civ.evacProgress + dt * 0.85);
+
+          // Float upward into teleportation vortex
+          civ.y -= dt * 45;
+          civ.fade = Math.max(0, 1.0 - civ.evacProgress);
+
+          // Ascending lightning & teleportation particles
+          if (Math.random() < 0.6) {
+            this.spawnParticle(
+              civ.x + (Math.random() - 0.5) * 30,
+              civ.y + (Math.random() - 0.5) * 30,
+              (Math.random() - 0.5) * 40,
+              -Math.random() * 120 - 40,
+              Math.random() > 0.4 ? '#00f0ff' : '#00ff88',
+              Math.random() * 3 + 2,
+              0.5
+            );
+          }
+
+          if (civ.evacProgress >= 1.0) {
+            civ.rescued = true;
+            civ.fade = 0;
+            this.spawnImpactParticles(civ.x, civ.y, '#00ff88', 20);
+            this.spawnImpactParticles(civ.x, civ.y, '#00f0ff', 15);
+            this.playSound('collect');
+            this.updateHUD();
+          }
+        }
+      }
+
+      // Once all civilians are safely evacuated and thunder duration satisfied
+      if (allEvacuated && this.thunderTimer >= 2.0) {
+        this.startTraitorExposure();
+      }
+    }
+
+    // Input & Mjölnir combat
+    this.updateInput(dt);
+    this.updateHammer(dt);
+    this.checkCombatCollisions(dt);
+    this.updateHUD();
+
+    // Check Victory Condition: All intruders eliminated and hammer caught
+    const allEliminated = this.traitors.every(t => t.eliminated);
+    if (allEliminated && this.hammer.state === 'IDLE' && (this.missionState === 'COMBAT' || this.progressionState === 'civiliansRescued')) {
+      this.intrudersDefeated = true;
+      this.progressionState = 'intrudersDefeated';
+      this.missionState = 'VICTORY';
+      this.playSound('victory');
+      this.triggerVictory('All intruders defeated with divine thunder! All civilians rescued.');
+    }
+  }
+
+  // ===========================================================================
+  // INPUT & ATTACK HANDLING
+  // Strictly locked until Stage 4 (civiliansRescued & COMBAT)
+  // ===========================================================================
+  updateInput(dt) {
+    if (this.terminalOpen) return;
+
+    // 1. Aim Angle Calculation
+    if (this.pointer && (this.pointer.x > 0 || this.pointer.y > 0)) {
+      const dx = Math.max(40, this.pointer.x - this.thor.handX);
+      const dy = this.pointer.y - this.thor.handY;
+      this.aimAngle = Math.atan2(dy, dx);
+    }
+
+    // 2. Reject Hammer Attack if civilians not rescued or not in COMBAT stage
+    if (!this.civiliansRescued || this.missionState !== 'COMBAT') {
+      this.isCharging = false;
+      this.power = 0;
+      return;
+    }
+
+    // 3. Hammer Combat Throw (Charge & Release)
+    if (this.hammer.state === 'IDLE') {
+      if (this.pointer.isDown) {
+        this.isCharging = true;
+        this.power = Math.min(1.0, this.power + dt * 1.8);
+      } else if (this.isCharging && (this.pointer.justReleased || !this.pointer.isDown)) {
+        this.throwHammerAtTarget();
+      }
+    }
+  }
+
+  throwHammerAtTarget() {
+    if (this.hammer.state !== 'IDLE' || !this.civiliansRescued || this.missionState !== 'COMBAT') return;
+
+    this.isCharging = false;
+    this.hammer.state = 'THROWN';
+    this.hammer.prevX = this.hammer.x;
+    this.hammer.prevY = this.hammer.y;
+    this.hammer.distanceTraveled = 0;
+
+    const speed = 1200 + (this.power * 500);
+    this.hammer.maxRange = 1400;
+
+    this.hammer.vx = Math.cos(this.aimAngle) * speed;
+    this.hammer.vy = Math.sin(this.aimAngle) * speed;
+
+    this.shake(5, 0.18);
+    this.playSound('thwip');
+
+    // Electric burst on throw
+    for (let i = 0; i < 14; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      this.spawnParticle(
+        this.hammer.x, this.hammer.y,
+        Math.cos(ang) * 140, Math.sin(ang) * 140,
+        '#00f0ff', Math.random() * 3 + 2, 0.35
+      );
+    }
+
+    this.power = 0;
+  }
+
+  // ===========================================================================
+  // MJÖLNIR FLIGHT & RETURN
+  // ===========================================================================
+  updateHammer(dt) {
+    if (this.hammer.state === 'IDLE') {
+      this.hammer.x = this.thor.handX;
+      this.hammer.y = this.thor.handY + Math.sin(this.lightningTimer * 4) * 4;
+      this.hammer.prevX = this.hammer.x;
+      this.hammer.prevY = this.hammer.y;
+      this.hammer.rotation = 0;
+
+    } else if (this.hammer.state === 'THROWN') {
+      const stepDist = Math.hypot(this.hammer.vx, this.hammer.vy) * dt;
+      this.hammer.prevX = this.hammer.x;
+      this.hammer.prevY = this.hammer.y;
+
+      this.hammer.x += this.hammer.vx * dt;
+      this.hammer.y += this.hammer.vy * dt;
+      this.hammer.distanceTraveled += stepDist;
+      this.hammer.rotation += dt * 32;
+
+      // Arena boundary bounces
+      if (this.hammer.y <= 30 && this.hammer.vy < 0) {
+        this.hammer.y = 30;
+        this.hammer.vy = -this.hammer.vy;
+        this.shake(3, 0.1);
+        this.playSound('shieldBounce');
+      } else if (this.hammer.y >= this.groundY - 10 && this.hammer.vy > 0) {
+        this.hammer.y = this.groundY - 10;
+        this.hammer.vy = -this.hammer.vy;
+        this.shake(3, 0.1);
+        this.playSound('hit');
+      }
+
+      // Electric spark trail
+      this.spawnParticle(
+        this.hammer.x + (Math.random() - 0.5) * 14,
+        this.hammer.y + (Math.random() - 0.5) * 14,
+        -this.hammer.vx * 0.08 + (Math.random() - 0.5) * 30,
+        -this.hammer.vy * 0.08 + (Math.random() - 0.5) * 30,
+        '#00f0ff', Math.random() * 4 + 2, 0.3
+      );
+
+      if (this.hammer.x >= this.vWidth - 20 || this.hammer.x <= 0 || this.hammer.distanceTraveled >= this.hammer.maxRange) {
+        this.startReturning();
+      }
+
+    } else if (this.hammer.state === 'RETURNING') {
+      this.hammer.prevX = this.hammer.x;
+      this.hammer.prevY = this.hammer.y;
+
+      const dx = this.thor.handX - this.hammer.x;
+      const dy = this.thor.handY - this.hammer.y;
+      const dist = Math.hypot(dx, dy);
+
+      this.hammer.rotation -= dt * 32;
+
+      const returnSpeed = 1300;
+      const step = returnSpeed * dt;
+
+      const targetVx = (dx / dist) * returnSpeed;
+      const targetVy = (dy / dist) * returnSpeed;
+
+      const blend = Math.min(1.0, dt * 18);
+      this.hammer.vx += (targetVx - this.hammer.vx) * blend;
+      this.hammer.vy += (targetVy - this.hammer.vy) * blend;
+
+      this.hammer.x += this.hammer.vx * dt;
+      this.hammer.y += this.hammer.vy * dt;
+
+      // Catch Condition
+      if (dist < 46 || dist <= step * 1.5) {
+        this.hammer.state = 'IDLE';
+        this.hammer.x = this.thor.handX;
+        this.hammer.y = this.thor.handY;
+        this.hammer.prevX = this.thor.handX;
+        this.hammer.prevY = this.thor.handY;
+        this.hammer.vx = 0;
+        this.hammer.vy = 0;
+        this.shake(6, 0.2);
+        this.playSound('thunder');
+
+        for (let i = 0; i < 22; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 160 + 60;
+          this.spawnParticle(
+            this.hammer.x, this.hammer.y,
+            Math.cos(ang) * spd, Math.sin(ang) * spd,
+            '#ffd200', Math.random() * 4 + 2, 0.35
+          );
+        }
+      } else {
+        this.spawnParticle(
+          this.hammer.x + (Math.random() - 0.5) * 14,
+          this.hammer.y + (Math.random() - 0.5) * 14,
+          (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20,
+          '#ffd200', Math.random() * 4 + 2, 0.25
+        );
+      }
+    }
+  }
+
+  startReturning() {
+    if (this.hammer.state === 'RETURNING') return;
+    this.hammer.state = 'RETURNING';
+    this.shake(4, 0.15);
+    this.playSound('thunder');
+  }
+
+  distToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    const projX = x1 + t * dx;
+    const projY = y1 + t * dy;
+    return Math.hypot(px - projX, py - projY);
+  }
+
+  // ===========================================================================
+  // COMBAT COLLISION HANDLING
+  // ===========================================================================
+  checkCombatCollisions(dt) {
+    if (this.hammer.state === 'IDLE' || this.missionState !== 'COMBAT') return;
+
+    const x1 = this.hammer.prevX || this.hammer.x;
+    const y1 = this.hammer.prevY || this.hammer.y;
+    const x2 = this.hammer.x;
+    const y2 = this.hammer.y;
+
+    for (const t of this.traitors) {
+      if (t.eliminated || t.hitTimer > 0) continue;
+
+      const traitorCenterY = t.y - t.h * 0.5;
+      const dist = this.distToSegment(t.x, traitorCenterY, x1, y1, x2, y2);
+
+      if (dist < this.hammer.radius + t.r) {
+        t.hp -= 1;
+        t.hitTimer = 0.3;
+
+        this.playSound('hit');
+        this.shake(10, 0.25);
+        this.spawnImpactParticles(t.x, traitorCenterY, '#ff1744', 24);
+        this.spawnImpactParticles(t.x, traitorCenterY, '#00f0ff', 18);
+
+        if (t.hp <= 0) {
+          t.eliminated = true;
+
+          // Ground lightning impact on elimination
+          this.spawnLightningStrike(t.x, this.groundY);
+
+          // Disintegration particle blast
+          for (let i = 0; i < 30; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = Math.random() * 240 + 60;
+            this.spawnParticle(
+              t.x, traitorCenterY,
+              Math.cos(ang) * spd, Math.sin(ang) * spd,
+              Math.random() > 0.5 ? '#ff1744' : '#00f0ff',
+              Math.random() * 4 + 2, 0.55
+            );
+          }
+        }
+
+        this.startReturning();
+        this.updateHUD();
+        break;
+      }
+    }
+  }
+
+  // ===========================================================================
+  // HUD UPDATES — DISCREET MINIMAL CONTROLS
+  // ===========================================================================
+  updateHUD() {
+    const primaryBtn = document.getElementById('primaryActionBtn');
+
+    if (primaryBtn) {
+      if (this.progressionState === 'powerLocked' || this.missionState === 'SHIELDS_ACTIVE') {
+        primaryBtn.className = 'cinematic-action-btn solve-mode';
+        primaryBtn.disabled = false;
+        primaryBtn.innerHTML = '<span>🛠️ DEBUG CODE</span>';
+
+      } else if (this.progressionState === 'powerUnlocked' && this.missionState === 'REPAIRING') {
+        primaryBtn.className = 'cinematic-action-btn solve-mode';
+        primaryBtn.disabled = false;
+        primaryBtn.innerHTML = '<span>⚡ CALL THUNDER</span>';
+
+      } else if (this.missionState === 'THUNDER_SEQUENCE') {
+        primaryBtn.className = 'cinematic-action-btn';
+        primaryBtn.disabled = true;
+        primaryBtn.innerHTML = '<span>⚡ EVACUATING...</span>';
+
+      } else if (this.missionState === 'TRAITORS_EXPOSED') {
+        primaryBtn.className = 'cinematic-action-btn combat-mode';
+        primaryBtn.disabled = true;
+        primaryBtn.innerHTML = '<span>🎯 TARGETING...</span>';
+
+      } else if (this.progressionState === 'civiliansRescued' || this.missionState === 'COMBAT') {
+        primaryBtn.className = 'cinematic-action-btn combat-mode';
+        primaryBtn.disabled = false;
+        primaryBtn.innerHTML = '<span>🔨 THROW MJÖLNIR</span>';
+
+      } else if (this.progressionState === 'intrudersDefeated' || this.missionState === 'VICTORY') {
+        primaryBtn.className = 'cinematic-action-btn';
+        primaryBtn.disabled = true;
+        primaryBtn.innerHTML = '<span>✓ REALM SECURED</span>';
+      }
+    }
+  }
+
+  // ===========================================================================
+  // CINEMATIC GRAPHICS RENDERING
+  // ===========================================================================
+  render(ctx) {
+    // 1. ASGARDIAN BATTLEFIELD BACKGROUND
+    if (this.bgImg && this.bgImg.complete && this.bgImg.naturalWidth > 0) {
+      const imgAspect = this.bgImg.naturalWidth / this.bgImg.naturalHeight;
+      const canvasAspect = this.vWidth / this.vHeight;
+      let drawW = this.vWidth;
+      let drawH = this.vHeight;
+      let drawX = 0;
+      let drawY = 0;
+
+      if (canvasAspect > imgAspect) {
+        drawH = this.vWidth / imgAspect;
+        drawY = (this.vHeight - drawH) / 2;
+      } else {
+        drawW = this.vHeight * imgAspect;
+        drawX = (this.vWidth - drawW) / 2;
+      }
+
+      ctx.drawImage(this.bgImg, drawX, drawY, drawW, drawH);
+
+      // Atmospheric ground fog blending character feet with fractured bedrock
+      const groundFog = ctx.createLinearGradient(0, this.groundY - 60, 0, this.vHeight);
+      groundFog.addColorStop(0, 'rgba(4, 7, 16, 0)');
+      groundFog.addColorStop(0.5, 'rgba(4, 7, 16, 0.28)');
+      groundFog.addColorStop(1, 'rgba(2, 4, 10, 0.65)');
+      ctx.fillStyle = groundFog;
+      ctx.fillRect(0, this.groundY - 60, this.vWidth, this.vHeight - (this.groundY - 60));
+
+    } else {
+      // Fallback procedural sky gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, this.groundY);
+      skyGrad.addColorStop(0, '#020409');
+      skyGrad.addColorStop(0.5, '#060d1d');
+      skyGrad.addColorStop(1, '#040816');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, this.vWidth, this.vHeight);
+    }
+
+    // Glowing subtle Bifrost ground fissures
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = '#00f0ff';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(this.vWidth * 0.1, this.groundY + 12);
+    ctx.lineTo(this.vWidth * 0.38, this.groundY + 18);
+    ctx.lineTo(this.vWidth * 0.45, this.groundY + 10);
+    ctx.lineTo(this.vWidth * 0.72, this.groundY + 22);
+    ctx.lineTo(this.vWidth * 0.95, this.groundY + 14);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. AMBIENT STORM WEATHER
+    ctx.save();
+    ctx.strokeStyle = 'rgba(160, 220, 255, 0.22)';
+    ctx.lineWidth = 1;
+    for (const drop of this.ambientStorm) {
+      ctx.beginPath();
+      ctx.moveTo(drop.x, drop.y);
+      ctx.lineTo(drop.x + (drop.speedX * 0.04), drop.y + (drop.speedY * 0.04));
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. DYNAMIC 2D LIGHTING & STORM ATMOSPHERE
+    this.renderDynamicLighting(ctx);
+
+    // 4. DRAW DOMINANT THOR (1.65× scale)
+    this.drawThor(ctx);
+
+    // 5. DRAW ASGARDIAN TRAITORS (Seamlessly blended, zero square border boxes)
+    this.drawTraitors(ctx);
+
+    // 6. DRAW CAPTURED CIVILIANS (In front as shields, zero text clutter)
+    this.drawCivilians(ctx);
+
+    // 7. ACTIVE LIGHTNING STRIKES
+    this.renderLightningStrikes(ctx);
+
+    // 8. AIMING RETICLE & TARGET LOCK HUD
+    this.renderTargetingHUD(ctx);
+
+    // 9. MJÖLNIR HAMMER
+    this.drawMjolnir(ctx);
+  }
+
+  // ===========================================================================
+  // THOR HERO RENDERING (1.65× Former Size — Strong Dominant Presence)
+  // ===========================================================================
+  drawThor(ctx) {
+    ctx.save();
+    ctx.translate(this.thor.x, this.thor.y);
+
+    const bob = Math.sin(this.lightningTimer * 3.5) * 2;
+    const drawW = this.thor.width;
+    const drawH = this.thor.height;
+    const drawX = -drawW / 2;
+    const drawY = -drawH + 12 + bob;
+
+    // Ground contact shadow (Enlarged)
+    ctx.save();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 95, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (this.thorImg && this.thorImg.complete && this.thorImg.naturalWidth > 0) {
+      // Atmospheric lightning aura when charging or calling thunder
+      if (this.isCharging || this.missionState === 'THUNDER_SEQUENCE') {
+        ctx.save();
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 28;
+        ctx.drawImage(this.thorImg, drawX, drawY, drawW, drawH);
+        ctx.restore();
+
+        // Cyan electric arcs crackling around Thor's armor
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 10;
+        const arcY = drawY + drawH * 0.42;
+        ctx.beginPath();
+        ctx.moveTo(-20 + (Math.random() - 0.5) * 16, arcY);
+        ctx.lineTo(20 + (Math.random() - 0.5) * 16, arcY + (Math.random() - 0.5) * 16);
+        ctx.stroke();
+      } else {
+        ctx.drawImage(this.thorImg, drawX, drawY, drawW, drawH);
+      }
+
+      // Glowing electric blue eyes
+      const eyeY = drawY + drawH * 0.13;
+      ctx.fillStyle = '#00f0ff';
+      ctx.shadowColor = '#00f0ff';
+      ctx.shadowBlur = 12;
+      ctx.fillRect(-6, eyeY, 4, 3);
+      ctx.fillRect(6, eyeY, 4, 3);
+
+    } else {
+      ctx.fillStyle = '#b80d0d';
+      ctx.fillRect(-35, drawY + 30, 70, 160);
+      ctx.fillStyle = '#34455e';
+      ctx.fillRect(-28, drawY + 20, 56, 120);
+      ctx.fillStyle = '#ffe0b2';
+      ctx.beginPath();
+      ctx.arc(0, drawY + 20, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // Helper to remove black image background so traitor artwork blends seamlessly as transparent sprites
+  getFeatheredTraitor(img, w, h) {
+    if (!img || !img.complete || img.naturalWidth === 0) return null;
+    // Transparent PNG cutouts are drawn directly with full fidelity
+    if (img.src && img.src.includes('.png')) {
+      return img;
+    }
+    if (!img._featheredCanvas) {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const cx = c.getContext('2d');
+      cx.drawImage(img, 0, 0);
+
+      // Chroma-key black removal to eliminate rectangular borders
+      try {
+        const imgData = cx.getImageData(0, 0, c.width, c.height);
+        const data = imgData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const maxVal = Math.max(r, g, b);
+          if (maxVal < 15) {
+            data[i + 3] = 0;
+          } else if (maxVal < 45) {
+            data[i + 3] = Math.floor(255 * ((maxVal - 15) / 30));
+          }
+        }
+        cx.putImageData(imgData, 0, 0);
+      } catch (e) {}
+
+      img._featheredCanvas = c;
+    }
+    return img._featheredCanvas || img;
+  }
+
+  // ===========================================================================
+  // ASGARDIAN TRAITORS RENDERING (SEAMLESSLY BLENDED, ZERO TEXT)
+  // ===========================================================================
+  drawTraitors(ctx) {
+    for (const t of this.traitors) {
+      if (t.fade <= 0) continue;
+
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.globalAlpha = t.fade;
+
+      const isHit = t.hitTimer > 0;
+      const bob = Math.sin(this.lightningTimer * 3 + t.x) * 2;
+      const drawX = -t.w / 2;
+      const drawY = -t.h + bob;
+
+      // Realistic soft ground contact shadow (Enlarged)
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 72, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle Crimson Vulnerability Aura when exposed in COMBAT
+      if (t.vulnerable && !t.eliminated) {
+        ctx.save();
+        const pulse = Math.sin(this.lightningTimer * 6) * 4;
+        ctx.strokeStyle = 'rgba(255, 23, 68, 0.7)';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#ff1744';
+        ctx.shadowBlur = 14 + pulse;
+        // Corner bracket reticle instead of a solid box
+        const cornerLen = 16;
+        ctx.beginPath();
+        // Top-left
+        ctx.moveTo(drawX - 2, drawY - 2 + cornerLen);
+        ctx.lineTo(drawX - 2, drawY - 2);
+        ctx.lineTo(drawX - 2 + cornerLen, drawY - 2);
+        // Top-right
+        ctx.moveTo(drawX + t.w + 2 - cornerLen, drawY - 2);
+        ctx.lineTo(drawX + t.w + 2, drawY - 2);
+        ctx.lineTo(drawX + t.w + 2, drawY - 2 + cornerLen);
+        // Bottom-left
+        ctx.moveTo(drawX - 2, drawY + t.h + 2 - cornerLen);
+        ctx.lineTo(drawX - 2, drawY + t.h + 2);
+        ctx.lineTo(drawX - 2 + cornerLen, drawY + t.h + 2);
+        // Bottom-right
+        ctx.moveTo(drawX + t.w + 2 - cornerLen, drawY + t.h + 2);
+        ctx.lineTo(drawX + t.w + 2, drawY + t.h + 2);
+        ctx.lineTo(drawX + t.w + 2, drawY + t.h + 2 - cornerLen);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Traitor Character Artwork (Transparent cutout, zero rectangular border)
+      const rawImg = this.traitorImages[t.imgIdx];
+      const featheredSprite = this.getFeatheredTraitor(rawImg, t.w, t.h);
+
+      if (featheredSprite) {
+        if (isHit) {
+          ctx.save();
+          ctx.shadowColor = '#ffffff';
+          ctx.shadowBlur = 24;
+          ctx.drawImage(featheredSprite, drawX, drawY, t.w, t.h);
+          ctx.restore();
+        } else {
+          ctx.drawImage(featheredSprite, drawX, drawY, t.w, t.h);
+        }
+      } else {
+        ctx.fillStyle = isHit ? '#ffffff' : '#111827';
+        ctx.fillRect(drawX, drawY, t.w, t.h);
+      }
+
+      // Menacing Crimson Optic Glow
+      ctx.fillStyle = '#ff1744';
+      ctx.shadowColor = '#ff1744';
+      ctx.shadowBlur = 10;
+      ctx.fillRect(-10, drawY + t.h * 0.18, 6, 4);
+      ctx.fillRect(4, drawY + t.h * 0.18, 6, 4);
+
+      ctx.restore();
+    }
+  }
+
+  // ===========================================================================
+  // CAPTURED CIVILIANS RENDERING (IN FRONT AS SHIELDS, ZERO TEXT)
+  // ===========================================================================
+  drawCivilians(ctx) {
+    for (let i = 0; i < this.civilians.length; i++) {
+      const civ = this.civilians[i];
+      if (civ.fade <= 0) continue;
+
+      ctx.save();
+      // Frightened trembling shiver while captive
+      const tremble = civ.evacuating ? 0 : (Math.sin(this.lightningTimer * 38 + civ.x) * 2.2);
+      ctx.translate(civ.x + tremble, civ.y);
+      ctx.globalAlpha = civ.fade;
+
+      const bob = Math.sin(this.lightningTimer * 4 + civ.x) * 2 + (civ.evacuating ? 0 : Math.cos(this.lightningTimer * 26) * 1.2);
+
+      // Soft ground ambient occlusion shadow (Enlarged)
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(0, 10, 52, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Bifrost Celestial Evacuation Beam (when evacuating - Enlarged)
+      if (civ.evacuating) {
+        ctx.save();
+        const beamW = 115 + Math.sin(this.lightningTimer * 20) * 16;
+        const beamGrad = ctx.createLinearGradient(0, -this.vHeight, 0, 10);
+        beamGrad.addColorStop(0, 'rgba(255, 215, 0, 0.9)');
+        beamGrad.addColorStop(0.35, 'rgba(0, 240, 255, 0.75)');
+        beamGrad.addColorStop(0.7, 'rgba(160, 220, 255, 0.45)');
+        beamGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.fillRect(-beamW / 2, -this.vHeight, beamW, this.vHeight + 10);
+
+        // Core white beam
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.fillRect(-beamW * 0.25, -this.vHeight, beamW * 0.5, this.vHeight + 10);
+
+        // Rising golden Bifrost particles
+        ctx.fillStyle = '#ffd700';
+        for (let p = 0; p < 7; p++) {
+          const py = (-((this.lightningTimer * 300 + p * 55) % (this.vHeight * 0.7)));
+          const px = Math.sin(p * 2 + this.lightningTimer * 6) * (beamW * 0.35);
+          ctx.beginPath();
+          ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Protective captive aura (Enlarged)
+      const pulse = Math.sin(this.lightningTimer * 5) * 3;
+      const haloGrad = ctx.createRadialGradient(0, -60, 12, 0, -60, civ.r + 48 + pulse);
+      if (civ.evacuating) {
+        haloGrad.addColorStop(0, 'rgba(255, 215, 0, 0.45)');
+        haloGrad.addColorStop(0.6, 'rgba(0, 240, 255, 0.3)');
+        haloGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      } else {
+        haloGrad.addColorStop(0, 'rgba(255, 23, 68, 0.32)');
+        haloGrad.addColorStop(0.6, 'rgba(255, 138, 128, 0.18)');
+        haloGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      }
+      ctx.fillStyle = haloGrad;
+      ctx.beginPath();
+      ctx.arc(0, -60, civ.r + 48 + pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Captive energy bond rings (Enlarged)
+      ctx.strokeStyle = civ.evacuating ? '#00f0ff' : 'rgba(255, 23, 68, 0.85)';
+      ctx.lineWidth = 3.2;
+      ctx.shadowColor = civ.evacuating ? '#00f0ff' : '#ff1744';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.ellipse(0, -50 + bob, civ.r + 20, 22, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // REALISTIC ASGARDIAN CIVILIAN CHARACTER SPRITE
+      const scale = this.entityScale || 1.0;
+      const cImg = this.civilianImages[i % this.civilianImages.length];
+      if (cImg && cImg.complete && cImg.naturalWidth > 0) {
+        const drawH = 185 * scale;
+        const aspect = cImg.naturalWidth / cImg.naturalHeight;
+        const drawW = drawH * aspect;
+
+        // Protective ground barrier to naturally anchor waist-up civilian sprites
+        ctx.save();
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2 * scale;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(-drawW * 0.55, -20 * scale + bob, drawW * 1.1, 24 * scale, 6 * scale);
+        } else {
+          ctx.rect(-drawW * 0.55, -20 * scale + bob, drawW * 1.1, 24 * scale);
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.drawImage(cImg, -drawW / 2, -drawH + 16 + bob, drawW, drawH);
+      } else {
+        // High-quality fallback rendering
+        ctx.fillStyle = civ.tunicColor;
+        ctx.beginPath();
+        ctx.moveTo(-16, 8 + bob);
+        ctx.lineTo(-20, -24 + bob);
+        ctx.lineTo(20, -24 + bob);
+        ctx.lineTo(16, 8 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffd200';
+        ctx.fillRect(-12, -8 + bob, 24, 4);
+        ctx.fillStyle = '#ffe0b2';
+        ctx.beginPath();
+        ctx.arc(0, -36 + bob, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  // ===========================================================================
+  // DYNAMIC 2D ILLUMINATION MASK
+  // ===========================================================================
+  // ===========================================================================
+  // DYNAMIC 2D ILLUMINATION & CELESTIAL ATMOSPHERE
+  // ===========================================================================
+  renderDynamicLighting(ctx) {
+    // 1. Celestial Thunder Flash during evacuation sequence
+    if (this.missionState === 'THUNDER_SEQUENCE') {
+      const flashAlpha = 0.18 + Math.sin(this.lightningTimer * 16) * 0.14;
+      ctx.save();
+      ctx.fillStyle = `rgba(180, 230, 255, ${flashAlpha})`;
+      ctx.fillRect(0, 0, this.vWidth, this.vHeight);
+      ctx.restore();
+    } else if (this.activeStrikes.length > 0) {
+      // Flash on active strikes
+      ctx.save();
+      ctx.fillStyle = 'rgba(180, 230, 255, 0.12)';
+      ctx.fillRect(0, 0, this.vWidth, this.vHeight);
+      ctx.restore();
+    }
+
+    // 2. Subtle celestial cyan ground-level atmosphere
+    ctx.save();
+    const groundAtmosphere = ctx.createLinearGradient(0, this.groundY - 60, 0, this.vHeight);
+    groundAtmosphere.addColorStop(0, 'rgba(0, 240, 255, 0)');
+    groundAtmosphere.addColorStop(0.7, 'rgba(0, 240, 255, 0.05)');
+    groundAtmosphere.addColorStop(1, 'rgba(0, 240, 255, 0.12)');
+    ctx.fillStyle = groundAtmosphere;
+    ctx.fillRect(0, this.groundY - 60, this.vWidth, this.vHeight - (this.groundY - 60));
+    ctx.restore();
+  }
+
+  // ===========================================================================
+  // LIGHTNING STRIKES RENDERING
+  // ===========================================================================
+  renderLightningStrikes(ctx) {
+    if (this.activeStrikes.length === 0) return;
+
+    ctx.save();
+    for (const strike of this.activeStrikes) {
+      const alpha = strike.timer / strike.maxTimer;
+      ctx.globalAlpha = alpha;
+
+      // Outer cyan glow
+      ctx.strokeStyle = '#00f0ff';
+      ctx.shadowColor = '#00f0ff';
+      ctx.shadowBlur = 24;
+      ctx.lineWidth = 10;
+      this.strokeBoltPath(ctx, strike.segments);
+
+      // Inner white hot core
+      ctx.strokeStyle = '#ffffff';
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 4;
+      this.strokeBoltPath(ctx, strike.segments);
+
+      // Sub-branches
+      ctx.strokeStyle = '#80d8ff';
+      ctx.lineWidth = 2.5;
+      for (const branch of strike.branches) {
+        ctx.beginPath();
+        ctx.moveTo(branch.from.x, branch.from.y);
+        for (const pt of branch.path) {
+          ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+      }
+
+      // Ground shockwave ring
+      const ringR = (1.0 - alpha) * 90 + 15;
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 3;
+      ctx.shadowBlur = 15;
+      ctx.beginPath();
+      ctx.arc(strike.x, strike.y, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  strokeBoltPath(ctx, segments) {
+    if (!segments || segments.length === 0) return;
+    ctx.beginPath();
+    ctx.moveTo(segments[0].x, segments[0].y);
+    for (let i = 1; i < segments.length; i++) {
+      ctx.lineTo(segments[i].x, segments[i].y);
+    }
+    ctx.stroke();
+  }
+
+  // ===========================================================================
+  // TARGETING HUD & AIMING RETICLE (CLEAN, NO TEXT)
+  // ===========================================================================
+  renderTargetingHUD(ctx) {
+    if (this.missionState !== 'COMBAT' || this.hammer.state !== 'IDLE' || this.terminalOpen) return;
+
+    ctx.save();
+    const displayRange = 980;
+    const endX = this.hammer.x + Math.cos(this.aimAngle) * displayRange;
+    const endY = this.hammer.y + Math.sin(this.aimAngle) * displayRange;
+
+    const alpha = this.isCharging ? (0.75 + this.power * 0.25) : 0.45;
+    const lineWidth = this.isCharging ? (3 + this.power * 4) : 2;
+
+    // Laser Trajectory Guide
+    // 1. Dark high-contrast casing underlay
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+    ctx.lineWidth = (lineWidth + 3);
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath();
+    ctx.moveTo(this.hammer.x, this.hammer.y);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    // 2. High-intensity neon cyan laser core
+    ctx.strokeStyle = this.isCharging ? '#ffd200' : '#00f0ff';
+    ctx.shadowColor = this.isCharging ? '#ffd200' : '#00f0ff';
+    ctx.shadowBlur = this.isCharging ? 16 : 6;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Check lock-on on living exposed traitor
+    let lockedTarget = null;
+    for (const t of this.traitors) {
+      if (t.eliminated) continue;
+      const traitorCenterY = t.y - t.h * 0.5;
+      const distToLine = this.distToSegment(t.x, traitorCenterY, this.hammer.x, this.hammer.y, endX, endY);
+      const distToReticle = Math.hypot(this.pointer.x - t.x, this.pointer.y - traitorCenterY);
+      if (distToLine < t.r + 20 || distToReticle < t.r + 35) {
+        lockedTarget = t;
+        break;
+      }
+    }
+
+    if (lockedTarget) {
+      const tY = lockedTarget.y - lockedTarget.h * 0.5;
+      // Red Lock-On combat crosshairs on traitor
+      ctx.strokeStyle = '#ff1744';
+      ctx.shadowColor = '#ff1744';
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(lockedTarget.x, tY, lockedTarget.r + 14, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Cursor Aim Reticle
+    ctx.strokeStyle = this.isCharging ? '#ffd200' : '#00f0ff';
+    ctx.shadowColor = this.isCharging ? '#ffd200' : '#00f0ff';
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(endX, endY, 14, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(endX - 12, endY); ctx.lineTo(endX + 12, endY);
+    ctx.moveTo(endX, endY - 12); ctx.lineTo(endX, endY + 12);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ===========================================================================
+  // MJÖLNIR HAMMER RENDERING
+  // ===========================================================================
+  drawMjolnir(ctx) {
+    ctx.save();
+    ctx.translate(this.hammer.x, this.hammer.y);
+    ctx.rotate(this.hammer.rotation);
+
+    if (this.hammer.state === 'THROWN' || this.hammer.state === 'RETURNING') {
+      const haloColor = this.hammer.state === 'RETURNING' ? '#ffd200' : '#00f0ff';
+      ctx.fillStyle = haloColor;
+      ctx.shadowColor = haloColor;
+      ctx.shadowBlur = 30;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.hammer.radius + 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sharp spinning plasma arcs while flying
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let a = 0; a < 4; a++) {
+        const ang = (a * Math.PI / 2) + this.lightningTimer * 12;
+        const r1 = this.hammer.radius + 6;
+        const r2 = this.hammer.radius + 24;
+        ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+        ctx.lineTo(Math.cos(ang + 0.3) * (r1 + r2) / 2, Math.sin(ang + 0.3) * (r1 + r2) / 2);
+        ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
+      }
+      ctx.stroke();
+    } else {
+      ctx.shadowColor = '#00f0ff';
+      ctx.shadowBlur = 14;
+    }
+
+    // High-Resolution Metallic Uru Mjölnir Sprite
+    if (this.mjolnirImg && this.mjolnirImg.complete && this.mjolnirImg.naturalWidth > 0) {
+      const scale = this.entityScale || 1.0;
+      const drawW = 75 * scale;
+      const drawH = 100 * scale;
+      // Position hammer head centered on coordinates
+      ctx.drawImage(this.mjolnirImg, -drawW / 2, -drawH * 0.28, drawW, drawH);
+    } else {
+      // High-quality fallback rendering
+      ctx.fillStyle = '#4a2e18';
+      ctx.fillRect(-7, -7, 14, 44);
+      ctx.fillStyle = '#8395a7';
+      ctx.fillRect(-25, -22, 50, 32);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(-7, -12, 14, 14);
+    }
+
+    ctx.restore();
+  }
+
+  // ===========================================================================
+  // OVERRIDE VICTORY & GAME OVER
+  // ===========================================================================
+  triggerVictory(message = 'Mission Complete!') {
+    this.state = 'VICTORY';
+    this.intrudersDefeated = true;
+    this.progressionState = 'intrudersDefeated';
+    this.missionState = 'VICTORY';
+    if (window.soundFX) window.soundFX.victory();
+    const overlay = document.getElementById('victoryOverlay');
+    const msgEl = document.getElementById('victoryMessage');
+    const safeValEl = document.getElementById('vSafeVal');
+    const traitorValEl = document.getElementById('vTraitorVal');
+
+    if (msgEl) msgEl.textContent = message;
+    if (safeValEl) safeValEl.textContent = this.civilians.filter(c => c.rescued).length;
+    if (traitorValEl) traitorValEl.textContent = this.traitors.filter(t => t.eliminated).length;
+    if (overlay) overlay.classList.remove('hidden');
+  }
+
+  triggerGameOver(reason = 'Mission Failed!') {
+    this.state = 'GAME_OVER';
+    if (window.soundFX) window.soundFX.defeat();
+    const overlay = document.getElementById('gameOverOverlay');
+    if (overlay) overlay.classList.remove('hidden');
+  }
+}
+
+window.ThorHammerGame = ThorHammerGame;
+
+</script>
 
   <script>
     let game;

@@ -4,7 +4,2532 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Loki: The Stolen Tesseract</title>
-  <link rel="stylesheet" href="style.css">
+  <style>
+/* style.css */
+/* ==========================================================================
+   LOKI: THE STOLEN TESSERACT - CINEMATIC 2.5D STYLING (REDESIGNED)
+   ========================================================================== */
+
+:root {
+  --color-cosmic-black: #03040a;
+  --color-vault-steel: #111424;
+  --color-tesseract-blue: #00d2ff;
+  --color-tesseract-glow: rgba(0, 210, 255, 0.7);
+  --color-tesseract-deep: #0044ff;
+  --color-loki-green: #00ff77;
+  --color-loki-gold: #f2c94c;
+  --color-loki-emerald: #0b5e39;
+  --color-alarm-red: #ff2244;
+  --color-alarm-glow: rgba(255, 34, 68, 0.6);
+  --color-obsidian: #180d12;
+  --color-text-bright: #e8f4fc;
+  --color-text-dim: #7a8c9e;
+
+  --font-title: 'Cinzel', serif;
+  --font-tech: 'Orbitron', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--color-cosmic-black);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: var(--font-tech);
+  color: var(--color-text-bright);
+}
+
+/* ==========================================================================
+   GAME VIEWPORT ROOT (Fixed 16:9 Aspect Ratio)
+   ========================================================================== */
+#game-container {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  min-width: 1280px;
+  min-height: 720px;
+  transform-origin: center center;
+  overflow: hidden;
+  background-color: #020307;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.98), 0 0 40px rgba(0, 180, 255, 0.2);
+  perspective: 1200px;
+}
+
+/* Cinematic Anamorphic Letterbox Bars */
+#game-container::before,
+#game-container::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 18px;
+  background: #000000;
+  z-index: 100;
+  pointer-events: none;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.9);
+}
+
+#game-container::before {
+  top: 0;
+}
+
+#game-container::after {
+  bottom: 0;
+}
+
+/* ==========================================================================
+   2.5D VAULT SCENE & PARALLAX BACKGROUND
+   ========================================================================== */
+#vault-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vault-bg-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+}
+
+#bg-stars {
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0, 0, 0, 0)),
+    radial-gradient(1.5px 1.5px at 150px 80px, #a8d5ff, rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 300px 240px, #ffffff, rgba(0, 0, 0, 0)),
+    radial-gradient(2px 2px at 600px 120px, #00d2ff, rgba(0, 0, 0, 0)),
+    radial-gradient(1px 1px at 800px 350px, #ffffff, rgba(0, 0, 0, 0)),
+    radial-gradient(1.5px 1.5px at 1000px 180px, #a8d5ff, rgba(0, 0, 0, 0));
+  background-repeat: repeat;
+  background-size: 550px 550px;
+  opacity: 0.6;
+  transform: translateZ(-300px) scale(1.3);
+  animation: cosmicDrift 60s linear infinite;
+}
+
+#bg-vault {
+  background-image: url('assets/backgrounds/vault-bg.jpg');
+  transform: translateZ(-100px) scale(1.1);
+  filter: contrast(1.15) brightness(0.92);
+}
+
+#bg-conduits {
+  background:
+    radial-gradient(ellipse at 50% 60%, rgba(0, 180, 255, 0.15) 0%, transparent 70%),
+    linear-gradient(125deg, transparent 40%, rgba(0, 210, 255, 0.08) 50%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Volumetric Light Shafts */
+.vault-lighting-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 68% 45%, rgba(0, 210, 255, 0.28) 0%, transparent 60%),
+    linear-gradient(115deg, rgba(0, 255, 119, 0.06) 0%, transparent 45%, rgba(0, 210, 255, 0.1) 80%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transition: opacity 0.8s ease;
+}
+
+.alarm-lighting-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 20, 50, 0.5) 0%, transparent 75%);
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 0.5s ease;
+}
+
+.alarm-active .alarm-lighting-overlay {
+  opacity: 1;
+  animation: alarmPulse 0.8s infinite alternate ease-in-out;
+}
+
+.infiltration-active .alarm-lighting-overlay {
+  opacity: 1;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 20, 50, 0.65) 0%, transparent 80%),
+    radial-gradient(circle at 15% 75%, rgba(255, 0, 40, 0.45) 0%, transparent 60%),
+    radial-gradient(circle at 85% 60%, rgba(255, 0, 40, 0.45) 0%, transparent 60%);
+  animation: infiltrationStrobe 0.55s infinite alternate ease-in-out;
+}
+
+/* ==========================================================================
+   CINEMATIC VAULT INFILTRATION ALARMS (PHASE 3)
+   ========================================================================== */
+.infiltration-system {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.infiltration-active .infiltration-system {
+  opacity: 1;
+}
+
+.hazard-tape {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 25px rgba(255, 34, 68, 0.7);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+  z-index: 50;
+}
+
+.hazard-tape.top {
+  top: 0px;
+  background: repeating-linear-gradient(45deg, #1b0307, #1b0307 20px, #ff2244 20px, #ff2244 40px);
+  border-bottom: 2px solid #ff3355;
+  transform: translateY(-100%);
+}
+
+.hazard-tape.bottom {
+  bottom: 0px;
+  background: repeating-linear-gradient(-45deg, #1b0307, #1b0307 20px, #ff2244 20px, #ff2244 40px);
+  border-top: 2px solid #ff3355;
+  transform: translateY(100%);
+}
+
+.infiltration-active .hazard-tape.top {
+  transform: translateY(0);
+}
+
+.infiltration-active .hazard-tape.bottom {
+  transform: translateY(0);
+}
+
+.hazard-text {
+  font-family: var(--font-tech);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #ffffff;
+  background: rgba(5, 1, 2, 0.88);
+  padding: 3px 20px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 34, 68, 0.8);
+  text-shadow: 0 0 10px #ff2244, 0 0 20px #ff0033;
+  animation: hazardTextPulse 0.6s infinite alternate;
+}
+
+.klaxon-beacon {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.infiltration-active .klaxon-beacon {
+  opacity: 1;
+}
+
+.klaxon-beacon.left {
+  top: 60px;
+  left: 60px;
+}
+
+.klaxon-beacon.right {
+  top: 60px;
+  right: 60px;
+}
+
+.beacon-bulb {
+  position: absolute;
+  inset: 18px;
+  border-radius: 50%;
+  background: #ff2244;
+  box-shadow: 0 0 25px #ff0033, 0 0 45px #ff2244;
+  animation: pulseGlow 0.5s infinite alternate;
+}
+
+.beacon-sweep {
+  position: absolute;
+  inset: -30px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(255, 34, 68, 0.85) 0deg, transparent 50deg, transparent 360deg);
+  animation: klaxonSpin 1.2s linear infinite;
+  mix-blend-mode: screen;
+}
+
+.alarm-scanner-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, transparent, rgba(255, 34, 68, 0.6), transparent);
+  box-shadow: 0 0 25px #ff2244, 0 0 50px #ff0033;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.infiltration-active .alarm-scanner-beam {
+  opacity: 0.8;
+  animation: scannerSweep 3.5s ease-in-out infinite alternate;
+}
+
+/* Complete Infiltration Alarm Dismissal / Power-Down */
+.powering-down .hazard-tape.top {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.powering-down .hazard-tape.bottom {
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+.powering-down.infiltration-system {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+@keyframes infiltrationStrobe {
+  0% {
+    opacity: 0.3;
+  }
+
+  50% {
+    opacity: 0.95;
+  }
+
+  100% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes hazardTextPulse {
+  0% {
+    color: #ffffff;
+    text-shadow: 0 0 8px #ff2244;
+  }
+
+  100% {
+    color: #ffccd4;
+    text-shadow: 0 0 16px #ff0033, 0 0 28px #ff2244;
+  }
+}
+
+@keyframes klaxonSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scannerSweep {
+  0% {
+    left: 10%;
+    transform: rotate(-5deg);
+  }
+
+  50% {
+    left: 50%;
+    transform: rotate(0deg);
+  }
+
+  100% {
+    left: 90%;
+    transform: rotate(5deg);
+  }
+}
+
+/* ==========================================================================
+   CENTRAL TESSERACT CHAMBER & PEDESTAL
+   ========================================================================== */
+#tesseract-chamber {
+  position: absolute;
+  top: 428px;
+  left: 1091px;
+  transform: translate(-50%, -50%);
+  width: 140px;
+  height: 140px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  z-index: 12;
+}
+
+#tesseract-cube {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: tesseractFloat 4s ease-in-out infinite alternate;
+  z-index: 10;
+  transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tesseract-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 20px var(--color-tesseract-blue)) drop-shadow(0 0 40px #0055ff);
+  object-fit: contain;
+  filter: drop-shadow(0 0 16px var(--color-tesseract-blue)) drop-shadow(0 0 35px rgba(0, 210, 255, 0.6));
+}
+
+.tesseract-aura {
+  position: absolute;
+  inset: -8px;
+  border-radius: 12px;
+  background: radial-gradient(circle, rgba(0, 210, 255, 0.35) 0%, transparent 75%);
+  animation: pulseGlow 2.5s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+.tesseract-rays {
+  position: absolute;
+  inset: -25px;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(0, 210, 255, 0.2) 60deg, transparent 120deg, rgba(0, 210, 255, 0.2) 240deg, transparent 300deg);
+  animation: rotateRays 12s linear infinite;
+  mix-blend-mode: screen;
+  opacity: 0.22;
+}
+
+/* Subtle, refined containment dome - background is delicate rather than an overpowering opaque disc */
+#barrier-dome {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 15;
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+#barrier-dome.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#barrier-dome.dissolved {
+  opacity: 0;
+  transform: scale(1.4);
+  pointer-events: none;
+}
+
+.barrier-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  opacity: 0.38;
+  filter: brightness(0.95) contrast(1.15);
+  animation: barrierPulse 3s infinite alternate ease-in-out;
+}
+
+.barrier-hex-grid {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 210, 255, 0.4);
+  box-shadow: inset 0 0 16px rgba(0, 210, 255, 0.2), 0 0 14px rgba(0, 210, 255, 0.25);
+}
+
+/* Floating Hexagon Shatter Fragments for Phase 4 Finale */
+.barrier-shards-container {
+  position: absolute;
+  inset: -20px;
+  pointer-events: none;
+  z-index: 16;
+}
+
+.barrier-shard {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  background: rgba(0, 210, 255, 0.35);
+  border: 1.5px solid rgba(0, 255, 230, 0.8);
+  box-shadow: 0 0 12px rgba(0, 210, 255, 0.7);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  opacity: 0;
+}
+
+.barrier-shards-active .barrier-shard {
+  animation: shardShatterOut 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes shardShatterOut {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 0.85;
+  }
+
+  100% {
+    transform: var(--shard-vector) scale(0.3) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+/* Minimalist Asgardian Containment Dais */
+#pedestal {
+  position: absolute;
+  bottom: -18px;
+  width: 100px;
+  height: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
+}
+
+.pedestal-shadow {
+  position: absolute;
+  bottom: -8px;
+  width: 110px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 210, 255, 0.1) 45%, transparent 75%);
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+.pedestal-halo {
+  position: absolute;
+  top: -6px;
+  width: 75px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 210, 255, 0.45) 0%, transparent 70%);
+  filter: blur(2px);
+  animation: pulseGlow 2.5s infinite alternate;
+}
+
+.pedestal-runes {
+  font-family: var(--font-title);
+  font-size: 7px;
+  letter-spacing: 4px;
+  color: var(--color-tesseract-blue);
+  text-shadow: 0 0 6px var(--color-tesseract-blue);
+  opacity: 0.75;
+  margin-bottom: 2px;
+}
+
+.pedestal-ring {
+  width: 88px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 210, 255, 0.55);
+  background: radial-gradient(ellipse at center, rgba(0, 210, 255, 0.25) 0%, rgba(10, 25, 45, 0.8) 70%, transparent 100%);
+  box-shadow: 0 0 16px rgba(0, 210, 255, 0.4), inset 0 0 10px rgba(0, 210, 255, 0.25);
+}
+
+.pedestal-base {
+  width: 65px;
+  height: 20px;
+  background: linear-gradient(180deg, #1e2e42 0%, #0e1724 45%, #05080f 100%);
+  clip-path: polygon(18% 0%, 82% 0%, 100% 100%, 0% 100%);
+  border-top: 1.5px solid var(--color-loki-gold);
+  box-shadow: inset 0 1px 4px rgba(242, 201, 76, 0.3), 0 6px 14px rgba(0, 0, 0, 0.9);
+}
+
+/* ==========================================================================
+   UNIFIED CONSISTENT LOKI CHARACTER STAGING
+   ========================================================================== */
+#loki-container {
+  position: absolute;
+  bottom: 0px;
+  left: -15px;
+  width: 280px;
+  height: 460px;
+  z-index: 35;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+  transition: left 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.loki-shadow {
+  position: absolute;
+  bottom: 0;
+  width: 210px;
+  height: 30px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.98) 0%, rgba(0, 0, 0, 0.6) 40%, transparent 75%);
+}
+
+.loki-magic-aura {
+  position: absolute;
+  bottom: 40px;
+  width: 240px;
+  height: 350px;
+  background: radial-gradient(ellipse at center, rgba(0, 255, 119, 0.28) 0%, transparent 70%);
+  opacity: 0.65;
+  filter: blur(14px);
+  animation: magicAuraPulse 3s ease-in-out infinite alternate;
+  pointer-events: none;
+  transition: background 0.5s ease;
+}
+
+.alarm-active .loki-magic-aura {
+  background: radial-gradient(ellipse at center, rgba(255, 34, 68, 0.35) 0%, transparent 70%);
+}
+
+.loki-particles {
+  position: absolute;
+  bottom: 120px;
+  width: 220px;
+  height: 220px;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.magic-particle-burst {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 15px var(--color-loki-green));
+  animation: particleWiggle 2.5s infinite alternate ease-in-out;
+}
+
+.loki-sprite-wrapper {
+  position: relative;
+  width: 280px;
+  height: 450px;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+}
+
+/* Master high-fidelity Loki Art with Seamless Vignette Mask (No Box Borders!) */
+.loki-master-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 72% 38%, black 45%, rgba(0, 0, 0, 0.7) 65%, transparent 90%);
+  mask-image: radial-gradient(ellipse 85% 80% at 72% 38%, black 45%, rgba(0, 0, 0, 0.7) 65%, transparent 90%);
+  animation: lokiIdleBreath 4s ease-in-out infinite alternate;
+  transition: filter 0.5s ease, transform 0.5s ease;
+}
+
+/* Loki dynamic reaction states */
+.loki-actor-casting .loki-master-art {
+  filter: brightness(1.12) contrast(1.08);
+  transform: translateY(-4px) scale(1.02);
+}
+
+.loki-actor-glitch .loki-master-art {
+  filter: brightness(1.1) contrast(1.14);
+  animation: lokiGlitchJitter 0.15s infinite alternate;
+}
+
+.loki-actor-victory .loki-master-art {
+  filter: brightness(1.18) contrast(1.12);
+}
+
+/* Hide legacy DOM particles & aura in cinematic mode so canvas renders seamlessly */
+.cinematic-active .loki-magic-aura,
+.cinematic-active .loki-particles,
+.cinematic-active .loki-casting-runes,
+.cinematic-active .loki-specular-overlay,
+.cinematic-active #tesseract-cube,
+.cinematic-active .tesseract-pedestal #tesseract-cube,
+.cinematic-finished #tesseract-cube,
+.cinematic-active #green-magic-bridge,
+.cinematic-finished #green-magic-bridge,
+.cinematic-active #loki-held-cube,
+.cinematic-finished #loki-held-cube,
+.cinematic-active .loki-tesseract-dock,
+.cinematic-finished .loki-tesseract-dock {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+.loki-casting-runes {
+  position: absolute;
+  top: 130px;
+  left: 60px;
+  width: 110px;
+  height: 110px;
+  border: 2px dashed rgba(0, 255, 119, 0.5);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.4s ease, transform 0.5s ease;
+  pointer-events: none;
+}
+
+.loki-actor-casting .loki-casting-runes {
+  opacity: 1;
+  transform: scale(1);
+  animation: spinSlow 8s linear infinite;
+}
+
+.loki-tesseract-dock {
+  position: absolute;
+  top: 295px;
+  left: 168px;
+  width: 56px;
+  height: 56px;
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.loki-actor-victory .loki-tesseract-dock {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tesseract-dock-pulse {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 2px solid #00ff77;
+  box-shadow: 0 0 35px #00ff77, 0 0 60px #00d2ff, inset 0 0 25px #ffffff;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.tesseract-dock-pulse.pulsing {
+  animation: catchShockwave 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes catchShockwave {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(2.2);
+    opacity: 0;
+  }
+}
+
+.docked-tesseract-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 15px var(--color-tesseract-blue)) drop-shadow(0 0 35px #00ff77) drop-shadow(0 0 50px #ffffff);
+  object-fit: contain;
+  filter: drop-shadow(0 0 15px var(--color-tesseract-blue)) drop-shadow(0 0 30px #00ff77);
+  animation: pulseGlow 1.8s infinite alternate;
+}
+
+#green-magic-bridge {
+  position: absolute;
+  top: 430px;
+  left: 170px;
+  width: 920px;
+  height: 24px;
+  opacity: 0;
+  transform-origin: left center;
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+  z-index: 25;
+}
+
+#green-magic-bridge.active {
+  opacity: 1;
+}
+
+.bridge-plasma-core {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 8px;
+  transform: translateY(-50%);
+  border-radius: 6px;
+  background: linear-gradient(90deg, #00ff77 0%, #00e5ff 60%, #ffffff 95%, #ffffff 100%);
+  box-shadow:
+    0 0 25px #00ff77,
+    0 0 50px rgba(0, 210, 255, 0.8),
+    0 0 80px rgba(0, 255, 119, 0.6);
+  animation: energyBridgePulse 0.9s infinite alternate;
+}
+
+.bridge-arcs {
+  position: absolute;
+  inset: -12px 0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(0, 255, 119, 0.4) 45px, transparent 50px);
+  filter: blur(2px);
+  animation: cosmicDrift 2s linear infinite reverse;
+}
+
+/* ==========================================================================
+   INTERACTIVE STAGES & PHASE MANAGEMENT
+   ========================================================================== */
+#interactive-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.phase-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.phase-layer.active {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+/* ==========================================================================
+   PHASE 1: INTRODUCTION STYLING
+   ========================================================================== */
+#phase-intro {
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at center, rgba(3, 4, 10, 0.65) 0%, rgba(3, 4, 10, 0.9) 100%);
+}
+
+.intro-titles {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: introFadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sub-title {
+  font-family: var(--font-tech);
+  font-size: 13px;
+  letter-spacing: 7px;
+  color: var(--color-loki-green);
+  text-shadow: 0 0 10px rgba(0, 255, 119, 0.6);
+  margin-bottom: 8px;
+}
+
+.main-title {
+  font-family: var(--font-title);
+  font-size: 72px;
+  font-weight: 900;
+  letter-spacing: 12px;
+  color: #fff;
+  text-shadow: 0 0 35px rgba(242, 201, 76, 0.5), 0 0 70px rgba(0, 255, 119, 0.35);
+  background: linear-gradient(180deg, #ffffff 30%, #e6be60 75%, #00ff77 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.artifact-title {
+  font-family: var(--font-tech);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 9px;
+  color: var(--color-tesseract-blue);
+  text-shadow: 0 0 20px var(--color-tesseract-blue);
+  margin-top: 4px;
+  margin-bottom: 30px;
+}
+
+.vault-security-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(17, 20, 36, 0.85);
+  border: 1px solid rgba(0, 210, 255, 0.3);
+  padding: 8px 18px;
+  border-radius: 20px;
+  margin-bottom: 35px;
+  backdrop-filter: blur(8px);
+}
+
+.status-indicator {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--color-alarm-red);
+  box-shadow: 0 0 10px var(--color-alarm-red);
+  animation: blink 1s infinite alternate;
+}
+
+.status-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #c0d4e8;
+}
+
+/* ==========================================================================
+   BUTTONS & CYBERNETIC UI ELEMENTS
+   ========================================================================== */
+.cyber-btn {
+  position: relative;
+  background: rgba(8, 14, 28, 0.85);
+  border: 1px solid rgba(0, 210, 255, 0.5);
+  color: #fff;
+  font-family: var(--font-tech);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  padding: 14px 34px;
+  border-radius: 4px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(6px);
+}
+
+.cyber-btn:hover {
+  border-color: var(--color-tesseract-blue);
+  box-shadow: 0 0 25px rgba(0, 210, 255, 0.4), inset 0 0 15px rgba(0, 210, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.cyber-btn:active {
+  transform: translateY(0);
+}
+
+.cyber-btn.primary {
+  border-color: var(--color-loki-green);
+}
+
+.cyber-btn.primary:hover {
+  border-color: var(--color-loki-green);
+  box-shadow: 0 0 25px rgba(0, 255, 119, 0.5), inset 0 0 15px rgba(0, 255, 119, 0.2);
+}
+
+.cyber-btn.danger {
+  border-color: var(--color-alarm-red);
+  color: #ffcad1;
+}
+
+.cyber-btn.danger:hover {
+  border-color: var(--color-alarm-red);
+  box-shadow: 0 0 30px var(--color-alarm-red), inset 0 0 20px rgba(255, 34, 68, 0.4);
+}
+
+.cyber-btn.pulse {
+  animation: btnPulse 1.8s infinite;
+}
+
+.mini-btn {
+  background: rgba(14, 22, 38, 0.85);
+  border: 1px solid rgba(0, 210, 255, 0.4);
+  color: #c0d8f0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  padding: 5px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mini-btn:hover {
+  border-color: var(--color-loki-gold);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(242, 201, 76, 0.4);
+}
+
+.btn-glow {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transition: 0.5s;
+}
+
+.cyber-btn:hover .btn-glow {
+  left: 100%;
+}
+
+/* ==========================================================================
+   PHASE 2: COMPLEX 9x7 SPLIT-BEAM PUZZLE STYLING
+   ========================================================================== */
+#phase-puzzle {
+  padding: 16px 30px;
+}
+
+.puzzle-hud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(10, 16, 28, 0.88);
+  border: 1px solid rgba(0, 210, 255, 0.25);
+  border-radius: 6px;
+  padding: 8px 20px;
+  backdrop-filter: blur(8px);
+}
+
+.hud-monitor-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hud-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-dim);
+  letter-spacing: 2px;
+}
+
+.chip-val {
+  font-family: var(--font-tech);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-tesseract-blue);
+  letter-spacing: 2px;
+}
+
+.hud-relays {
+  display: flex;
+  gap: 12px;
+}
+
+.relay-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: rgba(20, 30, 48, 0.7);
+  border: 1px solid rgba(0, 210, 255, 0.25);
+  color: var(--color-text-dim);
+  transition: all 0.3s ease;
+}
+
+.relay-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-alarm-red);
+  box-shadow: 0 0 6px var(--color-alarm-red);
+}
+
+.relay-tag.powered {
+  border-color: var(--color-loki-green);
+  background: rgba(0, 255, 119, 0.15);
+  color: #fff;
+  box-shadow: 0 0 15px rgba(0, 255, 119, 0.35);
+}
+
+.relay-tag.powered .relay-dot {
+  background: var(--color-loki-green);
+  box-shadow: 0 0 10px var(--color-loki-green);
+}
+
+.hud-instruction {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-loki-green);
+  letter-spacing: 1.5px;
+  text-shadow: 0 0 8px rgba(0, 255, 119, 0.4);
+}
+
+.hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud-status {
+  font-family: var(--font-tech);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  background: rgba(255, 34, 68, 0.15);
+  border: 1px solid var(--color-alarm-red);
+  color: var(--color-alarm-red);
+  transition: all 0.4s ease;
+}
+
+.hud-status.connected {
+  background: rgba(0, 210, 255, 0.2);
+  border-color: var(--color-tesseract-blue);
+  color: var(--color-tesseract-blue);
+  box-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
+}
+
+#puzzle-board {
+  position: relative;
+  flex: 1;
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#beam-canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 960px;
+  height: 520px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#puzzle-grid {
+  position: relative;
+  width: 960px;
+  height: 520px;
+  z-index: 10;
+}
+
+/* Nodes Positioning Base & Grounding 2.5D Pedestal Shadows */
+.puzzle-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.9));
+}
+
+.puzzle-node::before {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  width: 76px;
+  height: 16px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 50%, transparent 75%);
+  border-radius: 50%;
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* Emitter Node */
+.emitter {
+  width: 72px;
+  height: 72px;
+}
+
+.emitter .node-core {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, var(--color-tesseract-blue) 45%, #002277 85%, #00081a 100%);
+  box-shadow:
+    0 0 25px var(--color-tesseract-blue),
+    0 0 50px rgba(0, 150, 255, 0.8),
+    inset 0 0 10px #ffffff;
+  animation: pulseGlow 1.8s infinite alternate;
+}
+
+.emitter .node-ring {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px dashed rgba(0, 210, 255, 0.7);
+  box-shadow: 0 0 15px rgba(0, 210, 255, 0.3), inset 0 0 10px rgba(0, 210, 255, 0.2);
+  animation: spinSlow 8s linear infinite;
+}
+
+/* Asgardian Beam Splitter Node (Hyper-Crystal Core) */
+.splitter {
+  width: 82px;
+  height: 82px;
+}
+
+.splitter-core {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ffffff 0%, #00ff88 35%, #00d2ff 75%, #042416 100%);
+  transform: rotate(45deg);
+  box-shadow:
+    0 0 30px var(--color-loki-green),
+    0 0 55px rgba(0, 210, 255, 0.5),
+    inset 0 0 12px #ffffff;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.splitter.active .splitter-core {
+  background: radial-gradient(circle, #ffffff 0%, #00e5ff 35%, #00ff88 70%, #002b1b 100%);
+  box-shadow:
+    0 0 45px var(--color-tesseract-blue),
+    0 0 80px var(--color-loki-green),
+    0 0 120px rgba(0, 255, 119, 0.6),
+    inset 0 0 18px #ffffff;
+  animation: prismPulse 1.2s infinite alternate ease-in-out;
+}
+
+.splitter-prism {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border: 2px solid rgba(0, 255, 119, 0.5);
+  box-shadow: 0 0 20px rgba(0, 255, 119, 0.3);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.splitter-ring {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 1px dotted rgba(0, 210, 255, 0.6);
+  box-shadow: inset 0 0 12px rgba(0, 210, 255, 0.2);
+  animation: spinSlow 10s linear infinite reverse;
+}
+
+/* Obsidian Obstacle Monoliths */
+.obstacle-pillar {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 35% 35%, #300f1c 0%, #12050b 70%, #050103 100%);
+  border: 2px solid rgba(255, 34, 68, 0.65);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.98),
+    0 0 24px rgba(255, 34, 68, 0.45),
+    inset 0 0 18px rgba(255, 34, 68, 0.35);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.obstacle-pillar:hover {
+  transform: translate(-50%, -50%) scale(1.05);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.98), 0 0 35px var(--color-alarm-red);
+}
+
+.pillar-core {
+  width: 38px;
+  height: 38px;
+  background: #090205;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 34, 68, 0.4);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.95);
+}
+
+.pillar-rune {
+  position: absolute;
+  font-size: 24px;
+  font-weight: 900;
+  color: #ff3355;
+  opacity: 0.85;
+  text-shadow: 0 0 12px #ff1133, 0 0 25px rgba(255, 0, 50, 0.8);
+  animation: runeBlink 2.5s infinite alternate ease-in-out;
+}
+
+/* Receivers (Alpha & Beta Gyro-Turbines) */
+.receiver {
+  width: 76px;
+  height: 76px;
+}
+
+.receiver .receiver-core {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #182844 0%, #08101d 80%, #02050a 100%);
+  border: 2px solid rgba(0, 210, 255, 0.5);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.95);
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.receiver.active .receiver-core {
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, var(--color-tesseract-blue) 45%, #0033aa 85%, #001033 100%);
+  box-shadow:
+    0 0 45px var(--color-tesseract-blue),
+    0 0 85px #0066ff,
+    inset 0 0 15px #ffffff;
+  border-color: #ffffff;
+}
+
+.receiver .receiver-aperture {
+  position: absolute;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 210, 255, 0.4);
+  box-shadow: inset 0 0 15px rgba(0, 210, 255, 0.25), 0 0 15px rgba(0, 210, 255, 0.2);
+  animation: spinSlow 12s linear infinite;
+}
+
+.receiver.active .receiver-aperture {
+  border-color: var(--color-tesseract-blue);
+  box-shadow: inset 0 0 30px var(--color-tesseract-blue), 0 0 35px var(--color-tesseract-blue);
+  animation: pulseGlow 1s infinite alternate;
+}
+
+.node-tag {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--color-tesseract-blue);
+  text-shadow: 0 0 10px rgba(0, 210, 255, 0.7);
+}
+
+/* Vertical Containment Conduits */
+.containment-conduit {
+  position: absolute;
+  width: 20px;
+  height: 74px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.conduit-stream {
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(0, 210, 255, 0.4) 0%, rgba(0, 210, 255, 0.15) 100%);
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+  transition: all 0.5s ease;
+}
+
+.conduit-pulses {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #00d2ff 60%, transparent 100%);
+  box-shadow: 0 0 12px var(--color-tesseract-blue);
+  opacity: 0.5;
+  animation: conduitPulse 2s infinite ease-in-out;
+}
+
+.containment-conduit.charged .conduit-stream {
+  width: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--color-tesseract-blue) 40%, #00ff88 100%);
+  box-shadow:
+    0 0 20px var(--color-tesseract-blue),
+    0 0 40px #00ff88,
+    0 0 60px rgba(0, 210, 255, 0.9);
+  animation: energyBridgePulse 0.4s infinite alternate;
+}
+
+.containment-conduit.charged .conduit-pulses {
+  opacity: 1;
+  transform: scale(1.6);
+  box-shadow: 0 0 25px #ffffff, 0 0 50px var(--color-tesseract-blue);
+}
+
+.containment-conduit.conduit-venting .conduit-stream {
+  width: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #00e5ff 70%, transparent 100%);
+  box-shadow: 0 0 35px #00e5ff, 0 0 60px #ffffff;
+  animation: conduitVent 0.8s ease-out forwards;
+}
+
+@keyframes conduitPulse {
+  0% {
+    transform: translateY(-25px);
+    opacity: 0.2;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translateY(25px);
+    opacity: 0.2;
+  }
+}
+
+@keyframes conduitVent {
+  0% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scaleY(1.8);
+  }
+}
+
+/* Asgardian Runic Mirror Slots */
+.mirror-slot {
+  width: 78px;
+  height: 78px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mirror-slot:hover {
+  transform: translate(-50%, -50%) scale(1.1) perspective(400px) rotateX(6deg);
+}
+
+.mirror-housing {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(16, 26, 44, 0.95) 0%, rgba(6, 11, 20, 0.98) 100%);
+  border: 1.5px solid rgba(0, 210, 255, 0.45);
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.95),
+    inset 0 0 15px rgba(0, 210, 255, 0.2),
+    0 0 15px rgba(0, 210, 255, 0.15);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Asgardian Corner Filigree Accents */
+.mirror-housing::before,
+.mirror-housing::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--color-loki-gold);
+  pointer-events: none;
+  opacity: 0.8;
+  z-index: 5;
+}
+
+.mirror-housing::before {
+  top: 3px;
+  left: 3px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.mirror-housing::after {
+  bottom: 3px;
+  right: 3px;
+  border-left: none;
+  border-top: none;
+}
+
+.mirror-slot:hover .mirror-housing {
+  border-color: var(--color-loki-green);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.98),
+    0 0 25px rgba(0, 255, 119, 0.5),
+    inset 0 0 20px rgba(0, 255, 119, 0.25);
+}
+
+.mirror-slot.energized .mirror-housing {
+  border-color: var(--color-tesseract-blue);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.98),
+    0 0 35px var(--color-tesseract-blue),
+    inset 0 0 25px rgba(0, 210, 255, 0.45);
+}
+
+.mirror-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+  filter: contrast(1.15) brightness(0.9);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Illuminated Prismatic Crystal Blade */
+.mirror-surface-indicator {
+  position: absolute;
+  width: 86px;
+  height: 5px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0%, #ffffff 40%, var(--color-tesseract-blue) 75%, #ffffff 100%);
+  box-shadow:
+    0 0 12px var(--color-tesseract-blue),
+    0 0 24px #ffffff,
+    0 0 4px #ffffff;
+  border-radius: 3px;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mirror-angle-tag {
+  position: absolute;
+  bottom: 3px;
+  right: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #a8d5ff;
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid rgba(0, 210, 255, 0.3);
+  padding: 1px 4px;
+  border-radius: 3px;
+  z-index: 6;
+}
+
+.mirror-glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 16px;
+  background: radial-gradient(circle, rgba(0, 210, 255, 0.35) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.mirror-slot.energized .mirror-glow {
+  opacity: 1;
+  animation: pulseGlow 1.5s infinite alternate;
+}
+
+.mirror-slot.locked {
+  cursor: default;
+  pointer-events: none;
+}
+
+.mirror-slot.locked .mirror-housing {
+  border-color: var(--color-loki-green);
+  box-shadow: 0 0 35px var(--color-loki-green);
+}
+
+/* ==========================================================================
+   PHASE 3: TVA DIAGNOSTICS & DEBUG INTERRUPT STYLING
+   ========================================================================== */
+#phase-debug {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  padding-left: 50px;
+  background: transparent;
+}
+
+.terminal-container {
+  width: 440px;
+  position: relative;
+}
+
+.terminal-glitch-bar {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--color-alarm-red);
+  box-shadow: 0 0 15px var(--color-alarm-red);
+  animation: glitchBar 0.3s infinite alternate;
+}
+
+.terminal-frame {
+  background: #080305;
+  border: 2px solid var(--color-alarm-red);
+  box-shadow: 0 0 40px var(--color-alarm-glow), inset 0 0 25px rgba(255, 20, 50, 0.15);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.terminal-header {
+  background: #1c050a;
+  border-bottom: 1px solid rgba(255, 34, 68, 0.4);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.term-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.term-dots .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-alarm-red);
+}
+
+.term-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #ff99aa;
+}
+
+.terminal-body {
+  padding: 28px 34px;
+  display: flex;
+  flex-direction: column;
+}
+
+.alarm-stamp {
+  font-family: var(--font-tech);
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: var(--color-alarm-red);
+  text-shadow: 0 0 20px var(--color-alarm-red);
+  margin-bottom: 20px;
+  animation: textGlitch 2s infinite;
+}
+
+.terminal-log {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.8;
+  color: #c9ccd6;
+  margin-bottom: 28px;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 16px 20px;
+  border-radius: 4px;
+  border-left: 3px solid var(--color-alarm-red);
+}
+
+.log-line.success {
+  color: var(--color-tesseract-blue);
+}
+
+.log-line.danger {
+  color: var(--color-alarm-red);
+  font-weight: 700;
+}
+
+.log-line.warning {
+  color: var(--color-loki-gold);
+}
+
+.log-prefix {
+  opacity: 0.5;
+  margin-right: 6px;
+}
+
+.log-prompt-msg {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 34, 68, 0.3);
+  color: #ffadb7;
+  letter-spacing: 1px;
+}
+
+.terminal-actions {
+  display: flex;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   PHASE 4: CLAIM TESSERACT & FINALE (CINEMATIC FOCUS - NO VICTORY POPUP)
+   ========================================================================== */
+#phase-finale {
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+#finale-overlay {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: transparent !important;
+}
+
+/* Suppress all bulky victory panels completely */
+.victory-panel,
+#victory-card {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Discreet minimal replay pill in bottom-right corner */
+.discreet-replay-btn {
+  position: absolute;
+  bottom: 24px;
+  right: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: rgba(3, 6, 16, 0.75);
+  border: 1px solid rgba(0, 210, 255, 0.4);
+  border-radius: 20px;
+  color: #e8f4fc;
+  font-family: var(--font-tech);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(0, 210, 255, 0.2);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 120;
+}
+
+.cinematic-finished .discreet-replay-btn {
+  opacity: 0.85;
+  pointer-events: auto;
+}
+
+.discreet-replay-btn:hover {
+  opacity: 1;
+  background: rgba(0, 210, 255, 0.2);
+  border-color: #00ff77;
+  box-shadow: 0 0 25px rgba(0, 255, 119, 0.5), inset 0 0 15px rgba(0, 255, 119, 0.3);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.replay-icon {
+  font-size: 14px;
+  color: #00ff77;
+}
+
+/* Dedicated High-Performance 60fps Cinematic VFX Canvas */
+#cinematic-vfx-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 720px;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* Anamorphic 2.39:1 Cinematic Letterbox Bars */
+.cinema-letterbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 52px;
+  background: #000000;
+  z-index: 90;
+  pointer-events: none;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cinema-letterbox.top {
+  top: 0;
+  transform: translateY(-100%);
+}
+
+.cinema-letterbox.bottom {
+  bottom: 0;
+  transform: translateY(100%);
+}
+
+.cinematic-active .cinema-letterbox.top,
+.cinematic-active .cinema-letterbox.bottom {
+  transform: translateY(0);
+}
+
+/* Dynamic Specular Irradiance Overlay on Loki's Sprite */
+.loki-specular-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle at 60% 65%, rgba(0, 225, 255, 0.7) 0%, rgba(0, 255, 119, 0.35) 35%, transparent 70%);
+  transition: opacity 0.6s ease;
+  z-index: 4;
+}
+
+.loki-specular-active .loki-specular-overlay {
+  opacity: 0.9;
+  animation: specularFlicker 1.8s infinite alternate ease-in-out;
+}
+
+@keyframes specularFlicker {
+  0% {
+    opacity: 0.7;
+    filter: drop-shadow(0 0 15px rgba(0, 210, 255, 0.8));
+  }
+
+  100% {
+    opacity: 0.98;
+    filter: drop-shadow(0 0 35px rgba(0, 255, 119, 0.95));
+  }
+}
+
+/* Camera Impulse & Screen Shake */
+@keyframes cameraImpulseShake {
+  0% {
+    transform: scale(1.08) translate(0, 0);
+  }
+
+  15% {
+    transform: scale(1.1) translate(-10px, 7px);
+  }
+
+  30% {
+    transform: scale(1.09) translate(9px, -6px);
+  }
+
+  45% {
+    transform: scale(1.08) translate(-6px, -5px);
+  }
+
+  60% {
+    transform: scale(1.07) translate(5px, 4px);
+  }
+
+  75% {
+    transform: scale(1.06) translate(-3px, 2px);
+  }
+
+  100% {
+    transform: scale(1.05) translate(0, 0);
+  }
+}
+
+.camera-shaking {
+  animation: cameraImpulseShake 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
+}
+
+/* Vault Cosmic Awakening Circuit Surge */
+.vault-cosmic-surge #bg-vault {
+  filter: contrast(1.28) brightness(1.22) drop-shadow(0 0 45px rgba(0, 210, 255, 0.6));
+  transition: filter 1.2s ease;
+}
+
+/* ==========================================================================
+   CINEMATIC DIALOGUE BOX
+   ========================================================================== */
+#dialogue-box {
+  position: absolute;
+  bottom: 16px;
+  left: 220px;
+  width: 440px;
+  max-width: 90%;
+  background: linear-gradient(100deg, rgba(5, 12, 22, .96), rgba(6, 16, 28, .92));
+  border: 1px solid rgba(0, 255, 119, 0.4);
+  border-left: 5px solid var(--color-loki-green);
+  border-radius: 8px;
+  padding: 12px 20px;
+  z-index: 50;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.95), 0 0 20px rgba(0, 255, 119, 0.15);
+  backdrop-filter: blur(12px);
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+#dialogue-box.dialogue-hidden {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+
+.dialogue-speaker {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.speaker-name {
+  font-family: var(--font-title);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--color-loki-gold);
+  text-shadow: 0 0 10px rgba(242, 201, 76, 0.5);
+}
+
+.speaker-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--color-loki-green);
+}
+
+.dialogue-content {
+  font-family: var(--font-title);
+  font-size: 16px;
+  letter-spacing: 1px;
+  color: #fff;
+  min-height: 24px;
+}
+
+/* ==========================================================================
+   VIGNETTE & SCANLINES
+   ========================================================================== */
+#scanline-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+  background-size: 100% 4px;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.35;
+}
+
+#vignette-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 55%, rgba(0, 0, 0, 0.85) 100%);
+  pointer-events: none;
+  z-index: 95;
+}
+
+/* Final pass: blend character art into the scene and keep the optics legible. */
+#game-container {
+  width: min(100vw, 177.7778vh);
+  height: min(100vh, 56.25vw);
+  max-width: none;
+  max-height: none;
+}
+
+.loki-shadow {
+  width: 230px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .82), transparent 72%);
+}
+
+#phase-puzzle {
+  padding: clamp(12px, 1.8vw, 24px) clamp(16px, 3vw, 42px);
+}
+
+.puzzle-hud-header {
+  display: grid;
+  grid-template-columns: auto minmax(220px, 1fr) auto;
+  gap: clamp(12px, 2vw, 26px);
+  min-height: 76px;
+  padding: 12px clamp(14px, 2vw, 24px);
+  border-color: rgba(73, 202, 255, .24);
+  border-radius: 12px;
+  background: linear-gradient(110deg, rgba(5, 13, 25, .94), rgba(9, 24, 40, .86));
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .35), inset 0 1px rgba(255, 255, 255, .05);
+}
+
+.hud-monitor-group {
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+.hud-instruction {
+  display: grid;
+  gap: 4px;
+  justify-self: center;
+  max-width: 470px;
+  color: #9fffd0;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .8px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.hud-instruction strong {
+  color: #effff7;
+  font: 700 12px var(--font-tech);
+  letter-spacing: 1px;
+}
+
+.hud-instruction span {
+  color: #91aebd;
+  font: 11px/1.4 var(--font-mono);
+  letter-spacing: .3px;
+}
+
+.hud-controls {
+  gap: 10px;
+}
+
+.hud-status {
+  max-width: 230px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+}
+
+.mini-btn kbd {
+  padding: 1px 4px;
+  border: 1px solid rgba(192, 216, 240, .25);
+  border-radius: 3px;
+  color: #8097a9;
+  font: 9px var(--font-mono);
+}
+
+#puzzle-board {
+  overflow: hidden;
+  isolation: isolate;
+  margin-top: 14px;
+  border: 1px solid rgba(57, 177, 222, .16);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(7, 60, 76, .27), transparent 67%),
+    linear-gradient(rgba(30, 116, 151, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 116, 151, .055) 1px, transparent 1px),
+    rgba(2, 8, 17, .28);
+  background-size: auto, 40px 40px, 40px 40px, auto;
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, .36), 0 18px 45px rgba(0, 0, 0, .18);
+}
+
+#puzzle-board::before,
+#puzzle-board::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#puzzle-board::before {
+  inset: 18px;
+  border: 1px solid rgba(103, 210, 238, .07);
+  clip-path: polygon(0 0, 18% 0, 18% 1px, 82% 1px, 82% 0, 100% 0, 100% 18%, calc(100% - 1px) 18%, calc(100% - 1px) 82%, 100% 82%, 100% 100%, 82% 100%, 82% calc(100% - 1px), 18% calc(100% - 1px), 18% 100%, 0 100%, 0 82%, 1px 82%, 1px 18%, 0 18%);
+}
+
+#beam-canvas {
+  transform: translate(-50%, -50%) scale(var(--puzzle-scale, 1));
+  transform-origin: center;
+}
+
+#puzzle-grid {
+  flex: 0 0 960px;
+  transform: scale(var(--puzzle-scale, 1));
+  transform-origin: center;
+}
+
+.mirror-slot {
+  border-radius: 12px;
+  outline: none;
+}
+
+.mirror-slot:focus-visible .mirror-housing {
+  border-color: #fff1a8;
+  box-shadow: 0 0 0 3px rgba(255, 226, 126, .26), 0 0 28px rgba(255, 215, 112, .7);
+}
+
+.mirror-slot.locked:focus-visible .mirror-housing {
+  box-shadow: 0 0 0 3px rgba(0, 255, 119, .24), 0 0 25px var(--color-loki-green);
+}
+
+.mirror-housing {
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(15, 29, 45, .98), rgba(2, 8, 17, .98));
+  box-shadow: 0 10px 20px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -8px 14px rgba(0, 210, 255, .1);
+}
+
+.mirror-surface-indicator {
+  width: 58px;
+  height: 5px;
+  border: 1px solid rgba(226, 250, 255, .7);
+  box-shadow: 0 0 10px var(--color-tesseract-blue), 0 0 24px rgba(0, 210, 255, .8);
+}
+
+.obstacle-pillar {
+  background: linear-gradient(145deg, #202835, #080a12 68%);
+  border-color: rgba(255, 111, 101, .42);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, .6), inset 0 0 16px rgba(255, 60, 72, .13);
+}
+
+.receiver .receiver-core,
+.emitter .node-core {
+  box-shadow: 0 0 22px currentColor, 0 0 52px rgba(0, 210, 255, .42);
+}
+
+
+
+#tesseract-cube.scripted-motion {
+  animation: none;
+}
+
+#tesseract-cube.surging .tesseract-img {
+  animation: artifactCharge .7s ease-in-out infinite alternate;
+}
+
+#tesseract-cube.in-flight .tesseract-img {
+  animation: none;
+}
+
+@keyframes artifactCharge {
+  from {
+    filter: drop-shadow(0 0 25px var(--color-tesseract-blue)) drop-shadow(0 0 50px #0055ff) brightness(1);
+  }
+
+  to {
+    filter: drop-shadow(0 0 45px #fff) drop-shadow(0 0 90px #00d2ff) brightness(1.35);
+  }
+}
+
+@media (max-width: 980px) {
+  .puzzle-hud-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .hud-instruction {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
+  }
+
+  .hud-controls {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .hud-relays {
+    gap: 6px;
+  }
+
+  .relay-tag {
+    font-size: 9px;
+    letter-spacing: .7px;
+    padding: 3px 6px;
+  }
+}
+
+/* The vault's integrity and decoy hazards are part of the optics, not a score HUD. */
+.hud-controls {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.integrity-readout {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 112px;
+  color: #88a6b5;
+  font: 8px var(--font-mono);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+#integrity-cells {
+  display: flex;
+  gap: 7px;
+}
+
+.integrity-cell {
+  display: block;
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  border: 1px solid rgba(119, 255, 207, .9);
+  background: linear-gradient(135deg, #d9fff4, #37eaaa 55%, #087c77);
+  box-shadow: 0 0 8px rgba(49, 237, 183, .7), inset 0 0 4px rgba(255, 255, 255, .7);
+  transition: opacity .3s ease, filter .3s ease, transform .3s ease;
+}
+
+.integrity-cell.spent {
+  opacity: .22;
+  filter: grayscale(1);
+  transform: rotate(45deg) scale(.7);
+  box-shadow: none;
+}
+
+.decoy-mirror-slot .mirror-housing {
+  border-color: rgba(255, 67, 83, .72);
+  box-shadow: 0 0 14px rgba(255, 37, 62, .25), inset 0 0 18px rgba(255, 30, 55, .16);
+}
+
+.decoy-mirror-slot .mirror-surface-indicator {
+  background: linear-gradient(90deg, #fff 0%, #ff667a 45%, #ff193d 100%);
+  box-shadow: 0 0 12px #ff2648, 0 0 26px rgba(255, 20, 50, .7);
+}
+
+.decoy-mark {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  z-index: 5;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border: 1px solid rgba(255, 141, 145, .75);
+  border-radius: 50%;
+  background: rgba(69, 4, 15, .9);
+  color: #ffdadd;
+  font: 700 11px var(--font-mono);
+  box-shadow: 0 0 12px rgba(255, 40, 70, .55);
+  pointer-events: none;
+}
+
+.decoy-mirror-slot.energized .mirror-housing {
+  border-color: #ff364f;
+  box-shadow: 0 0 22px #ff193d, inset 0 0 20px rgba(255, 14, 45, .58);
+}
+
+#puzzle-board.decoy-hit {
+  animation: decoyPulse .2s ease-in-out 2;
+}
+
+#puzzle-board.overload {
+  animation: vaultOverload .12s linear 8;
+  box-shadow: inset 0 0 120px rgba(255, 0, 42, .48), 0 0 50px rgba(255, 0, 40, .7);
+}
+
+.hud-status.connected {
+  border-color: #66ffc2;
+  color: #c4ffe3;
+  background: rgba(0, 255, 139, .15);
+  box-shadow: 0 0 25px rgba(0, 255, 139, .32);
+}
+
+.loki-sprite-wrapper {
+  width: 300px;
+  height: 470px;
+}
+
+.vault-lighting-overlay {
+  background:
+    radial-gradient(ellipse at 22% 72%, rgba(0, 255, 119, .15), transparent 34%),
+    radial-gradient(circle at 68% 45%, rgba(0, 210, 255, .28) 0%, transparent 60%),
+    linear-gradient(115deg, rgba(0, 255, 119, .08) 0%, transparent 45%, rgba(0, 210, 255, .12) 80%);
+}
+
+#green-magic-bridge.active {
+  background: linear-gradient(90deg, rgba(0, 255, 119, .98), rgba(0, 210, 255, .96), rgba(236, 255, 255, .94));
+  box-shadow: 0 0 32px var(--color-loki-green), 0 0 70px var(--color-tesseract-blue);
+}
+
+@keyframes decoyPulse {
+  50% {
+    filter: brightness(1.7) saturate(1.6);
+    transform: translateX(3px);
+  }
+}
+
+@keyframes vaultOverload {
+  25% {
+    transform: translateX(-4px);
+  }
+
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+/* ==========================================================================
+   ANIMATIONS & KEYFRAMES
+   ========================================================================== */
+@keyframes lokiIdleBreath {
+  0% {
+    transform: translateY(0px) scale(1);
+  }
+
+  50% {
+    transform: translateY(-3px) scale(1.008);
+  }
+
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes lokiGlitchJitter {
+  0% {
+    transform: translate(-2px, 1px);
+  }
+
+  100% {
+    transform: translate(2px, -1px);
+  }
+}
+
+@keyframes tesseractFloat {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-16px) rotate(2deg);
+  }
+
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.97);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes rotateRays {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes barrierPulse {
+  0% {
+    transform: scale(1);
+    filter: brightness(1.1) contrast(1.2);
+  }
+
+  100% {
+    transform: scale(1.03);
+    filter: brightness(1.35) contrast(1.4);
+  }
+}
+
+@keyframes magicAuraPulse {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+
+  100% {
+    opacity: 0.75;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes particleWiggle {
+  0% {
+    transform: scale(0.95) rotate(-3deg);
+  }
+
+  100% {
+    transform: scale(1.08) rotate(3deg);
+  }
+}
+
+@keyframes energyBridgePulse {
+  0% {
+    box-shadow: 0 0 25px var(--color-loki-green);
+    filter: brightness(1);
+  }
+
+  100% {
+    box-shadow: 0 0 55px var(--color-tesseract-blue);
+    filter: brightness(1.35);
+  }
+}
+
+@keyframes cosmicDrift {
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: 550px 550px;
+  }
+}
+
+@keyframes spinSlow {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blink {
+  0% {
+    opacity: 0.3;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes alarmPulse {
+  0% {
+    opacity: 0.2;
+  }
+
+  100% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes btnPulse {
+  0% {
+    box-shadow: 0 0 10px rgba(255, 34, 68, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 0 30px rgba(255, 34, 68, 0.8), inset 0 0 15px rgba(255, 34, 68, 0.4);
+  }
+
+  100% {
+    box-shadow: 0 0 10px rgba(255, 34, 68, 0.4);
+  }
+}
+
+@keyframes introFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes victoryZoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes glitchBar {
+  0% {
+    transform: scaleX(1);
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: scaleX(0.7) translateX(30px);
+    opacity: 0.4;
+  }
+
+  100% {
+    transform: scaleX(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes textGlitch {
+  0% {
+    transform: none;
+  }
+
+  92% {
+    transform: none;
+  }
+
+  93% {
+    transform: skewX(-10deg) scaleY(1.1);
+    text-shadow: -2px 0 red, 2px 0 blue;
+  }
+
+  95% {
+    transform: none;
+  }
+
+  97% {
+    transform: skewX(12deg);
+    text-shadow: 2px 0 red, -2px 0 blue;
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes prismPulse {
+  0% {
+    transform: rotate(45deg) scale(0.96);
+    filter: brightness(1) saturate(1.2);
+  }
+
+  100% {
+    transform: rotate(45deg) scale(1.08);
+    filter: brightness(1.3) saturate(1.5);
+  }
+}
+
+@keyframes runeBlink {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 16px #ff1133);
+  }
+}
+</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -355,6 +2880,1864 @@
     <div id="vignette-overlay"></div>
   </div>
 
-  <script src="script.js"></script>
+  <script>
+// script.js
+/**
+ * ============================================================================
+ * LOKI: THE STOLEN TESSERACT - REDESIGNED COMPLEX PUZZLE ENGINE
+ * ============================================================================
+ * Pure Vanilla JavaScript implementation
+ * No external libraries or engines
+ */
+
+(function () {
+  'use strict';
+
+  // ==========================================================================
+  // GAME STATE DEFINITIONS (Streamlined 4-Phase Progression)
+  // ==========================================================================
+  const STATES = {
+    INTRO: 'INTRO',
+    MIRROR_PUZZLE: 'MIRROR_PUZZLE',
+    DEBUGGING: 'DEBUGGING',
+    RESTART: 'RESTART',
+    COMPLETED: 'COMPLETED'
+  };
+
+  let currentState = STATES.INTRO;
+  let isTransitioning = false;
+
+  // DOM Core Elements
+  const gameContainer = document.getElementById('game-container');
+  const vaultScene = document.getElementById('vault-scene');
+  const barrierDome = document.getElementById('barrier-dome');
+  const tesseractCube = document.getElementById('tesseract-cube');
+  const dialogueBox = document.getElementById('dialogue-box');
+  const dialogueText = document.getElementById('dialogue-text');
+  const greenMagicBridge = document.getElementById('green-magic-bridge');
+  const lokiContainer = document.getElementById('loki-container');
+  const lokiActor = document.getElementById('loki-actor');
+  const lokiMasterArt = document.getElementById('loki-master');
+  const LOKI_POSES = {
+    idle: 'assets/characters/loki-catch.png',
+    casting: 'assets/characters/loki-catch.png',
+    glitch: 'assets/characters/loki-surprise-cutout.png',
+    victory: 'assets/characters/loki-catch.png'
+  };
+
+  // Phase Layers
+  const phases = {
+    intro: document.getElementById('phase-intro'),
+    puzzle: document.getElementById('phase-puzzle'),
+    debug: document.getElementById('phase-debug'),
+    finale: document.getElementById('phase-finale')
+  };
+
+  // ==========================================================================
+  // UNIFIED LOKI CHARACTER CONTROLLER (Consistent Master Asset)
+  // ==========================================================================
+  function setLokiState(stateClass) {
+    if (!lokiActor) return;
+    lokiActor.className = 'loki-sprite-wrapper';
+    if (stateClass) {
+      lokiActor.classList.add(stateClass);
+    }
+    const pose = stateClass === 'loki-actor-casting' ? LOKI_POSES.casting
+      : stateClass === 'loki-actor-glitch' ? LOKI_POSES.glitch
+        : stateClass === 'loki-actor-victory' ? LOKI_POSES.victory
+          : LOKI_POSES.idle;
+    if (lokiMasterArt && !lokiMasterArt.src.endsWith(pose.replace('assets/', ''))) {
+      lokiMasterArt.src = pose;
+    }
+  }
+
+  // ==========================================================================
+  // CINEMATIC DIALOGUE SYSTEM
+  // ==========================================================================
+  let dialogueTimeout = null;
+  let typewriterInterval = null;
+
+  function showDialogue(text, durationMs = 4500) {
+    if (typewriterInterval) clearInterval(typewriterInterval);
+    if (dialogueTimeout) clearTimeout(dialogueTimeout);
+
+    dialogueText.textContent = '';
+    dialogueBox.classList.remove('dialogue-hidden');
+
+    let charIndex = 0;
+    typewriterInterval = setInterval(() => {
+      if (charIndex < text.length) {
+        dialogueText.textContent += text.charAt(charIndex);
+        charIndex++;
+      } else {
+        clearInterval(typewriterInterval);
+      }
+    }, 25);
+
+    dialogueTimeout = setTimeout(() => {
+      dialogueBox.classList.add('dialogue-hidden');
+    }, durationMs);
+  }
+
+  // ==========================================================================
+  // STATE MACHINE & PHASE TRANSITIONS
+  // ==========================================================================
+  function dismissInfiltrationAlarms() {
+    gameContainer.classList.remove('alarm-active', 'infiltration-active');
+    const infiltrationSystem = document.getElementById('vault-infiltration-system');
+    if (infiltrationSystem) {
+      infiltrationSystem.classList.add('powering-down');
+    }
+  }
+
+  function setPhase(targetState) {
+    if (isTransitioning && targetState !== STATES.COMPLETED) return;
+    isTransitioning = true;
+    currentState = targetState;
+
+    if (targetState !== STATES.MIRROR_PUZZLE && beamAnimFrame) {
+      cancelAnimationFrame(beamAnimFrame);
+      beamAnimFrame = null;
+    }
+
+    // Hide all phase layers
+    Object.values(phases).forEach(phase => {
+      if (phase) phase.classList.remove('active');
+    });
+
+    // Reset alarm styling unless in debug
+    if (targetState !== STATES.DEBUGGING) {
+      dismissInfiltrationAlarms();
+    }
+
+    switch (targetState) {
+      case STATES.INTRO:
+        phases.intro.classList.add('active');
+        setLokiState('');
+        if (lokiContainer) lokiContainer.style.left = '-15px';
+        vaultScene.style.transform = 'translateZ(0px)';
+        dismissInfiltrationAlarms();
+        isTransitioning = false;
+        break;
+
+      case STATES.MIRROR_PUZZLE:
+        phases.puzzle.classList.add('active');
+        setLokiState('loki-actor-casting');
+        if (lokiContainer) lokiContainer.style.left = '-15px';
+        vaultScene.style.transform = 'translateZ(0px)';
+        showDialogue("A dual-harmonic containment grid. Let us see if its architects were clever.");
+        initComplexMirrorPuzzle();
+        isTransitioning = false;
+        break;
+
+      case STATES.DEBUGGING:
+        phases.debug.classList.add('active');
+        setLokiState('loki-actor-glitch');
+        gameContainer.classList.add('alarm-active', 'infiltration-active');
+        const infiltrationSystem = document.getElementById('vault-infiltration-system');
+        if (infiltrationSystem) {
+          infiltrationSystem.classList.remove('powering-down');
+          const topTape = infiltrationSystem.querySelector('.hazard-tape.top .hazard-text');
+          const botTape = infiltrationSystem.querySelector('.hazard-tape.bottom .hazard-text');
+          if (topTape) topTape.textContent = '⚠ SECURITY BREACH: UNAUTHORIZED INFILTRATION DETECTED // SECTOR 07 ⚠';
+          if (botTape) botTape.textContent = '⚠ TEMPORAL LOCKDOWN ACTIVE // CODE: TVA-404 // ALL EXITS SEALED ⚠';
+        }
+        vaultScene.style.transform = 'translateZ(0px)';
+        showDialogue("The vault detects an intruder. How amusingly desperate.");
+        initDebuggingPhase();
+        isTransitioning = false;
+        break;
+
+      case STATES.RESTART:
+        vaultScene.style.transform = 'translateZ(0px)';
+        executeVaultRebootSequence();
+        break;
+
+      case STATES.COMPLETED:
+        phases.finale.classList.add('active');
+        vaultScene.style.transform = 'translateZ(0px)';
+        dismissInfiltrationAlarms();
+        isTransitioning = false;
+        break;
+    }
+  }
+
+  // ==========================================================================
+  // PHASE 2: ADVANCED 9x7 SPLIT-BEAM PUZZLE ENGINE
+  // ==========================================================================
+  const beamCanvas = document.getElementById('beam-canvas');
+  const beamCtx = beamCanvas.getContext('2d');
+  const puzzleStatusEl = document.getElementById('puzzle-status');
+  const relayAlphaTag = document.getElementById('relay-alpha-tag');
+  const relayBetaTag = document.getElementById('relay-beta-tag');
+  const receiverAlphaEl = document.getElementById('receiver-alpha');
+  const receiverBetaEl = document.getElementById('receiver-beta');
+  const prismSplitterEl = document.getElementById('prism-splitter');
+  const btnResetMirrors = document.getElementById('btn-reset-mirrors');
+
+  // A fixed 9 x 7 optical grid: four mirrors reach the prism, then each branch
+  // passes three mirrors before reaching its relay. Two red decoys guard side routes.
+  const SOURCE_POS = { x: 40, y: 260 };
+  const SPLITTER_POS = { x: 480, y: 260 };
+  const RCV_A_POS = { x: 920, y: 113 };
+  const RCV_B_POS = { x: 920, y: 407 };
+  const OBSTACLES = [
+    { x: 260, y: 40 }, { x: 810, y: 40 }, { x: 920, y: 40 },
+    { x: 260, y: 480 }, { x: 810, y: 480 }, { x: 920, y: 480 }
+  ];
+  // Most route pieces need one or two turns; the opening beam touches a decoy
+  // for free as a visual warning, while only player-caused new contacts cost integrity.
+  const INITIAL_ANGLES = [0, 0, 270, 270, 0, 270, 0, 270, 0, 0, 90, 180];
+  const mirrors = [
+    { id: 'mirror-0', x: 150, y: 260, angle: 0, solvedAngle: 90, el: document.getElementById('mirror-0') },
+    { id: 'mirror-1', x: 150, y: 113, angle: 0, solvedAngle: 90, el: document.getElementById('mirror-1') },
+    { id: 'mirror-2', x: 370, y: 113, angle: 270, solvedAngle: 0, el: document.getElementById('mirror-2') },
+    { id: 'mirror-3', x: 370, y: 260, angle: 270, solvedAngle: 0, el: document.getElementById('mirror-3') },
+    { id: 'mirror-4', x: 480, y: 40, angle: 0, solvedAngle: 90, el: document.getElementById('mirror-4') },
+    { id: 'mirror-5', x: 700, y: 40, angle: 270, solvedAngle: 0, el: document.getElementById('mirror-5') },
+    { id: 'mirror-6', x: 700, y: 113, angle: 0, solvedAngle: 0, el: document.getElementById('mirror-6') },
+    { id: 'mirror-7', x: 480, y: 480, angle: 270, solvedAngle: 0, el: document.getElementById('mirror-7') },
+    { id: 'mirror-8', x: 700, y: 480, angle: 0, solvedAngle: 90, el: document.getElementById('mirror-8') },
+    { id: 'mirror-9', x: 700, y: 407, angle: 0, solvedAngle: 90, el: document.getElementById('mirror-9') },
+    { id: 'mirror-decoy-a', x: 150, y: 333, angle: 90, decoy: true, el: document.getElementById('mirror-decoy-a') },
+    { id: 'mirror-decoy-b', x: 590, y: 113, angle: 180, decoy: true, el: document.getElementById('mirror-decoy-b') }
+  ];
+
+  const ROUTE_MIRROR_COUNT = mirrors.filter(mirror => !mirror.decoy).length;
+  const integrityCells = [...document.querySelectorAll('.integrity-cell')];
+  let integrityStrikes = 0;
+  let decoyFaultActive = false;
+  let puzzleOverloading = false;
+
+  let puzzleSolved = false;
+  let beamAnimFrame = null;
+  let beamPulsePhase = 0;
+
+  function reflectRay(inDir, angle) {
+    if (angle === 0) {
+      if (inDir === 'RIGHT') return 'DOWN';
+      if (inDir === 'DOWN')  return 'RIGHT';
+      return null;
+    }
+    if (angle === 90) {
+      if (inDir === 'RIGHT') return 'UP';
+      if (inDir === 'UP')    return 'RIGHT';
+      return null;
+    }
+    if (angle === 180) {
+      if (inDir === 'LEFT')  return 'UP';
+      if (inDir === 'UP')    return 'LEFT';
+      return null;
+    }
+    if (angle === 270) {
+      if (inDir === 'LEFT')  return 'DOWN';
+      if (inDir === 'DOWN')  return 'LEFT';
+      return null;
+    }
+    return null;
+  }
+
+  function initComplexMirrorPuzzle() {
+    puzzleSolved = false;
+    integrityStrikes = 0;
+    decoyFaultActive = false;
+    puzzleOverloading = false;
+    document.getElementById('puzzle-board')?.classList.remove('decoy-hit', 'overload');
+    renderIntegrity();
+    puzzleStatusEl.textContent = 'CONTAINMENT ACTIVE';
+    puzzleStatusEl.classList.remove('connected');
+
+    receiverAlphaEl.classList.remove('active');
+    receiverBetaEl.classList.remove('active');
+    prismSplitterEl.classList.remove('active');
+
+    const conduitAlpha = document.getElementById('conduit-alpha');
+    const conduitBeta = document.getElementById('conduit-beta');
+    if (conduitAlpha) conduitAlpha.classList.remove('charged', 'conduit-venting');
+    if (conduitBeta) conduitBeta.classList.remove('charged', 'conduit-venting');
+
+    relayAlphaTag.classList.remove('powered');
+    relayAlphaTag.querySelector('.relay-text').textContent = 'RELAY α: INACTIVE';
+    relayBetaTag.classList.remove('powered');
+    relayBetaTag.querySelector('.relay-text').textContent = 'RELAY β: INACTIVE';
+
+    // Setup mirror elements
+    mirrors.forEach((m, idx) => {
+      m.angle = INITIAL_ANGLES[idx];
+      updateMirrorVisuals(m);
+      m.el.classList.remove('locked', 'energized');
+      m.el.tabIndex = 0;
+      m.el.setAttribute('role', 'button');
+      m.el.setAttribute('aria-disabled', 'false');
+      m.el.onkeydown = event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onMirrorClick(idx);
+        }
+      };
+      m.el.onclick = () => onMirrorClick(idx);
+    });
+
+    if (btnResetMirrors) {
+      btnResetMirrors.onclick = () => {
+        if (puzzleSolved || puzzleOverloading) return;
+        mirrors.forEach((m, idx) => {
+          m.angle = INITIAL_ANGLES[idx];
+          updateMirrorVisuals(m);
+        });
+        evaluatePuzzle({ penalize: false });
+      };
+    }
+
+    startBeamRenderer();
+    evaluatePuzzle();
+    fitPuzzleBoard();
+  }
+
+  function fitGameStage() {
+    const container = document.getElementById('game-container');
+    if (!container) return;
+    const scaleX = window.innerWidth / 1280;
+    const scaleY = window.innerHeight / 720;
+    const scale = Math.min(1, scaleX, scaleY);
+    container.style.transform = `scale(${scale})`;
+  }
+
+  function fitPuzzleBoard() {
+    fitGameStage();
+    const board = document.getElementById('puzzle-board');
+    if (!board) return;
+    const scale = Math.min(1, (board.clientWidth - 24) / 960, (board.clientHeight - 24) / 520);
+    document.documentElement.style.setProperty('--puzzle-scale', String(Math.max(0.45, scale)));
+  }
+
+  // Telekinetic and Spark VFX System
+  const sparkParticles = [];
+  const magicArcs = [];
+  let photonTravelOffset = 0;
+
+  function triggerLokiTelekinesis(targetX, targetY) {
+    setLokiState('loki-actor-casting');
+    magicArcs.push({
+      startX: 70,
+      startY: 260,
+      targetX,
+      targetY,
+      alpha: 1.0,
+      decay: 0.05,
+      branches: Array.from({ length: 4 }, () => Math.random() * 20 - 10)
+    });
+
+    // Spawn green glyph burst at mirror target
+    for (let i = 0; i < 8; i++) {
+      const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.2;
+      const speed = 1.5 + Math.random() * 2.5;
+      sparkParticles.push({
+        x: targetX,
+        y: targetY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        radius: 2 + Math.random() * 2,
+        color: '#00ff77',
+        alpha: 1,
+        decay: 0.04
+      });
+    }
+
+    setTimeout(() => {
+      if (currentState === STATES.MIRROR_PUZZLE) {
+        setLokiState('loki-actor-casting');
+      }
+    }, 600);
+  }
+
+  function spawnLaserSparks(x, y, color = '#00d2ff', count = 3) {
+    if (sparkParticles.length > 80) return;
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.8 + Math.random() * 2.2;
+      sparkParticles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        radius: 1.5 + Math.random() * 2,
+        color,
+        alpha: 0.9,
+        decay: 0.035
+      });
+    }
+  }
+
+  function onMirrorClick(mirrorIndex) {
+    if (puzzleSolved || puzzleOverloading) return;
+    const mirror = mirrors[mirrorIndex];
+    mirror.angle = (mirror.angle + 90) % 360;
+    updateMirrorVisuals(mirror);
+    triggerLokiTelekinesis(mirror.x, mirror.y);
+    evaluatePuzzle({ penalize: true });
+  }
+
+  function updateMirrorVisuals(mirror) {
+    const surfaceLine = mirror.el.querySelector('.mirror-surface-indicator');
+    const angleTag = mirror.el.querySelector('.mirror-angle-tag');
+
+    if (angleTag) angleTag.textContent = `${mirror.angle}°`;
+    if (surfaceLine) {
+      surfaceLine.style.transform = `rotate(${mirror.angle + 45}deg)`;
+    }
+    mirror.el.setAttribute('data-angle', mirror.angle);
+    const label = mirror.decoy ? `Red decoy mirror ${mirror.el.dataset.index}` : `Route mirror ${Number(mirror.el.dataset.index) + 1}`;
+    mirror.el.setAttribute('aria-label', `${label}, ${mirror.angle} degrees. Activate to rotate 90 degrees.`);
+  }
+
+  function renderIntegrity() {
+    integrityCells.forEach((cell, index) => cell.classList.toggle('spent', index < integrityStrikes));
+    const readout = document.getElementById('integrity-readout');
+    if (readout) readout.setAttribute('aria-label', `Vault integrity: ${integrityCells.length - integrityStrikes} of ${integrityCells.length} cells remaining`);
+  }
+
+  function traceSingleRay(startPos, startDir) {
+    let pos = { x: startPos.x, y: startPos.y };
+    let dir = startDir;
+    const path = [{ x: pos.x, y: pos.y }];
+    const energized = new Set();
+    let hitSplitter = false;
+    let hitRcvA = false;
+    let hitRcvB = false;
+    let hitDecoy = false;
+
+    for (let step = 0; step < 12; step++) {
+      let nextHit = null;
+      let minDist = Infinity;
+
+      // Check obstacles
+      OBSTACLES.forEach(obs => {
+        let hit = false, dist = Infinity;
+        if (dir === 'RIGHT' && obs.y === pos.y && obs.x > pos.x) { hit = true; dist = obs.x - pos.x; }
+        else if (dir === 'LEFT' && obs.y === pos.y && obs.x < pos.x) { hit = true; dist = pos.x - obs.x; }
+        else if (dir === 'DOWN' && obs.x === pos.x && obs.y > pos.y) { hit = true; dist = obs.y - pos.y; }
+        else if (dir === 'UP' && obs.x === pos.x && obs.y < pos.y) { hit = true; dist = pos.y - obs.y; }
+        if (hit && dist < minDist) { minDist = dist; nextHit = { type: 'obs', pos: obs }; }
+      });
+
+      // Check splitter
+      let sHit = false, sDist = Infinity;
+      if (dir === 'RIGHT' && SPLITTER_POS.y === pos.y && SPLITTER_POS.x > pos.x) { sHit = true; sDist = SPLITTER_POS.x - pos.x; }
+      else if (dir === 'LEFT' && SPLITTER_POS.y === pos.y && SPLITTER_POS.x < pos.x) { sHit = true; sDist = pos.x - SPLITTER_POS.x; }
+      else if (dir === 'DOWN' && SPLITTER_POS.x === pos.x && SPLITTER_POS.y > pos.y) { sHit = true; sDist = SPLITTER_POS.y - pos.y; }
+      else if (dir === 'UP' && SPLITTER_POS.x === pos.x && SPLITTER_POS.y < pos.y) { sHit = true; sDist = pos.y - SPLITTER_POS.y; }
+      if (sHit && sDist < minDist) { minDist = sDist; nextHit = { type: 'splitter', pos: SPLITTER_POS }; }
+
+      // Check mirrors
+      mirrors.forEach(m => {
+        let hit = false, dist = Infinity;
+        if (dir === 'RIGHT' && m.y === pos.y && m.x > pos.x) { hit = true; dist = m.x - pos.x; }
+        else if (dir === 'LEFT' && m.y === pos.y && m.x < pos.x) { hit = true; dist = pos.x - m.x; }
+        else if (dir === 'DOWN' && m.x === pos.x && m.y > pos.y) { hit = true; dist = m.y - pos.y; }
+        else if (dir === 'UP' && m.x === pos.x && m.y < pos.y) { hit = true; dist = pos.y - m.y; }
+        if (hit && dist < minDist) { minDist = dist; nextHit = { type: 'mirror', mirror: m, pos: { x: m.x, y: m.y } }; }
+      });
+
+      // Check receivers
+      const targets = [
+        { type: 'rcvA', pos: RCV_A_POS },
+        { type: 'rcvB', pos: RCV_B_POS }
+      ];
+      targets.forEach(tgt => {
+        let hit = false, dist = Infinity;
+        if (dir === 'RIGHT' && tgt.pos.y === pos.y && tgt.pos.x > pos.x) { hit = true; dist = tgt.pos.x - pos.x; }
+        else if (dir === 'LEFT' && tgt.pos.y === pos.y && tgt.pos.x < pos.x) { hit = true; dist = pos.x - tgt.pos.x; }
+        else if (dir === 'DOWN' && tgt.pos.x === pos.x && tgt.pos.y > pos.y) { hit = true; dist = tgt.pos.y - pos.y; }
+        else if (dir === 'UP' && tgt.pos.x === pos.x && tgt.pos.y < pos.y) { hit = true; dist = pos.y - tgt.pos.y; }
+        if (hit && dist < minDist) { minDist = dist; nextHit = tgt; }
+      });
+
+      if (!nextHit) {
+        let endX = pos.x, endY = pos.y;
+        if (dir === 'RIGHT') endX = 960;
+        if (dir === 'LEFT')  endX = 0;
+        if (dir === 'DOWN')  endY = 520;
+        if (dir === 'UP')    endY = 0;
+        path.push({ x: endX, y: endY });
+        break;
+      }
+
+      path.push({ x: nextHit.pos.x, y: nextHit.pos.y });
+      pos = nextHit.pos;
+
+      if (nextHit.type === 'obs') break;
+      if (nextHit.type === 'rcvA') { hitRcvA = true; break; }
+      if (nextHit.type === 'rcvB') { hitRcvB = true; break; }
+      if (nextHit.type === 'splitter') { hitSplitter = true; break; }
+
+      if (nextHit.type === 'mirror') {
+        if (nextHit.mirror.decoy) {
+          hitDecoy = true;
+          break;
+        }
+        const outDir = reflectRay(dir, nextHit.mirror.angle);
+        if (outDir) {
+          energized.add(nextHit.mirror.id);
+          dir = outDir;
+        } else {
+          break;
+        }
+      }
+    }
+
+    return { path, energized, hitSplitter, hitRcvA, hitRcvB, hitDecoy };
+  }
+
+  function traceFullOpticalCircuit() {
+    const primary = traceSingleRay(SOURCE_POS, 'RIGHT');
+    let alpha = null;
+    let beta = null;
+    const allEnergized = new Set(primary.energized);
+
+    if (primary.hitSplitter) {
+      alpha = traceSingleRay(SPLITTER_POS, 'UP');
+      beta = traceSingleRay(SPLITTER_POS, 'DOWN');
+      alpha.energized.forEach(id => allEnergized.add(id));
+      beta.energized.forEach(id => allEnergized.add(id));
+    }
+
+    const hitRcvA = alpha ? alpha.hitRcvA : false;
+    const hitRcvB = beta ? beta.hitRcvB : false;
+    const hitDecoy = primary.hitDecoy || Boolean(alpha?.hitDecoy) || Boolean(beta?.hitDecoy);
+
+    return { primary, alpha, beta, allEnergized, hitRcvA, hitRcvB, hitDecoy };
+  }
+
+  function evaluatePuzzle({ penalize = false } = {}) {
+    const { primary, allEnergized, hitRcvA, hitRcvB, hitDecoy } = traceFullOpticalCircuit();
+    const board = document.getElementById('puzzle-board');
+
+    if (penalize && hitDecoy && !decoyFaultActive) {
+      integrityStrikes += 1;
+      renderIntegrity();
+      board?.classList.add('decoy-hit');
+      gameContainer.classList.add('alarm-active');
+      setTimeout(() => {
+        board?.classList.remove('decoy-hit');
+        if (currentState !== STATES.DEBUGGING) gameContainer.classList.remove('alarm-active');
+      }, 650);
+
+      if (integrityStrikes >= integrityCells.length) {
+        puzzleOverloading = true;
+        board?.classList.add('overload');
+        puzzleStatusEl.textContent = 'CORE OVERLOAD · CIRCUIT RESETTING';
+        showDialogue('The decoys have overloaded the vault. Recalibrating the circuit.');
+        setTimeout(() => {
+          mirrors.forEach((mirror, index) => {
+            mirror.angle = INITIAL_ANGLES[index];
+            updateMirrorVisuals(mirror);
+            mirror.el.classList.remove('energized');
+          });
+          integrityStrikes = 0;
+          decoyFaultActive = false;
+          puzzleOverloading = false;
+          board?.classList.remove('decoy-hit', 'overload');
+          gameContainer.classList.remove('alarm-active');
+          renderIntegrity();
+          evaluatePuzzle();
+          puzzleStatusEl.textContent = `CONTAINMENT ACTIVE · 0/${ROUTE_MIRROR_COUNT} MIRRORS`;
+        }, 1100);
+        return;
+      }
+    }
+    decoyFaultActive = hitDecoy;
+
+    // Visual feedback on mirror nodes
+    mirrors.forEach(m => {
+      m.el.classList.toggle('energized', allEnergized.has(m.id));
+    });
+
+    // Visual feedback on splitter
+    prismSplitterEl.classList.toggle('active', primary.hitSplitter);
+
+    // Visual feedback on receivers
+    receiverAlphaEl.classList.toggle('active', hitRcvA);
+    receiverBetaEl.classList.toggle('active', hitRcvB);
+
+    // Update HUD Relay badges
+    if (hitRcvA) {
+      relayAlphaTag.classList.add('powered');
+      relayAlphaTag.querySelector('.relay-text').textContent = 'RELAY α: CHARGED';
+    } else {
+      relayAlphaTag.classList.remove('powered');
+      relayAlphaTag.querySelector('.relay-text').textContent = 'RELAY α: INACTIVE';
+    }
+
+    if (hitRcvB) {
+      relayBetaTag.classList.add('powered');
+      relayBetaTag.querySelector('.relay-text').textContent = 'RELAY β: CHARGED';
+    } else {
+      relayBetaTag.classList.remove('powered');
+      relayBetaTag.querySelector('.relay-text').textContent = 'RELAY β: INACTIVE';
+    }
+
+    // Win condition: both relays charged through all ten route mirrors.
+    if (hitRcvA && hitRcvB && allEnergized.size === ROUTE_MIRROR_COUNT && !hitDecoy && !puzzleSolved) {
+      puzzleSolved = true;
+      puzzleStatusEl.textContent = 'DUAL CONTAINMENT BREACHED';
+      puzzleStatusEl.classList.add('connected');
+
+      mirrors.forEach(m => m.el.classList.add('locked'));
+      mirrors.forEach(m => {
+        m.el.tabIndex = -1;
+        m.el.setAttribute('aria-disabled', 'true');
+      });
+      showDialogue("The twin harmonics align. The vault is collapsing!");
+
+      // Loki strides confidently into center stage!
+      if (lokiContainer) {
+        lokiContainer.style.left = '515px';
+      }
+
+      setTimeout(() => {
+        setPhase(STATES.DEBUGGING);
+      }, 2400);
+    } else if (hitRcvA || hitRcvB) {
+      puzzleStatusEl.textContent = `PARTIAL ALIGNMENT · ${allEnergized.size}/${ROUTE_MIRROR_COUNT} MIRRORS`;
+      puzzleStatusEl.classList.remove('connected');
+    } else {
+      puzzleStatusEl.textContent = `CONTAINMENT ACTIVE · ${allEnergized.size}/${ROUTE_MIRROR_COUNT} MIRRORS`;
+      puzzleStatusEl.classList.remove('connected');
+    }
+
+    if (hitDecoy && !puzzleOverloading) {
+      puzzleStatusEl.textContent = `DECOY HIT · ${integrityCells.length - integrityStrikes} INTEGRITY LEFT`;
+    }
+  }
+
+  function drawLaserPathVolumetric(ctx, path, primaryColor, glowColor, width = 6, isDecoy = false) {
+    if (!path || path.length < 2) return;
+
+    // 1. Broad Volumetric Atmospheric Haze
+    ctx.beginPath();
+    ctx.moveTo(path[0].x, path[0].y);
+    for (let i = 1; i < path.length; i++) {
+      ctx.lineTo(path[i].x, path[i].y);
+    }
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const glowWidth = width * 3.2 + Math.sin(beamPulsePhase) * 4;
+    ctx.strokeStyle = glowColor;
+    ctx.lineWidth = glowWidth;
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = 24;
+    ctx.stroke();
+
+    // 2. Focused Plasma Core Body
+    ctx.strokeStyle = primaryColor;
+    ctx.lineWidth = width * 1.2;
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+
+    // 3. Ultra-Bright White Hot Centerline
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(1.8, width * 0.35);
+    ctx.shadowBlur = 4;
+    ctx.stroke();
+
+    // 4. Traveling Photon Energy Packets along the beam lines
+    for (let i = 0; i < path.length - 1; i++) {
+      const p1 = path[i];
+      const p2 = path[i + 1];
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 4) continue;
+
+      const photonSpacing = 55;
+      const speed = photonTravelOffset % photonSpacing;
+
+      for (let offset = speed; offset < dist; offset += photonSpacing) {
+        const ratio = offset / dist;
+        const px = p1.x + dx * ratio;
+        const py = p1.y + dy * ratio;
+
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(2, width * 0.45), 0, Math.PI * 2);
+        ctx.fillStyle = isDecoy ? '#ff99aa' : '#ffffff';
+        ctx.shadowColor = primaryColor;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+      }
+
+      // Spark bursts at reflection vertices
+      if (i > 0 && Math.random() < 0.25) {
+        spawnLaserSparks(p1.x, p1.y, isDecoy ? '#ff2244' : '#00e1ff', 1);
+      }
+    }
+
+    // Spark burst at terminal impact point
+    const endPoint = path[path.length - 1];
+    if (Math.random() < 0.3) {
+      spawnLaserSparks(endPoint.x, endPoint.y, isDecoy ? '#ff2244' : primaryColor, 2);
+    }
+  }
+
+  function drawMagicArcs(ctx) {
+    for (let i = magicArcs.length - 1; i >= 0; i--) {
+      const arc = magicArcs[i];
+      arc.alpha -= arc.decay;
+      if (arc.alpha <= 0) {
+        magicArcs.splice(i, 1);
+        continue;
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(arc.startX, arc.startY);
+
+      const midX = (arc.startX + arc.targetX) / 2;
+      const midY = (arc.startY + arc.targetY) / 2;
+      const jitterX = Math.sin(beamPulsePhase * 4 + i) * 18;
+      const jitterY = Math.cos(beamPulsePhase * 4 + i) * 18;
+
+      ctx.quadraticCurveTo(midX + jitterX, midY + jitterY, arc.targetX, arc.targetY);
+      ctx.strokeStyle = `rgba(0, 255, 119, ${arc.alpha})`;
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = '#00ff77';
+      ctx.shadowBlur = 18;
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(255, 255, 255, ${arc.alpha * 0.9})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function updateAndDrawSparks(ctx) {
+    for (let i = sparkParticles.length - 1; i >= 0; i--) {
+      const p = sparkParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.alpha -= p.decay;
+
+      if (p.alpha <= 0) {
+        sparkParticles.splice(i, 1);
+        continue;
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function startBeamRenderer() {
+    if (beamAnimFrame) cancelAnimationFrame(beamAnimFrame);
+
+    function renderLoop() {
+      beamPulsePhase += 0.06;
+      photonTravelOffset += 1.8;
+      beamCtx.clearRect(0, 0, 960, 520);
+
+      const { primary, alpha, beta } = traceFullOpticalCircuit();
+
+      // 1. Draw Primary Beam (Electric Tesseract Blue)
+      drawLaserPathVolumetric(
+        beamCtx,
+        primary.path,
+        primary.hitDecoy ? 'rgba(255, 50, 75, 0.95)' : 'rgba(0, 215, 255, 0.9)',
+        primary.hitDecoy ? 'rgba(255, 20, 50, 0.6)' : 'rgba(0, 180, 255, 0.45)',
+        6,
+        primary.hitDecoy
+      );
+
+      // 2. Draw Branch Alpha (Upper - Prismatic Azure Cyan)
+      if (alpha) {
+        drawLaserPathVolumetric(
+          beamCtx,
+          alpha.path,
+          alpha.hitDecoy ? 'rgba(255, 50, 75, 0.95)' : 'rgba(0, 235, 255, 0.92)',
+          alpha.hitDecoy ? 'rgba(255, 20, 50, 0.6)' : 'rgba(0, 210, 255, 0.45)',
+          5.5,
+          alpha.hitDecoy
+        );
+      }
+
+      // 3. Draw Branch Beta (Lower - Mystic Emerald Cyan)
+      if (beta) {
+        drawLaserPathVolumetric(
+          beamCtx,
+          beta.path,
+          beta.hitDecoy ? 'rgba(255, 50, 75, 0.95)' : 'rgba(0, 255, 170, 0.92)',
+          beta.hitDecoy ? 'rgba(255, 20, 50, 0.6)' : 'rgba(0, 255, 119, 0.45)',
+          5.5,
+          beta.hitDecoy
+        );
+      }
+
+      // 4. Draw Loki Magic Telekinetic Arcs
+      drawMagicArcs(beamCtx);
+
+      // 5. Draw Spark Particles
+      updateAndDrawSparks(beamCtx);
+
+      beamAnimFrame = requestAnimationFrame(renderLoop);
+    }
+
+    renderLoop();
+  }
+
+  // ==========================================================================
+  // PHASE 3: TVA DIAGNOSTICS & DEBUGGING INTERRUPTION
+  // ==========================================================================
+  const btnDebugBypass = document.getElementById('btn-debug-bypass');
+
+  function initDebuggingPhase() {
+    document.querySelectorAll('.terminal-log .dynamic-log').forEach(line => line.remove());
+    btnDebugBypass.disabled = false;
+    btnDebugBypass.querySelector('.btn-text').textContent = 'OVERRIDE LOCKDOWN';
+    btnDebugBypass.onclick = handleBypassClick;
+  }
+
+  function handleBypassClick() {
+    btnDebugBypass.disabled = true;
+    btnDebugBypass.querySelector('.btn-text').textContent = 'INITIALIZING SYSTEM OVERRIDE...';
+
+    const terminalLog = document.querySelector('.terminal-log');
+    const p1 = document.createElement('p');
+    p1.className = 'log-line warning dynamic-log';
+    p1.innerHTML = '<span class="log-prefix">&gt;&gt;</span> INJECTING TEMPORAL BYPASS PROTOCOL...';
+    terminalLog.appendChild(p1);
+
+    setTimeout(() => {
+      const p2 = document.createElement('p');
+      p2.className = 'log-line success dynamic-log';
+      p2.innerHTML = '<span class="log-prefix">&gt;&gt;</span> TVA ERROR OVERRIDDEN. CORE RESTORATION CONFIRMED.';
+      terminalLog.appendChild(p2);
+
+      // Infiltration alarm dismissal: update tapes and trigger complete power-down!
+      const topTape = document.querySelector('.hazard-tape.top .hazard-text');
+      const botTape = document.querySelector('.hazard-tape.bottom .hazard-text');
+      if (topTape) topTape.textContent = '>> TEMPORAL OVERRIDE ACCEPTED // SECURITY PURGE COMPLETE <<';
+      if (botTape) botTape.textContent = '>> INFILTRATION PURGED // CONTAINMENT RESTORED TO STASIS <<';
+
+      setTimeout(() => {
+        dismissInfiltrationAlarms();
+        showDialogue("A childish security protocol. Easily bypassed.");
+      }, 500);
+
+      setTimeout(() => {
+        setPhase(STATES.RESTART);
+      }, 1600);
+    }, 1200);
+  }
+
+  function triggerBarrierShatter() {
+    const container = document.getElementById('barrier-shards');
+    if (!container) return;
+    container.innerHTML = '';
+    container.classList.add('barrier-shards-active');
+
+    // 6 radial hexagon shards flying outward in a circle
+    const vectors = [
+      'translate(0px, -65px)',
+      'translate(56px, -32px)',
+      'translate(56px, 32px)',
+      'translate(0px, 65px)',
+      'translate(-56px, 32px)',
+      'translate(-56px, -32px)'
+    ];
+
+    vectors.forEach((vec, idx) => {
+      const shard = document.createElement('div');
+      shard.className = 'barrier-shard';
+      shard.style.top = '50%';
+      shard.style.left = '50%';
+      shard.style.setProperty('--shard-vector', vec);
+      shard.style.animationDelay = `${idx * 0.04}s`;
+      container.appendChild(shard);
+    });
+
+    setTimeout(() => {
+      container.classList.remove('barrier-shards-active');
+      container.innerHTML = '';
+    }, 1400);
+  }
+
+  // ==========================================================================
+  // PHASE 4: CINEMATIC GRAND FINALE - CLAIM THE TESSERACT
+  // ==========================================================================
+  let cinematicVFXRunning = false;
+  let cinematicVFXAnimId = null;
+
+  // --------------------------------------------------------------------------
+  // High-Performance 60fps 4D Hypercube & Particle Physics VFX Engine
+  // --------------------------------------------------------------------------
+  const CinematicEngine = (() => {
+    const vfxCanvas = document.getElementById('cinematic-vfx-canvas');
+    const vfxCtx = vfxCanvas ? vfxCanvas.getContext('2d') : null;
+
+    // 4D Hypercube (Tesseract) Mathematical Model
+    const tesseractVertices = [];
+    for (let i = 0; i < 16; i++) {
+      tesseractVertices.push([
+        (i & 1 ? 1 : -1),
+        (i & 2 ? 1 : -1),
+        (i & 4 ? 1 : -1),
+        (i & 8 ? 1 : -1)
+      ]);
+    }
+
+    const tesseractEdges = [];
+    for (let i = 0; i < 16; i++) {
+      for (let j = i + 1; j < 16; j++) {
+        let diff = 0;
+        for (let k = 0; k < 4; k++) {
+          if (tesseractVertices[i][k] !== tesseractVertices[j][k]) diff++;
+        }
+        if (diff === 1) tesseractEdges.push([i, j]);
+      }
+    }
+
+    // 24 Hypercube square faces for volumetric translucent refraction
+    const tesseractFaces = [];
+    for (let i = 0; i < 16; i++) {
+      for (let j = i + 1; j < 16; j++) {
+        for (let k = j + 1; k < 16; k++) {
+          for (let l = k + 1; l < 16; l++) {
+            let sharedCoords = 0;
+            for (let c = 0; c < 4; c++) {
+              if (tesseractVertices[i][c] === tesseractVertices[j][c] &&
+                  tesseractVertices[j][c] === tesseractVertices[k][c] &&
+                  tesseractVertices[k][c] === tesseractVertices[l][c]) {
+                sharedCoords++;
+              }
+            }
+            if (sharedCoords === 2) {
+              tesseractFaces.push([i, j, l, k]);
+            }
+          }
+        }
+      }
+    }
+
+    // Orbiting cosmic stardust particles
+    const cosmicMotes = Array.from({ length: 48 }, (_, i) => ({
+      angle: (i / 48) * Math.PI * 2,
+      orbitR: 28 + (i % 6) * 9,
+      speed: 0.02 + (i % 5) * 0.008,
+      tilt: 0.35 + (i % 3) * 0.25,
+      yOffset: ((i % 7) - 3) * 5,
+      size: 1.2 + (i % 3) * 0.8,
+      alpha: 0.3 + (i % 4) * 0.22
+    }));
+
+    // Particle pools for explosion & shockwaves
+    let shards = [];
+    let shockwaves = [];
+    let sparks = [];
+    let tendrilParticles = [];
+    let distortionRings = [];
+
+    // State variables
+    let cubeX = 1091;
+    let cubeY = 428;
+    let cubeScale = 1.0;
+    let cubeVisible = false;
+    let tesseractAngles = { xw: 0, yz: 0, zw: 0 };
+    let runeAngle = 0;
+    let tendrilStrength = 0;
+    let flashAlpha = 0;
+    let caught = false;
+    let catchGlow = 0;
+
+    function reset() {
+      shards = [];
+      shockwaves = [];
+      sparks = [];
+      tendrilParticles = [];
+      distortionRings = [];
+      cubeX = 1091;
+      cubeY = 428;
+      cubeScale = 1.0;
+      cubeVisible = false;
+      tesseractAngles = { xw: 0, yz: 0, zw: 0 };
+      runeAngle = 0;
+      tendrilStrength = 0;
+      flashAlpha = 0;
+      caught = false;
+      catchGlow = 0;
+      if (vfxCtx && vfxCanvas) {
+        vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
+      }
+    }
+
+    function triggerBarrierShatter(centerX, centerY) {
+      flashAlpha = 0.95;
+      shockwaves.push({
+        x: centerX,
+        y: centerY,
+        radius: 10,
+        maxRadius: 380,
+        speed: 16,
+        alpha: 1.0,
+        color: '#00e5ff'
+      });
+
+      // 160 Faceted Crystalline Glass Shards
+      const shardCount = 160;
+      for (let i = 0; i < shardCount; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 4 + Math.random() * 19;
+        const numPts = 3 + Math.floor(Math.random() * 3);
+        const polyPts = [];
+        const baseRadius = 4 + Math.random() * 14;
+        for (let p = 0; p < numPts; p++) {
+          const pAngle = (p / numPts) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
+          const r = baseRadius * (0.6 + Math.random() * 0.8);
+          polyPts.push({ x: Math.cos(pAngle) * r, y: Math.sin(pAngle) * r });
+        }
+
+        shards.push({
+          x: centerX + (Math.random() - 0.5) * 20,
+          y: centerY + (Math.random() - 0.5) * 20,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - (1.5 + Math.random() * 3.5),
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.28,
+          poly: polyPts,
+          alpha: 1.0,
+          life: 0,
+          maxLife: 55 + Math.random() * 45,
+          colorHue: 185 + Math.random() * 30
+        });
+      }
+
+      // Spark Burst
+      for (let s = 0; s < 60; s++) {
+        const sAngle = Math.random() * Math.PI * 2;
+        const sSpeed = 3 + Math.random() * 14;
+        sparks.push({
+          x: centerX,
+          y: centerY,
+          vx: Math.cos(sAngle) * sSpeed,
+          vy: Math.sin(sAngle) * sSpeed,
+          life: 0,
+          maxLife: 30 + Math.random() * 35,
+          alpha: 1.0,
+          color: s % 2 === 0 ? '#00e5ff' : '#00ff77',
+          size: 1.5 + Math.random() * 2
+        });
+      }
+    }
+
+    function triggerCatchBurst(handX, handY) {
+      caught = true;
+      catchGlow = 1.0;
+      flashAlpha = 0.85;
+
+      // Colossal full-screen supernova shockwave
+      shockwaves.push({
+        x: handX,
+        y: handY,
+        radius: 12,
+        maxRadius: 850,
+        speed: 28,
+        alpha: 1.0,
+        color: '#ffffff'
+      });
+      shockwaves.push({
+        x: handX,
+        y: handY,
+        radius: 8,
+        maxRadius: 720,
+        speed: 22,
+        alpha: 0.9,
+        color: '#00e5ff'
+      });
+      shockwaves.push({
+        x: handX,
+        y: handY,
+        radius: 4,
+        maxRadius: 600,
+        speed: 17,
+        alpha: 0.85,
+        color: '#00ff77'
+      });
+
+      // 80 High-Velocity Forward Kinetic Sparks
+      for (let s = 0; s < 80; s++) {
+        const sAngle = -Math.PI * 0.75 + Math.random() * Math.PI * 1.5;
+        const sSpeed = 6 + Math.random() * 22;
+        sparks.push({
+          x: handX,
+          y: handY,
+          vx: Math.cos(sAngle) * sSpeed,
+          vy: Math.sin(sAngle) * sSpeed,
+          life: 0,
+          maxLife: 40 + Math.random() * 45,
+          alpha: 1.0,
+          color: s % 3 === 0 ? '#ffffff' : (s % 3 === 1 ? '#00e5ff' : '#00ff77'),
+          size: 2 + Math.random() * 2.5
+        });
+      }
+    }
+
+    // 4D Rotation and Projection of Hypercube
+    function project4D(v, angles, size, cx, cy) {
+      let x = v[0], y = v[1], z = v[2], w = v[3];
+
+      // Rotate X-W plane
+      const c1 = Math.cos(angles.xw), s1 = Math.sin(angles.xw);
+      const x1 = x * c1 - w * s1;
+      const w1 = x * s1 + w * c1;
+
+      // Rotate Y-Z plane
+      const c2 = Math.cos(angles.yz), s2 = Math.sin(angles.yz);
+      const y2 = y * c2 - z * s2;
+      const z2 = y * s2 + z * c2;
+
+      // Rotate Z-W plane
+      const c3 = Math.cos(angles.zw), s3 = Math.sin(angles.zw);
+      const z3 = z2 * c3 - w1 * s3;
+      const w3 = z2 * s3 + w1 * c3;
+
+      // 4D to 3D perspective projection
+      const wDist = 2.4;
+      const scale4D = 1 / (wDist - w3);
+      const x3D = x1 * scale4D;
+      const y3D = y2 * scale4D;
+      const z3D = z3 * scale4D;
+
+      // 3D to 2D perspective projection
+      const zDist = 3.6;
+      const scale3D = (size * 105) / (zDist - z3D);
+      return {
+        x: cx + x3D * scale3D,
+        y: cy + y3D * scale3D,
+        depth: z3D + w3
+      };
+    }
+
+    function render(time) {
+      if (!vfxCtx || !vfxCanvas) return;
+      vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
+
+      const lokiHandX = (lokiContainer ? lokiContainer.offsetLeft : 310) + 168;
+      const lokiHandY = 555;
+
+      // 1. Full-Screen Flash Bleed
+      if (flashAlpha > 0.005) {
+        vfxCtx.save();
+        vfxCtx.fillStyle = `rgba(200, 245, 255, ${flashAlpha})`;
+        vfxCtx.fillRect(0, 0, vfxCanvas.width, vfxCanvas.height);
+        vfxCtx.restore();
+        flashAlpha *= 0.88;
+      }
+
+      // 2. Crystalline Glass Shards Physics
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const s = shards[i];
+        s.life++;
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.32; // Gravity
+        s.vx *= 0.985;
+        s.vy *= 0.985;
+        s.rot += s.vRot;
+        s.alpha = Math.max(0, 1 - (s.life / s.maxLife));
+
+        vfxCtx.save();
+        vfxCtx.translate(s.x, s.y);
+        vfxCtx.rotate(s.rot);
+        vfxCtx.beginPath();
+        if (s.poly && s.poly.length > 0) {
+          vfxCtx.moveTo(s.poly[0].x, s.poly[0].y);
+          for (let p = 1; p < s.poly.length; p++) {
+            vfxCtx.lineTo(s.poly[p].x, s.poly[p].y);
+          }
+          vfxCtx.closePath();
+          vfxCtx.fillStyle = `hsla(${s.colorHue}, 90%, 65%, ${s.alpha * 0.45})`;
+          vfxCtx.fill();
+          vfxCtx.lineWidth = 1.2;
+          vfxCtx.strokeStyle = `rgba(220, 255, 255, ${s.alpha * 0.95})`;
+          vfxCtx.stroke();
+        }
+        vfxCtx.restore();
+
+        // Shard Spark Trail
+        if (s.life % 4 === 0 && s.alpha > 0.3) {
+          sparks.push({
+            x: s.x,
+            y: s.y,
+            vx: (Math.random() - 0.5) * 1.5,
+            vy: (Math.random() - 0.5) * 1.5,
+            life: 0,
+            maxLife: 20,
+            alpha: s.alpha * 0.7,
+            color: '#00e5ff',
+            size: 1
+          });
+        }
+
+        if (s.life >= s.maxLife) {
+          shards.splice(i, 1);
+        }
+      }
+
+      // 3. Shockwave Rings
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.radius += sw.speed;
+        sw.alpha = Math.max(0, 1 - (sw.radius / sw.maxRadius));
+
+        vfxCtx.save();
+        vfxCtx.beginPath();
+        vfxCtx.ellipse(sw.x, sw.y, sw.radius, sw.radius * 0.58, 0, 0, Math.PI * 2);
+        vfxCtx.lineWidth = Math.max(1, (1 - (sw.radius / sw.maxRadius)) * 6.5);
+        vfxCtx.strokeStyle = sw.color;
+        vfxCtx.globalAlpha = sw.alpha;
+        vfxCtx.shadowColor = sw.color;
+        vfxCtx.shadowBlur = 24;
+        vfxCtx.stroke();
+        vfxCtx.restore();
+
+        if (sw.radius >= sw.maxRadius) {
+          shockwaves.splice(i, 1);
+        }
+      }
+
+      // 4. Kinetic Sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.life++;
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.08;
+        sp.vx *= 0.97;
+        sp.alpha = Math.max(0, 1 - (sp.life / sp.maxLife));
+
+        vfxCtx.save();
+        vfxCtx.fillStyle = sp.color;
+        vfxCtx.globalAlpha = sp.alpha;
+        vfxCtx.shadowColor = sp.color;
+        vfxCtx.shadowBlur = 8;
+        vfxCtx.fillRect(sp.x - sp.size / 2, sp.y - sp.size / 2, sp.size, sp.size);
+        vfxCtx.restore();
+
+        if (sp.life >= sp.maxLife) {
+          sparks.splice(i, 1);
+        }
+      }
+
+      // 5. Loki's Seidr Magic Tendrils & 3D Runic Arrays
+      if (tendrilStrength > 0.01) {
+        // A. 3D Rotating Asgardian Runic Circles around Loki's Hand
+        runeAngle += 0.035;
+        vfxCtx.save();
+        vfxCtx.translate(lokiHandX, lokiHandY);
+        vfxCtx.scale(1, 0.45); // 3D Perspective tilt
+        vfxCtx.rotate(runeAngle);
+
+        vfxCtx.beginPath();
+        vfxCtx.arc(0, 0, 52 * tendrilStrength, 0, Math.PI * 2);
+        vfxCtx.strokeStyle = 'rgba(0, 255, 119, 0.7)';
+        vfxCtx.lineWidth = 2.2;
+        vfxCtx.shadowColor = '#00ff77';
+        vfxCtx.shadowBlur = 18;
+        vfxCtx.stroke();
+
+        vfxCtx.beginPath();
+        vfxCtx.arc(0, 0, 36 * tendrilStrength, 0, Math.PI * 2);
+        vfxCtx.setLineDash([8, 6]);
+        vfxCtx.strokeStyle = 'rgba(242, 201, 76, 0.85)';
+        vfxCtx.lineWidth = 1.8;
+        vfxCtx.stroke();
+        vfxCtx.setLineDash([]);
+
+        // Runic Glyphs
+        const runes = ['ᛚ', 'ᛟ', 'ᚲ', 'ᛁ', 'ᚨ', 'ᛋ', 'ᚷ', 'ᚨ', 'ᚱ', 'ᛞ'];
+        vfxCtx.font = 'bold 13px Cinzel, serif';
+        vfxCtx.fillStyle = 'rgba(255, 230, 130, 0.9)';
+        for (let r = 0; r < runes.length; r++) {
+          const rA = (r / runes.length) * Math.PI * 2;
+          const rx = Math.cos(rA) * 44 * tendrilStrength;
+          const ry = Math.sin(rA) * 44 * tendrilStrength;
+          vfxCtx.fillText(runes[r], rx - 4, ry + 4);
+        }
+        vfxCtx.restore();
+
+        // B. Procedural Writhing Seidr Tendrils Connecting Hand to Cube
+        const numTendrils = 4;
+        const dx = cubeX - lokiHandX;
+        const dy = cubeY - lokiHandY;
+
+        for (let t = 0; t < numTendrils; t++) {
+          const wavePhase = time * 0.004 + t * 1.6;
+          const cp1x = lokiHandX + dx * 0.3 + Math.sin(wavePhase) * 45;
+          const cp1y = lokiHandY + dy * 0.3 - 40 + Math.cos(wavePhase * 1.2) * 35;
+          const cp2x = lokiHandX + dx * 0.7 + Math.cos(wavePhase * 0.8) * 40;
+          const cp2y = lokiHandY + dy * 0.7 - 20 + Math.sin(wavePhase * 1.5) * 30;
+
+          // Triple-Pass Glow
+          vfxCtx.save();
+          vfxCtx.beginPath();
+          vfxCtx.moveTo(lokiHandX, lokiHandY);
+          vfxCtx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, cubeX, cubeY);
+
+          // Wide outer emerald aura
+          vfxCtx.lineWidth = 16 * tendrilStrength;
+          vfxCtx.strokeStyle = 'rgba(0, 255, 119, 0.22)';
+          vfxCtx.shadowColor = '#00ff77';
+          vfxCtx.shadowBlur = 25;
+          vfxCtx.stroke();
+
+          // Electric cyan-green plasma ribbon
+          vfxCtx.lineWidth = 5 * tendrilStrength;
+          vfxCtx.strokeStyle = t % 2 === 0 ? 'rgba(0, 235, 255, 0.85)' : 'rgba(0, 255, 180, 0.85)';
+          vfxCtx.shadowColor = '#00e5ff';
+          vfxCtx.shadowBlur = 15;
+          vfxCtx.stroke();
+
+          // White-hot core
+          vfxCtx.lineWidth = 1.8 * tendrilStrength;
+          vfxCtx.strokeStyle = '#ffffff';
+          vfxCtx.stroke();
+          vfxCtx.restore();
+        }
+
+        // Particle stream along tendrils
+        if (Math.random() < 0.6) {
+          tendrilParticles.push({
+            p: 0,
+            speed: 0.02 + Math.random() * 0.02,
+            waveOff: (Math.random() - 0.5) * 20,
+            size: 1.5 + Math.random() * 2
+          });
+        }
+
+        for (let pIdx = tendrilParticles.length - 1; pIdx >= 0; pIdx--) {
+          const tp = tendrilParticles[pIdx];
+          tp.p += tp.speed;
+          if (tp.p >= 1) {
+            tendrilParticles.splice(pIdx, 1);
+            continue;
+          }
+          const tP = tp.p;
+          const pX = Math.pow(1 - tP, 3) * lokiHandX +
+                     3 * Math.pow(1 - tP, 2) * tP * (lokiHandX + dx * 0.3) +
+                     3 * (1 - tP) * Math.pow(tP, 2) * (lokiHandX + dx * 0.7) +
+                     Math.pow(tP, 3) * cubeX + tp.waveOff * Math.sin(tP * Math.PI);
+          const pY = Math.pow(1 - tP, 3) * lokiHandY +
+                     3 * Math.pow(1 - tP, 2) * tP * (lokiHandY + dy * 0.3 - 40) +
+                     3 * (1 - tP) * Math.pow(tP, 2) * (lokiHandY + dy * 0.7 - 20) +
+                     Math.pow(tP, 3) * cubeY;
+
+          vfxCtx.save();
+          vfxCtx.fillStyle = '#00ff77';
+          vfxCtx.shadowColor = '#00e5ff';
+          vfxCtx.shadowBlur = 10;
+          vfxCtx.beginPath();
+          vfxCtx.arc(pX, pY, tp.size, 0, Math.PI * 2);
+          vfxCtx.fill();
+          vfxCtx.restore();
+        }
+      }
+
+      // 6. Volumetric 4D Tesseract Rendering
+      if (cubeVisible) {
+        tesseractAngles.xw += 0.018;
+        tesseractAngles.yz += 0.024;
+        tesseractAngles.zw += 0.012;
+
+        const projected = tesseractVertices.map(v =>
+          project4D(v, tesseractAngles, cubeScale, cubeX, cubeY)
+        );
+
+        // A. 360-Degree Volumetric God Rays
+        vfxCtx.save();
+        const rayCount = 14;
+        const rayLen = (140 + Math.sin(time * 0.005) * 35) * cubeScale;
+        vfxCtx.globalCompositeOperation = 'screen';
+        for (let r = 0; r < rayCount; r++) {
+          const rAng = (r / rayCount) * Math.PI * 2 + time * 0.0012;
+          const rW = 0.09 + (r % 3) * 0.03;
+          vfxCtx.beginPath();
+          vfxCtx.moveTo(cubeX, cubeY);
+          vfxCtx.lineTo(cubeX + Math.cos(rAng - rW) * rayLen, cubeY + Math.sin(rAng - rW) * rayLen);
+          vfxCtx.lineTo(cubeX + Math.cos(rAng + rW) * rayLen, cubeY + Math.sin(rAng + rW) * rayLen);
+          vfxCtx.closePath();
+          const rayGrad = vfxCtx.createRadialGradient(cubeX, cubeY, 5, cubeX, cubeY, rayLen);
+          rayGrad.addColorStop(0, 'rgba(200, 245, 255, 0.45)');
+          rayGrad.addColorStop(0.35, 'rgba(0, 210, 255, 0.22)');
+          rayGrad.addColorStop(1, 'transparent');
+          vfxCtx.fillStyle = rayGrad;
+          vfxCtx.fill();
+        }
+        vfxCtx.restore();
+
+        // B. Translucent Refractive Facet Faces
+        vfxCtx.save();
+        vfxCtx.globalCompositeOperation = 'screen';
+        tesseractFaces.forEach((face, fIdx) => {
+          vfxCtx.beginPath();
+          vfxCtx.moveTo(projected[face[0]].x, projected[face[0]].y);
+          for (let pt = 1; pt < 4; pt++) {
+            vfxCtx.lineTo(projected[face[pt]].x, projected[face[pt]].y);
+          }
+          vfxCtx.closePath();
+          vfxCtx.fillStyle = fIdx % 2 === 0
+            ? 'rgba(0, 220, 255, 0.12)'
+            : 'rgba(0, 150, 255, 0.08)';
+          vfxCtx.fill();
+        });
+        vfxCtx.restore();
+
+        // C. Glowing 4D Hypercube Wireframe Edges
+        vfxCtx.save();
+        vfxCtx.lineWidth = 2.2 * cubeScale;
+        vfxCtx.strokeStyle = 'rgba(0, 235, 255, 0.95)';
+        vfxCtx.shadowColor = '#00e5ff';
+        vfxCtx.shadowBlur = 18;
+        tesseractEdges.forEach(edge => {
+          const p1 = projected[edge[0]];
+          const p2 = projected[edge[1]];
+          vfxCtx.beginPath();
+          vfxCtx.moveTo(p1.x, p1.y);
+          vfxCtx.lineTo(p2.x, p2.y);
+          vfxCtx.stroke();
+        });
+        vfxCtx.restore();
+
+        // D. Inner Space Stone Singularity Plasma Core
+        vfxCtx.save();
+        const coreR = (22 + Math.sin(time * 0.008) * 4) * cubeScale;
+        const coreGrad = vfxCtx.createRadialGradient(cubeX, cubeY, 0, cubeX, cubeY, coreR);
+        coreGrad.addColorStop(0, '#ffffff');
+        coreGrad.addColorStop(0.3, 'rgba(180, 245, 255, 0.95)');
+        coreGrad.addColorStop(0.65, 'rgba(0, 210, 255, 0.6)');
+        coreGrad.addColorStop(1, 'transparent');
+
+        vfxCtx.beginPath();
+        vfxCtx.arc(cubeX, cubeY, coreR, 0, Math.PI * 2);
+        vfxCtx.fillStyle = coreGrad;
+        vfxCtx.shadowColor = '#00e5ff';
+        vfxCtx.shadowBlur = 30;
+        vfxCtx.fill();
+
+        // 8-Point Caustic Star Flares
+        const starLen = (48 + Math.cos(time * 0.01) * 12) * cubeScale;
+        vfxCtx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        vfxCtx.lineWidth = 1.8 * cubeScale;
+        vfxCtx.shadowColor = '#ffffff';
+        vfxCtx.shadowBlur = 14;
+        vfxCtx.beginPath();
+        vfxCtx.moveTo(cubeX - starLen, cubeY);
+        vfxCtx.lineTo(cubeX + starLen, cubeY);
+        vfxCtx.moveTo(cubeX, cubeY - starLen);
+        vfxCtx.lineTo(cubeX, cubeY + starLen);
+        const diagLen = starLen * 0.6;
+        vfxCtx.moveTo(cubeX - diagLen, cubeY - diagLen);
+        vfxCtx.lineTo(cubeX + diagLen, cubeY + diagLen);
+        vfxCtx.moveTo(cubeX + diagLen, cubeY - diagLen);
+        vfxCtx.lineTo(cubeX - diagLen, cubeY + diagLen);
+        vfxCtx.stroke();
+        vfxCtx.restore();
+
+        // E. Orbiting Celestial Stardust Motes
+        vfxCtx.save();
+        cosmicMotes.forEach(m => {
+          m.angle += m.speed;
+          const mx = cubeX + Math.cos(m.angle) * m.orbitR * cubeScale;
+          const my = cubeY + Math.sin(m.angle) * m.orbitR * m.tilt * cubeScale + m.yOffset * cubeScale;
+
+          vfxCtx.fillStyle = '#e0f8ff';
+          vfxCtx.globalAlpha = m.alpha;
+          vfxCtx.shadowColor = '#00e5ff';
+          vfxCtx.shadowBlur = 6;
+          vfxCtx.beginPath();
+          vfxCtx.arc(mx, my, m.size * cubeScale, 0, Math.PI * 2);
+          vfxCtx.fill();
+        });
+        vfxCtx.restore();
+      }
+
+      // 7. Cataclysmic Catch Aura Resonance & Celestial Specular Glow
+      if (cubeVisible && cubeX < lokiHandX + 220) {
+        vfxCtx.save();
+        vfxCtx.globalCompositeOperation = 'screen';
+        const glowProximity = Math.max(0, 1 - (cubeX - lokiHandX) / 220);
+        const lokiGlowGrad = vfxCtx.createRadialGradient(lokiHandX - 25, lokiHandY - 60, 10, lokiHandX - 25, lokiHandY - 60, 150);
+        lokiGlowGrad.addColorStop(0, `rgba(0, 225, 255, ${0.45 * glowProximity})`);
+        lokiGlowGrad.addColorStop(0.5, `rgba(0, 255, 119, ${0.2 * glowProximity})`);
+        lokiGlowGrad.addColorStop(1, 'transparent');
+        vfxCtx.fillStyle = lokiGlowGrad;
+        vfxCtx.beginPath();
+        vfxCtx.arc(lokiHandX - 25, lokiHandY - 60, 150, 0, Math.PI * 2);
+        vfxCtx.fill();
+        vfxCtx.restore();
+      }
+
+      if (caught && catchGlow > 0.01) {
+        vfxCtx.save();
+        const auraR = 110 * catchGlow;
+        const cGrad = vfxCtx.createRadialGradient(lokiHandX, lokiHandY, 0, lokiHandX, lokiHandY, auraR);
+        cGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        cGrad.addColorStop(0.3, 'rgba(0, 225, 255, 0.65)');
+        cGrad.addColorStop(0.7, 'rgba(0, 255, 119, 0.35)');
+        cGrad.addColorStop(1, 'transparent');
+
+        vfxCtx.beginPath();
+        vfxCtx.arc(lokiHandX, lokiHandY, auraR, 0, Math.PI * 2);
+        vfxCtx.fillStyle = cGrad;
+        vfxCtx.fill();
+        vfxCtx.restore();
+      }
+    }
+
+    return {
+      reset,
+      render,
+      triggerBarrierShatter,
+      triggerCatchBurst,
+      setCubePos: (x, y, scale = 1.0) => {
+        cubeX = x;
+        cubeY = y;
+        cubeScale = scale;
+      },
+      setCubeVisible: (v) => { cubeVisible = v; },
+      setTendrilStrength: (s) => { tendrilStrength = s; },
+      getCubePos: () => ({ x: cubeX, y: cubeY })
+    };
+  })();
+
+  function startCinematicVFXLoop() {
+    if (cinematicVFXRunning) return;
+    cinematicVFXRunning = true;
+    function loop(time) {
+      if (!cinematicVFXRunning) return;
+      CinematicEngine.render(time);
+      cinematicVFXAnimId = requestAnimationFrame(loop);
+    }
+    cinematicVFXAnimId = requestAnimationFrame(loop);
+  }
+
+  function stopCinematicVFXLoop() {
+    cinematicVFXRunning = false;
+    if (cinematicVFXAnimId) {
+      cancelAnimationFrame(cinematicVFXAnimId);
+      cinematicVFXAnimId = null;
+    }
+    CinematicEngine.reset();
+  }
+
+  // --------------------------------------------------------------------------
+  // The Complete Marvel Cinematic Finale Sequence
+  // --------------------------------------------------------------------------
+  function executeVaultRebootSequence() {
+    // 1. Silent, pure visual sequence initialization
+    dismissInfiltrationAlarms();
+    phases.debug.classList.remove('active');
+
+    // Enable Widescreen 2.39:1 Anamorphic Cinema Bars
+    gameContainer.classList.add('cinematic-active');
+    gameContainer.classList.remove('cinematic-finished');
+
+    // Reset and launch 60fps VFX Engine
+    CinematicEngine.reset();
+    startCinematicVFXLoop();
+
+    // Hide old HTML cube and old green bridge; our canvas draws the authentic 4D hypercube
+    if (tesseractCube) {
+      tesseractCube.style.opacity = '0';
+      tesseractCube.style.display = 'none';
+    }
+    if (greenMagicBridge) {
+      greenMagicBridge.style.opacity = '0';
+      greenMagicBridge.style.display = 'none';
+    }
+    const lokiHeldCube = document.getElementById('loki-held-cube');
+    if (lokiHeldCube) {
+      lokiHeldCube.style.opacity = '0';
+      lokiHeldCube.style.display = 'none';
+    }
+
+    // Pedestal coordinates in chamber for dramatic cinematic staging
+    const pedestalX = 880;
+    const pedestalY = 415;
+
+    // Glide the physical pedestal into the hero chamber focal point
+    const tesseractChamber = document.getElementById('tesseract-chamber');
+    if (tesseractChamber) {
+      tesseractChamber.style.transition = 'left 1.4s cubic-bezier(0.25, 1, 0.5, 1), top 1.4s ease';
+      tesseractChamber.style.left = `${pedestalX}px`;
+      tesseractChamber.style.top = `${pedestalY}px`;
+    }
+
+    // Loki advances smoothly into regal hero staging
+    const lokiTargetLeft = 310;
+    if (lokiContainer) {
+      lokiContainer.style.transition = 'left 1.8s cubic-bezier(0.25, 1, 0.5, 1)';
+      lokiContainer.style.left = `${lokiTargetLeft}px`;
+    }
+
+    // Camera Shot 1: Majestic Establishing Dolly-In
+    if (vaultScene) {
+      vaultScene.style.transition = 'transform 2.2s cubic-bezier(0.25, 1, 0.5, 1)';
+      vaultScene.style.transform = 'scale(1.06) translate(-25px, -12px)';
+    }
+
+    // Loki casting pose with dialogue
+    setLokiState('loki-actor-casting');
+    showDialogue("Alarms silenced. The vault belongs to me.");
+
+    // Conduits vent excess plasma
+    const conduitAlpha = document.getElementById('conduit-alpha');
+    const conduitBeta = document.getElementById('conduit-beta');
+    if (conduitAlpha) conduitAlpha.classList.add('conduit-venting');
+    if (conduitBeta) conduitBeta.classList.add('conduit-venting');
+
+    // ------------------------------------------------------------------------
+    // Beat 2: Loki Channels Seidr Magic (t = 1.8s)
+    // ------------------------------------------------------------------------
+    setTimeout(() => {
+      // Fade in Seidr Tendrils & 3D Runic Circles
+      let str = 0;
+      const tendrilInterval = setInterval(() => {
+        str += 0.05;
+        CinematicEngine.setTendrilStrength(Math.min(1.0, str));
+        if (str >= 1.0) clearInterval(tendrilInterval);
+      }, 30);
+
+      // Camera Shot 2: Focused Channeling Zoom
+      if (vaultScene) {
+        vaultScene.style.transition = 'transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1)';
+        vaultScene.style.transform = 'scale(1.12) translate(-60px, -18px)';
+      }
+    }, 1800);
+
+    // ------------------------------------------------------------------------
+    // Beat 3: The Crystalline Barrier Rupture (t = 3.2s)
+    // ------------------------------------------------------------------------
+    setTimeout(() => {
+      // Dissolve the DOM dome and explode 160+ crystalline glass shards on Canvas
+      if (barrierDome) {
+        barrierDome.classList.remove('active');
+        barrierDome.classList.add('dissolved');
+      }
+
+      CinematicEngine.triggerBarrierShatter(pedestalX, pedestalY);
+
+      // Camera Impulse Shake & Kinetic Kickback
+      if (vaultScene) {
+        vaultScene.classList.remove('camera-shaking');
+        void vaultScene.offsetWidth; // Force reflow
+        vaultScene.classList.add('camera-shaking');
+        setTimeout(() => {
+          vaultScene.classList.remove('camera-shaking');
+        }, 650);
+      }
+    }, 3200);
+
+    // ------------------------------------------------------------------------
+    // Beat 4: Zero-G Levitation of the 4D Tesseract (t = 4.2s)
+    // ------------------------------------------------------------------------
+    setTimeout(() => {
+      CinematicEngine.setCubeVisible(true);
+      CinematicEngine.setCubePos(pedestalX, pedestalY, 1.0);
+
+      // Smooth vertical zero-g lift from pedestal
+      let liftProgress = 0;
+      const liftInterval = setInterval(() => {
+        liftProgress += 0.04;
+        const curY = pedestalY - Math.sin(liftProgress * Math.PI * 0.5) * 45;
+        CinematicEngine.setCubePos(pedestalX, curY, 1.0 + liftProgress * 0.15);
+        if (liftProgress >= 1.0) clearInterval(liftInterval);
+      }, 25);
+    }, 4200);
+
+    // ------------------------------------------------------------------------
+    // Beat 5: Celestial Arc Flight across the Vault (t = 5.6s to 8.0s)
+    // ------------------------------------------------------------------------
+    setTimeout(() => {
+      const lokiHandX = lokiTargetLeft + 168;
+      const lokiHandY = 555;
+      const startX = pedestalX;
+      const startY = pedestalY - 45;
+
+      // Camera Shot 3: Tracking Flight
+      if (vaultScene) {
+        vaultScene.style.transition = 'transform 2.4s cubic-bezier(0.25, 1, 0.5, 1)';
+        vaultScene.style.transform = 'scale(1.15) translate(-110px, -22px)';
+      }
+
+      const flightDuration = 2200; // ms
+      let flightStart = null;
+
+      function animateFlight(now) {
+        if (!flightStart) flightStart = now;
+        const elapsed = now - flightStart;
+        const p = Math.min(1.0, elapsed / flightDuration);
+
+        // Cubic Bezier spline trajectory
+        const easeP = 0.5 - Math.cos(p * Math.PI) * 0.5; // Smooth S-curve
+        const cpX = (startX + lokiHandX) * 0.5;
+        const cpY = Math.min(startY, lokiHandY) - 50;
+
+        const curX = Math.pow(1 - easeP, 2) * startX + 2 * (1 - easeP) * easeP * cpX + Math.pow(easeP, 2) * lokiHandX;
+        const curY = Math.pow(1 - easeP, 2) * startY + 2 * (1 - easeP) * easeP * cpY + Math.pow(easeP, 2) * lokiHandY;
+        const curScale = 1.15 - easeP * 0.35; // Scales gracefully as it approaches hand
+
+        CinematicEngine.setCubePos(curX, curY, curScale);
+
+        // Specular glow on Loki increases as cube nears
+        if (p > 0.6) {
+          gameContainer.classList.add('loki-specular-active');
+        }
+
+        if (p < 1.0) {
+          requestAnimationFrame(animateFlight);
+        } else {
+          // ------------------------------------------------------------------
+          // Beat 6: The Catch — Cataclysmic Cosmic Supernova Burst (t = 8.0s)
+          // ------------------------------------------------------------------
+          CinematicEngine.setCubePos(lokiHandX, lokiHandY, 0.78);
+          CinematicEngine.setTendrilStrength(0);
+          CinematicEngine.triggerCatchBurst(lokiHandX, lokiHandY);
+
+          // Transition Loki to Victory Pose
+          setLokiState('loki-actor-victory');
+
+          // Camera Impulse Catch
+          if (vaultScene) {
+            vaultScene.classList.remove('camera-shaking');
+            void vaultScene.offsetWidth;
+            vaultScene.classList.add('camera-shaking');
+            setTimeout(() => {
+              vaultScene.classList.remove('camera-shaking');
+              vaultScene.style.transition = 'transform 2.5s cubic-bezier(0.16, 1, 0.3, 1)';
+              vaultScene.style.transform = 'scale(1.08) translate(-95px, -16px)';
+            }, 650);
+          }
+
+          // Chamber circuits cosmic surge
+          gameContainer.classList.add('vault-cosmic-surge');
+
+          // Subtitle dialogue
+          showDialogue("And that... was easier than expected.", 8000);
+
+          // ------------------------------------------------------------------
+          // Beat 7: Triumphant Stance (NO VICTORY LAYOUT)
+          // ------------------------------------------------------------------
+          setTimeout(() => {
+            setPhase(STATES.COMPLETED);
+            gameContainer.classList.add('cinematic-finished');
+          }, 1400);
+        }
+      }
+
+      requestAnimationFrame(animateFlight);
+    }, 5600);
+  }
+
+  // ==========================================================================
+  // EVENT LISTENERS & INITIALIZATION
+  // ==========================================================================
+  function setupEventListeners() {
+    const btnStartPuzzle = document.getElementById('btn-start-puzzle');
+    if (btnStartPuzzle) {
+      btnStartPuzzle.onclick = () => setPhase(STATES.MIRROR_PUZZLE);
+    }
+
+    const btnPlayAgain = document.getElementById('btn-play-again');
+    if (btnPlayAgain) {
+      btnPlayAgain.onclick = () => {
+        // Stop VFX engine
+        stopCinematicVFXLoop();
+
+        // Reset camera and cinematic classes
+        gameContainer.classList.remove(
+          'cinematic-active',
+          'cinematic-finished',
+          'loki-specular-active',
+          'vault-cosmic-surge'
+        );
+        if (vaultScene) {
+          vaultScene.classList.remove('camera-shaking');
+          vaultScene.style.transition = 'none';
+          vaultScene.style.transform = 'translateZ(0px)';
+        }
+
+        // Reset Loki to left staging
+        if (lokiContainer) {
+          lokiContainer.style.transition = 'none';
+          lokiContainer.style.left = '-15px';
+        }
+
+        // Reset chamber elements
+        const tChamber = document.getElementById('tesseract-chamber');
+        if (tChamber) {
+          tChamber.style.transition = 'none';
+          tChamber.style.left = '1091px';
+          tChamber.style.top = '428px';
+        }
+        if (barrierDome) {
+          barrierDome.classList.remove('dissolved');
+          barrierDome.classList.add('active');
+        }
+        if (tesseractCube) {
+          tesseractCube.style.transition = 'none';
+          tesseractCube.style.transform = 'none';
+          tesseractCube.style.opacity = '1';
+          tesseractCube.classList.remove('scripted-motion', 'surging', 'in-flight');
+        }
+        if (greenMagicBridge) {
+          greenMagicBridge.classList.remove('active');
+          greenMagicBridge.style.transform = 'none';
+          greenMagicBridge.style.width = '';
+        }
+        const dockPulse = document.getElementById('tesseract-dock-pulse');
+        if (dockPulse) dockPulse.classList.remove('pulsing');
+
+        dismissInfiltrationAlarms();
+        setPhase(STATES.INTRO);
+      };
+    }
+
+    document.addEventListener('keydown', event => {
+      if (currentState === STATES.MIRROR_PUZZLE && event.key.toLowerCase() === 'r') {
+        event.preventDefault();
+        btnResetMirrors?.click();
+      } else if (currentState === STATES.COMPLETED && event.key.toLowerCase() === 'r') {
+        event.preventDefault();
+        btnPlayAgain?.click();
+      }
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    fitGameStage();
+    setupEventListeners();
+    window.addEventListener('resize', fitPuzzleBoard);
+    setPhase(STATES.INTRO);
+  });
+
+  // Global exports for test automation and cinematic inspection
+  window.LokiGame = {
+    setPhase,
+    executeVaultRebootSequence,
+    STATES
+  };
+  window.__setPhase = setPhase;
+  window.__executeVaultRebootSequence = executeVaultRebootSequence;
+
+})();
+
+</script>
 </body>
 </html>
