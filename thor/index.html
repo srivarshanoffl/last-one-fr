@@ -2256,7 +2256,7 @@ body::after {
     <canvas id="gameCanvas"></canvas>
 
     <!-- LIVE BIFROST WARD MATRIX ELEMENT (FOR DEVTOOLS VERIFICATION) -->
-    <div id="bifrostWard" class="bifrost-ward" style="position: absolute; width:0; height:0; pointer-events: none; opacity:0;"></div>
+    <div id="bifrostWard" class="bifrost-ward" data-bifrost="blocked" style="position: absolute; width:0; height:0; pointer-events: none; opacity:0;"></div>
 
     <!-- CINEMATIC STORYLINE MISSION PANEL (STARTING SCREEN) -->
     <div class="cinematic-mission-panel" id="missionPanel">
@@ -2316,45 +2316,37 @@ body::after {
         </div>
         <div class="overlay-btn-group">
           <button class="overlay-btn gold" id="victoryRestartBtn">RESTART MISSION</button>
-          <a class="overlay-btn" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;" href="../antman/index.html">NEXT MISSION: ANT-MAN →</a>
+          <a class="overlay-btn" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;" href="../captain-america-safe-passage/index.html">NEXT MISSION: CAPTAIN AMERICA →</a>
         </div>
       </div>
     </div>
 
     <!-- ASGARDIAN RUNIC DEBUGGING TERMINAL OVERLAY -->
     <div class="debug-terminal-overlay hidden" id="debugTerminalOverlay">
-      <div class="debug-terminal-window">
-        <div class="terminal-header">
+      <div class="debug-terminal-window" style="background:linear-gradient(160deg, rgba(8,18,34,0.97), rgba(14,10,28,0.97)); border:1.5px solid rgba(56,189,248,0.6); box-shadow:0 0 42px rgba(56,189,248,0.25), inset 0 0 24px rgba(245,158,11,0.08);">
+        <div class="terminal-header" style="border-bottom:1px solid rgba(56,189,248,0.35);">
           <div class="terminal-title">
-            <span>⚡ ASGARDIAN BIFROST TERMINAL &bull; CSS DIAGNOSTIC HUD</span>
+            <span style="color:#7dd3fc;">⚡ ASGARDIAN BIFROST TERMINAL &bull; HTML ATTRIBUTE LOCK</span>
           </div>
           <button class="terminal-close-btn" id="terminalCloseBtn" title="Close Inspector">&times;</button>
         </div>
         <div class="terminal-body">
           <div class="terminal-briefing">
-            <div style="font-weight: 700; color: #f59e0b; margin-bottom: 8px; font-size: 15px; letter-spacing: 0.5px;">
-              ⚠️ ANOMALOUS STYLESHEET DETECTED: <code>#bifrost-ward-css</code>
+            <div style="font-weight: 700; color: #fbbf24; margin-bottom: 8px; font-size: 15px; letter-spacing: 0.5px;">
+              ⚠️ BIFROST GATE SEALED: <code>#bifrostWard</code>
             </div>
-            <p style="margin: 0 0 10px 0; line-height: 1.5; color: #e2e8f0;">
-              A CSS layout syntax defect is disrupting the Bifrost Ward matrix (<code>.bifrost-ward</code>) and blocking Thor's celestial Thunder power. The layout property has an invalid CSS declaration (<code>display: center;</code>) that fails rendering.
+            <p style="margin: 0 0 10px 0; line-height: 1.55; color: #e2e8f0;">
+              Thor's celestial Thunder cannot channel through the Bifrost while the HTML gate element is marked blocked.
             </p>
-            <div style="background: rgba(0,0,0,0.4); border-left: 3px solid #f59e0b; padding: 10px 14px; border-radius: 4px; font-family: monospace; font-size: 13px; color: #94a3b8; margin-bottom: 12px;">
-              <span style="color: #64748b;">// Target:</span> <span style="color: #38bdf8;">style#bifrost-ward-css &bull; .bifrost-ward</span><br>
-              <span style="color: #ef4444;">- display: center;</span> <span style="color: #64748b;">/* Invalid CSS property value */</span><br>
-              <span style="color: #22c55e;">+ display: flex;</span> <span style="color: #64748b;">/* Standard flexbox layout required */</span>
-            </div>
-            <div style="font-size: 13px; color: #cbd5e1; line-height: 1.5; background: rgba(30, 41, 59, 0.5); padding: 10px 14px; border-radius: 6px;">
-              <b>🛠️ HOW TO FIX USING BROWSER DEVTOOLS:</b><br>
-              1. Press <code>F12</code> or right-click to open <b>Developer Tools</b>.<br>
-              2. Inspect element <code>#bifrostWard</code> in the <b>Elements</b> tab &rarr; update <code>display</code> to <code>flex</code> in the Styles panel.<br>
-              3. Alternatively, in the <b>Console</b> tab, execute:<br>
-              <code style="color: #38bdf8; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 3px; display: inline-block; margin-top: 4px;">document.getElementById('bifrostWard').style.display = 'flex';</code>
+            <div style="font-size: 13px; color: #cbd5e1; line-height: 1.55; background: rgba(15, 23, 42, 0.78); border:1px solid rgba(56,189,248,0.3); padding: 10px 14px; border-radius: 6px;">
+              <b style="color:#fde68a;">💡 FOCUS AREA:</b><br>
+              Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Elements</strong> tab, find <code>#bifrostWard</code>, and update its <code>data-bifrost</code> HTML attribute to unseal the gate.
             </div>
           </div>
 
           <div class="terminal-footer">
-            <div class="terminal-status-msg" id="terminalStatusMsg">⚡ Listening for live CSS correction (display: flex)...</div>
-            <button class="overlay-btn secondary" id="terminalSolveBtn" style="font-size: 12px; padding: 6px 14px; border-color: #00ff88; color: #00ff88;">⚡ AUTO-PATCH</button>
+            <div class="terminal-status-msg" id="terminalStatusMsg">⚡ Listening for HTML attribute fix on #bifrostWard...</div>
+            <button class="overlay-btn secondary" id="terminalSolveBtn" type="button" onclick="document.getElementById('bifrostWard').setAttribute('data-bifrost','open')" style="font-size: 12px; padding: 6px 14px; border-color: #00ff88; color: #00ff88; cursor: pointer;">⚡ AUTO-FIX (TESTING)</button>
           </div>
         </div>
       </div>
@@ -5230,10 +5222,13 @@ window.ThorHammerGame = ThorHammerGame;
       const terminalSolveBtn = document.getElementById('terminalSolveBtn');
 
       function resetTerminalUI() {
+        const testEl = document.getElementById('bifrostWard');
+        if (testEl) testEl.setAttribute('data-bifrost', 'blocked');
         if (terminalStatusMsg) {
           terminalStatusMsg.className = 'terminal-status-msg';
-          terminalStatusMsg.textContent = '⚡ Listening for live CSS correction (display: flex)...';
+          terminalStatusMsg.textContent = '⚡ Listening for HTML attribute fix on #bifrostWard...';
         }
+        console.log('%cTHOR HTML BUG: Focus on #bifrostWard in Elements and inspect its data-bifrost attribute.', 'color:#38bdf8; font-weight:bold;');
       }
 
       function applyBugFixSuccess() {
@@ -5267,21 +5262,8 @@ window.ThorHammerGame = ThorHammerGame;
       // Real Developer Tools live inspection observer
       function checkDevToolsFix() {
         if (!game || game.bugSolved || game.progressionState !== 'powerLocked') return;
-        const styleEl = document.getElementById('bifrost-ward-css');
         const testEl = document.getElementById('bifrostWard');
-        let fixed = false;
-
-        if (styleEl) {
-          const cssCode = styleEl.textContent.replace(/\/\*[\s\S]*?\*\//g, '');
-          if (/display\s*:\s*flex\b/i.test(cssCode)) {
-            fixed = true;
-          }
-        }
-        if (testEl && window.getComputedStyle(testEl).display === 'flex') {
-          fixed = true;
-        }
-
-        if (fixed) {
+        if (testEl && testEl.getAttribute('data-bifrost') === 'open') {
           applyBugFixSuccess();
         }
       }
@@ -5302,21 +5284,8 @@ window.ThorHammerGame = ThorHammerGame;
           if (game) game.closeDebugTerminal();
         });
       }
-
-      // In-terminal auto-patch button
-      if (terminalSolveBtn) {
-        terminalSolveBtn.addEventListener('click', () => {
-          applyBugFixSuccess();
-        });
-      }
-
-      // Shortcut keys: 'B' or 'S' to auto-solve for quick verification
-      window.addEventListener('keydown', (e) => {
-        if ((e.code === 'KeyB' || e.code === 'KeyS') && !e.ctrlKey && !e.metaKey && game && game.progressionState === 'powerLocked') {
-          applyBugFixSuccess();
-        }
-      });
     });
   </script>
+  <script src="../shared/briefing.js" data-game="thor"></script>
 </body>
 </html>

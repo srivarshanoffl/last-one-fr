@@ -3212,32 +3212,29 @@ body {
           </div>
         </section>
 
-        <!-- ==================== PHASE 6: Debugging Placeholder ==================== -->
+        <!-- ==================== PHASE 6: Pym-Tech CSS Debugging ==================== -->
         <section id="phase-6" class="phase-container" data-phase="6" aria-hidden="true" aria-labelledby="debug-placeholder-title">
-          <div class="card-modal debug-card">
+          <div class="card-modal debug-card" style="background:linear-gradient(160deg, rgba(24,8,12,0.97), rgba(10,16,28,0.97)); border:1.5px solid rgba(239,68,68,0.65); box-shadow:0 0 42px rgba(239,68,68,0.25), inset 0 0 24px rgba(34,211,238,0.1);">
             <div class="hud-card-corners" aria-hidden="true">
               <span class="corner corner-tl"></span>
               <span class="corner corner-tr"></span>
               <span class="corner corner-bl"></span>
               <span class="corner corner-br"></span>
             </div>
-            <div class="debug-badge">DIAGNOSTIC PROTOCOL INTERRUPT</div>
-            <!-- Mandatory Verbatim String: "DEBUGGING CHALLENGE — PLACEHOLDER" -->
-            <h2 id="debug-placeholder-title" class="debug-title">
-              DEBUGGING CHALLENGE — PLACEHOLDER
+            <div class="debug-badge" style="background:rgba(239,68,68,0.2); border-color:#f87171; color:#fca5a5;">PYM-TECH // CSS DISPLAY DEFECT</div>
+            <h2 id="debug-placeholder-title" class="debug-title" style="color:#f8fafc;">
+              QUANTUM REGULATOR <span style="color:#22d3ee;">HIDDEN</span>
             </h2>
-            <!-- Mandatory Explanatory Copy -->
             <p id="debug-placeholder-copy" class="phase-description debug-copy">
-              Interactive nano-logic debugging simulation will be integrated in a future expansion. Use diagnostic bypass to proceed with system initialization.
+              The Pym Particle growth regulator is turned off by CSS layout rules. Re-enable it in DevTools to restore Ant-Man to normal size!
             </p>
-            <div class="debug-spec-grid">
-              <div class="spec-node"><span class="spec-label">LOGIC CORE:</span> OK (BYPASS GRANTED)</div>
-              <div class="spec-node"><span class="spec-label">NANO-FIRMWARE:</span> v4.12-SIM</div>
-              <div class="spec-node"><span class="spec-label">SECURITY:</span> LEVEL 5 CLEAR</div>
+            <div id="pymQuantumGate" style="display: none; margin:10px 0; padding:10px 14px; border-radius:8px; background:rgba(34,211,238,0.16); border:1px solid #22d3ee; color:#67e8f9; font-weight:700; text-align:center;">⚛️ PYM QUANTUM REGULATOR ONLINE</div>
+            <div style="background:rgba(4,8,16,0.85); border:1px solid rgba(34,211,238,0.4); border-radius:10px; padding:12px 14px; margin:12px 0; font-size:12.5px; color:#e2e8f0; text-align:left; line-height:1.55;">
+              <div style="color:#fbbf24; font-weight:700; margin-bottom:4px;">💡 FOCUS AREA:</div>
+              <div>Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Elements</strong> &rarr; <strong>Styles</strong>, find <code>#pymQuantumGate</code>, and fix the CSS layout property suppressing it.</div>
             </div>
             <div class="action-footer">
-              <!-- Mandatory Verbatim String: "Bypass for Testing" -->
-              <button id="btn-bypass-debug" class="btn-primary" type="button">Bypass for Testing</button>
+              <button id="btn-bypass-debug" class="btn-primary" type="button" onclick="document.getElementById('pymQuantumGate').style.display='block'" style="cursor:pointer;">⚡ AUTO-FIX (TESTING)</button>
             </div>
           </div>
         </section>
@@ -5366,8 +5363,27 @@ body {
 
         case GameConfig.PHASES.DEBUG_PLACEHOLDER:
           TimingMechanic.stop();
-          A11yManager.announce('Debugging challenge placeholder screen. Diagnostic simulation under development. Press Bypass for Testing to continue.');
-          A11yManager.setFocus('btn-bypass-debug');
+          A11yManager.announce('Pym Quantum Regulator hidden by CSS display none. Open DevTools and set display block on #pymQuantumGate.');
+          {
+            const gate = document.getElementById('pymQuantumGate');
+            if (gate) gate.style.display = 'none';
+            console.log('%cANT-MAN CSS BUG: Focus on #pymQuantumGate in Elements -> Styles and check why it is not displayed.', 'color:#22d3ee; font-weight:bold;');
+            if (window._antmanCssPoll) clearInterval(window._antmanCssPoll);
+            window._antmanCssPoll = setInterval(() => {
+              if (GameState.currentPhase !== GameConfig.PHASES.DEBUG_PLACEHOLDER) {
+                clearInterval(window._antmanCssPoll);
+                return;
+              }
+              const g = document.getElementById('pymQuantumGate');
+              if (g && window.getComputedStyle(g).display !== 'none') {
+                clearInterval(window._antmanCssPoll);
+                window._antmanCssPoll = null;
+                console.log('%c✓ CSS BUG FIXED — Quantum Regulator online!', 'color:#5cf5a6; font-weight:bold;');
+                AudioSynth.playClick();
+                transitionToPhase(GameConfig.PHASES.RESTART);
+              }
+            }, 200);
+          }
           break;
 
         case GameConfig.PHASES.RESTART:
@@ -5662,6 +5678,7 @@ body {
 })();
 
 </script>
+<script src="../shared/briefing.js" data-game="antman"></script>
 </body>
 </html>
 

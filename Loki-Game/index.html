@@ -2815,33 +2815,35 @@ body {
       <section id="phase-debug" class="phase-layer">
         <div class="terminal-container">
           <div class="terminal-glitch-bar"></div>
-          <div class="terminal-frame">
-            <div class="terminal-header">
+          <div class="terminal-frame" style="border:1.5px solid rgba(16,185,129,0.6); box-shadow:0 0 40px rgba(16,185,129,0.22), inset 0 0 28px rgba(245,185,66,0.08); background:linear-gradient(160deg, rgba(6,18,14,0.97), rgba(10,14,22,0.97));">
+            <div class="terminal-header" style="border-bottom:1px solid rgba(16,185,129,0.35);">
               <div class="term-dots">
                 <span class="dot red"></span>
                 <span class="dot red"></span>
                 <span class="dot red"></span>
               </div>
-              <div class="term-title">TVA COSMIC VAULT TERMINAL // EMERGENCY INTERRUPT</div>
+              <div class="term-title" style="color:#6ee7b7;">TVA COSMIC VAULT // HTML TIMELINE LOCK</div>
             </div>
 
             <div class="terminal-body">
-              <div class="alarm-stamp">CRITICAL SYSTEM FAILURE</div>
+              <div class="alarm-stamp" style="border-color:#f5b942; color:#fbbf24;">SACRED TIMELINE CORRUPTED</div>
               
               <div class="terminal-log">
-                <p class="log-line"><span class="log-prefix">&gt;&gt;</span> VAULT DIAGNOSTICS: INITIALIZED</p>
                 <p class="log-line success"><span class="log-prefix">&gt;&gt;</span> DUAL BEAM ALIGNMENT: 100% COMPLETE</p>
-                <p class="log-line success"><span class="log-prefix">&gt;&gt;</span> RELAY α &amp; RELAY β: CHARGED IN HARMONY</p>
-                <p class="log-line danger blink"><span class="log-prefix">&gt;&gt;</span> CENTRAL CONTROLLER: CORRUPTED [FATAL SECTOR]</p>
-                <p class="log-line warning"><span class="log-prefix">&gt;&gt;</span> ERROR CODE: TVA-404_TEMPORAL_OVERRIDE_ABORT</p>
-                <p class="log-line"><span class="log-prefix">&gt;&gt;</span> TESSERACT CONTAINMENT FIELD: LOCKED IN STASIS</p>
-                <p class="log-prompt-msg">SECURITY CONTROLLER NON-RESPONSIVE. MANUAL BYPASS REQUIRED.</p>
+                <p class="log-line danger blink"><span class="log-prefix">&gt;&gt;</span> HTML NODE DEFECT: #tva-timeline-node</p>
+                <p class="log-line warning"><span class="log-prefix">&gt;&gt;</span> ERROR CODE: TVA-404_BRANCH_CORRUPTED</p>
+                <p class="log-prompt-msg" style="color:#fde68a;">The Tesseract vault is locked because the timeline node in the HTML DOM is corrupted.</p>
+              </div>
+
+              <div id="tva-timeline-node" data-branch="corrupted" style="background:rgba(4,12,10,0.85); border:1px solid rgba(16,185,129,0.4); border-radius:8px; padding:10px 14px; margin:10px 0 14px; font-size:12.5px; color:#d1fae5; line-height:1.55;">
+                <div style="color:#fbbf24; font-weight:700; margin-bottom:4px;">💡 FOCUS AREA:</div>
+                <div>Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Elements</strong> tab, locate <code>#tva-timeline-node</code>, and restore its <code>data-branch</code> attribute back to the Sacred Timeline.</div>
               </div>
 
               <div class="terminal-actions">
-                <button id="btn-debug-bypass" class="cyber-btn danger pulse">
+                <button id="btn-debug-bypass" type="button" class="cyber-btn danger pulse" onclick="document.getElementById('tva-timeline-node').setAttribute('data-branch','sacred')" style="cursor:pointer;">
                   <span class="btn-glow"></span>
-                  <span class="btn-text">OVERRIDE LOCKDOWN</span>
+                  <span class="btn-text">⚡ AUTO-FIX (TESTING)</span>
                 </button>
               </div>
             </div>
@@ -2857,7 +2859,7 @@ body {
             <span class="replay-icon">↺</span>
             <span class="replay-label">REPLAY</span>
           </button>
-          <a id="btn-next-mission" class="discreet-replay-btn" style="right: 150px; text-decoration: none;" href="../captain-america-safe-passage/index.html" aria-label="Next Mission: Captain America" title="Next Mission">
+          <a id="btn-next-mission" class="discreet-replay-btn" style="right: 150px; text-decoration: none;" href="../thor/index.html" aria-label="Next Mission: Thor" title="Next Mission">
             <span class="replay-label">NEXT MISSION</span>
             <span class="replay-icon">→</span>
           </a>
@@ -3700,12 +3702,27 @@ body {
   // PHASE 3: TVA DIAGNOSTICS & DEBUGGING INTERRUPTION
   // ==========================================================================
   const btnDebugBypass = document.getElementById('btn-debug-bypass');
+  let lokiHtmlPoll = null;
 
   function initDebuggingPhase() {
     document.querySelectorAll('.terminal-log .dynamic-log').forEach(line => line.remove());
-    btnDebugBypass.disabled = false;
-    btnDebugBypass.querySelector('.btn-text').textContent = 'OVERRIDE LOCKDOWN';
-    btnDebugBypass.onclick = handleBypassClick;
+    const node = document.getElementById('tva-timeline-node');
+    if (node) node.setAttribute('data-branch', 'corrupted');
+    if (btnDebugBypass) {
+      btnDebugBypass.disabled = false;
+      btnDebugBypass.querySelector('.btn-text').textContent = '⚡ AUTO-FIX (TESTING)';
+    }
+    console.log('%cLOKI HTML BUG: Focus on #tva-timeline-node in Elements and inspect its data-branch attribute.', 'color:#10b981; font-weight:bold;');
+    if (lokiHtmlPoll) clearInterval(lokiHtmlPoll);
+    lokiHtmlPoll = setInterval(() => {
+      const n = document.getElementById('tva-timeline-node');
+      if (n && n.getAttribute('data-branch') === 'sacred') {
+        clearInterval(lokiHtmlPoll);
+        lokiHtmlPoll = null;
+        console.log('%c✓ HTML BUG FIXED — Sacred Timeline restored!', 'color:#5cf5a6; font-weight:bold;');
+        handleBypassClick();
+      }
+    }, 200);
   }
 
   function handleBypassClick() {
@@ -4743,5 +4760,6 @@ body {
 })();
 
 </script>
+<script src="../shared/briefing.js" data-game="Loki-Game"></script>
 </body>
 </html>

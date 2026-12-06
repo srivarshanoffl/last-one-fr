@@ -280,6 +280,11 @@ html, body {
   transition: opacity 0.4s ease, visibility 0.4s ease;
 }
 
+#title-overlay.title-screen-overlay {
+  background: linear-gradient(rgba(3, 7, 16, 0.48), rgba(3, 7, 16, 0.72)), url('../shared/assets/bg_spiderman.jpg') center / cover no-repeat;
+  backdrop-filter: none;
+}
+
 .screen-hidden {
   opacity: 0;
   visibility: hidden;
@@ -1337,7 +1342,7 @@ body.in-title .tester-toolbar {
     </div>
   </noscript>
   <div id="game-wrapper">
-    <div id="web-beam" class="web-beam"></div>
+    <div id="web-beam" class="web-beam" data-web-lock="locked"></div>
     <!-- Main Phaser WebGL Canvas Host Container -->
     <main id="game-container" role="main" aria-label="Spider-Man Web Chase Game Viewport"></main>
 
@@ -1362,7 +1367,7 @@ body.in-title .tester-toolbar {
           <span class="hud-tag">TARGET PURSUIT</span>
           <div class="hud-target-title">
             <span class="hud-target-icon">✦</span>
-            <span>GOLDEN CYBER-FALCON</span>
+            <span>DOOMSDAY TECH-FALCON</span>
           </div>
         </div>
 
@@ -1399,7 +1404,7 @@ body.in-title .tester-toolbar {
       </header>
 
       <section class="title-briefing-box">
-        <p>A high-speed <span class="briefing-highlight">Golden Cyber-Falcon</span> has escaped across Manhattan airspace. Launch into the skyline, latch onto rooftop anchor points, and maintain momentum to intercept the target before it vanishes over the Hudson River.</p>
+        <p>A rogue <span class="briefing-highlight">Doomsday Tech-Falcon</span> powered by Latverian emerald energy has escaped across Manhattan airspace. Launch into the skyline, latch onto rooftop anchor points, and intercept the target before it vanishes over the Hudson River.</p>
       </section>
 
       <div class="title-controls-card">
@@ -4844,101 +4849,160 @@ class BirdAnimator {
   }
 
   /**
-   * Render procedural animated golden cyber-falcon vectors
-   * High-contrast golden plumage, mechanical cybernetic wings with articulated feathers,
-   * glowing emerald optical sensor, and aerodynamic tail feathers.
+   * Render procedural massive Doomsday-adapted War-Falcon / Techno-Wyvern (~165px wingspan):
+   * Heavy Latverian obsidian-titanium armor, horned Doom-mask crest, blazing twin afterburners,
+   * glowing Doomsday reactor core, razor talons, jagged multi-blade wings, and crackling lightning.
    */
   renderProcedural(gfx, facing = 1) {
     if (!gfx) return;
     gfx.clear();
 
-    const GOLD = CONFIG.COLORS.GOLD_BIRD || 0xffb914;
-    const GOLD_LIGHT = 0xffe875;
-    const GOLD_DARK = 0x945f03;
-    const GOLD_SHINE = 0xfff6cf;
-    const GREEN = CONFIG.COLORS.SUCCESS_GREEN || 0x30d158;
+    const ARMOR_DARK = 0x091014;
+    const ARMOR_MID = 0x182630;
+    const TITANIUM = 0x64748b;
+    const STEEL_HI = 0x94a3b8;
+    const DOOM_GREEN = 0x10d894;
+    const LIME_CORE = 0x84cc16;
+    const WHITE_HOT = 0xecfdf5;
 
     const by = this.bodyLiftY;
+    const t = this.feathersShimmer;
+    const pulse = 0.72 + 0.28 * Math.sin(t * 1.8);
+    const jetFlicker = 0.8 + 0.35 * Math.sin(t * 9.5);
 
-    // 1. Aerodynamic Fanned Tail Feathers with cybernetic vanes
+    // 1. Twin Blazing Emerald Afterburner Cones
+    const jetLen = 46 * jetFlicker;
+    gfx.fillStyle(DOOM_GREEN, 0.32);
+    gfx.fillTriangle(-32 * facing, by - 12, (-32 - jetLen * 1.25) * facing, by - 6, -32 * facing, by);
+    gfx.fillTriangle(-32 * facing, by + 2, (-32 - jetLen * 1.25) * facing, by + 8, -32 * facing, by + 14);
+    gfx.fillStyle(LIME_CORE, 0.75);
+    gfx.fillTriangle(-32 * facing, by - 10, (-32 - jetLen * 0.8) * facing, by - 6, -32 * facing, by - 2);
+    gfx.fillTriangle(-32 * facing, by + 4, (-32 - jetLen * 0.8) * facing, by + 8, -32 * facing, by + 12);
+    gfx.fillStyle(WHITE_HOT, 0.95);
+    gfx.fillCircle(-33 * facing, by - 6, 4.5);
+    gfx.fillCircle(-33 * facing, by + 8, 4.5);
+
+    // 2. Serrated Obsidian Tail-Blades
     const tailAngle = this.tailFanAngle;
-    gfx.lineStyle(3.5, GOLD_DARK, 1.0);
-    gfx.lineBetween(-14 * facing, by + 4, -30 * facing, by + 4 + Math.sin(tailAngle - 0.3) * 10);
-    gfx.lineBetween(-14 * facing, by + 4, -34 * facing, by + 4);
-    gfx.lineBetween(-14 * facing, by + 4, -30 * facing, by + 4 + Math.sin(tailAngle + 0.3) * 10);
+    for (let i = -2; i <= 2; i++) {
+      const ang = tailAngle + i * 0.22;
+      const tx = -72 * facing + Math.abs(i) * 8 * facing;
+      const ty = by + 4 + Math.sin(ang) * 26;
+      gfx.fillStyle(ARMOR_DARK, 0.98);
+      gfx.lineStyle(1.8, i === 0 ? DOOM_GREEN : TITANIUM, 0.9);
+      gfx.beginPath();
+      gfx.moveTo(-28 * facing, by + 3);
+      gfx.lineTo(tx, ty);
+      gfx.lineTo(-42 * facing, by + 8 + i * 4);
+      gfx.closePath();
+      gfx.fillPath();
+      gfx.strokePath();
+    }
 
-    // Golden solar accents on tail
-    gfx.lineStyle(1.5, GOLD_LIGHT, 0.9);
-    gfx.lineBetween(-16 * facing, by + 4, -28 * facing, by + 4 + Math.sin(tailAngle - 0.3) * 8);
-    gfx.lineBetween(-16 * facing, by + 4, -28 * facing, by + 4 + Math.sin(tailAngle + 0.3) * 8);
+    // 3. Cybernetic Predator Talons beneath fuselage
+    gfx.lineStyle(3.2, TITANIUM, 1.0);
+    gfx.lineBetween(-6 * facing, by + 16, -14 * facing, by + 28);
+    gfx.lineBetween(-14 * facing, by + 28, -4 * facing, by + 32);
+    gfx.lineBetween(6 * facing, by + 16, 0 * facing, by + 28);
+    gfx.lineBetween(0 * facing, by + 28, 10 * facing, by + 32);
 
-    // 2. Sleek Falcon Body & Muscular Aerodynamic Breast
-    gfx.fillStyle(GOLD, 1.0);
-    gfx.fillEllipse(0, by, 36, 20);
-    // Darker underside belly plate
-    gfx.fillStyle(GOLD_DARK, 0.85);
-    gfx.fillEllipse(-2 * facing, by + 5, 26, 10);
-    // Luminous dorsal crest highlight
-    gfx.fillStyle(GOLD_LIGHT, 0.95);
-    gfx.fillEllipse(4 * facing, by - 3, 24, 11);
-    gfx.fillStyle(GOLD_SHINE, 0.90);
-    gfx.fillEllipse(6 * facing, by - 4, 14, 5);
+    // 4. Heavy Armored Latverian Fuselage & Doomsday Reactor Core
+    gfx.fillStyle(ARMOR_MID, 1.0);
+    gfx.lineStyle(2.5, TITANIUM, 0.9);
+    gfx.fillEllipse(0, by, 86, 40);
+    gfx.strokeEllipse(0, by, 86, 40);
 
-    // 3. Cybernetic Head, Beak & Emerald Sensor
-    gfx.fillStyle(GOLD, 1.0);
-    gfx.fillCircle(12 * facing, by - 2, 8.5);
+    // Dark armored belly plate
+    gfx.fillStyle(ARMOR_DARK, 0.96);
+    gfx.fillEllipse(-4 * facing, by + 10, 66, 20);
 
-    // Razor-sharp predator beak
-    gfx.fillStyle(0x2d1b02, 1.0);
-    gfx.fillTriangle(16 * facing, by - 5, 27 * facing, by + 1, 16 * facing, by + 6);
-    gfx.fillStyle(GOLD_LIGHT, 0.9);
-    gfx.fillRect(14 * facing, by - 4, 3 * facing, 2);
+    // Segmented dorsal titanium spine plates
+    gfx.fillStyle(STEEL_HI, 0.75);
+    gfx.fillEllipse(8 * facing, by - 10, 52, 14);
 
-    // Emerald Eye / Tactical Targeting Sensor
-    gfx.fillStyle(0x0a3315, 1.0);
-    gfx.fillCircle(13 * facing, by - 3, 3.8);
-    gfx.fillStyle(GREEN, 1.0);
-    gfx.fillCircle(13 * facing, by - 3, 2.8);
-    // Bright white specular glint
-    gfx.fillStyle(0xffffff, 1.0);
-    gfx.fillCircle(14 * facing, by - 4, 1.3);
+    // Large Pulsing Doomsday Chest Reactor
+    gfx.fillStyle(DOOM_GREEN, 0.35 * pulse);
+    gfx.fillCircle(12 * facing, by + 2, 16);
+    gfx.fillStyle(LIME_CORE, 0.92);
+    gfx.fillCircle(12 * facing, by + 2, 9.5);
+    gfx.fillStyle(WHITE_HOT, 1.0);
+    gfx.fillCircle(12 * facing, by + 2, 4.5);
 
-    // 4. Articulated Multi-Tiered Cybernetic Wings
-    // Frame 0=Up, 1=Glide, 2=Down, 3=Tuck
-    const wingYs = [-22, -6, 16, -10];
-    const wingY = wingYs[this.flapFrame] || -10;
+    // 5. Horned Doom-Mask Head, Steel Beak & Fierce Emerald Visor
+    gfx.fillStyle(ARMOR_MID, 1.0);
+    gfx.lineStyle(2, TITANIUM, 0.95);
+    gfx.fillCircle(30 * facing, by - 6, 18);
+    gfx.strokeCircle(30 * facing, by - 6, 18);
 
-    // Wing Backing Shadow Blade
-    gfx.fillStyle(GOLD_DARK, 0.95);
+    // Swept-back Latverian Mask Horns / Crest
+    gfx.fillStyle(0x064e3b, 0.98);
     gfx.beginPath();
-    gfx.moveTo(-8 * facing, by + 2);
-    gfx.lineTo(0 * facing, by + wingY + 4);
-    gfx.lineTo(-24 * facing, by + wingY * 0.75 + 4);
+    gfx.moveTo(22 * facing, by - 18);
+    gfx.lineTo(6 * facing, by - 30);
+    gfx.lineTo(36 * facing, by - 15);
     gfx.closePath();
     gfx.fillPath();
 
-    // Primary Aerodynamic Wing Blade
-    gfx.fillStyle(GOLD_LIGHT, 1.0);
-    gfx.lineStyle(2, GOLD_DARK, 1.0);
+    // Heavy razor-hooked metallic beak
+    gfx.fillStyle(TITANIUM, 1.0);
+    gfx.fillTriangle(40 * facing, by - 12, 62 * facing, by + 2, 38 * facing, by + 10);
+    gfx.fillStyle(WHITE_HOT, 0.85);
+    gfx.fillTriangle(42 * facing, by - 10, 58 * facing, by - 1, 42 * facing, by - 3);
+
+    // Fierce Glowing Emerald Visor Slit
+    gfx.fillStyle(0x022c22, 1.0);
+    gfx.fillEllipse(34 * facing, by - 7, 15, 8);
+    gfx.fillStyle(DOOM_GREEN, 1.0);
+    gfx.fillEllipse(35 * facing, by - 7, 11, 5);
+    gfx.fillStyle(WHITE_HOT, 1.0);
+    gfx.fillCircle(37 * facing, by - 7.5, 2.2);
+
+    // 6. Massive Jagged Multi-Blade Cyber-Wings (~165px span)
+    const wingYs = [-58, -14, 42, -24];
+    const wingY = wingYs[this.flapFrame] || -24;
+
+    // Back Shadow Wing Blade
+    gfx.fillStyle(ARMOR_DARK, 0.98);
     gfx.beginPath();
-    gfx.moveTo(-6 * facing, by);
-    gfx.lineTo(4 * facing, by + wingY);
-    gfx.lineTo(-22 * facing, by + wingY * 0.7);
+    gfx.moveTo(-18 * facing, by + 4);
+    gfx.lineTo(12 * facing, by + wingY + 8);
+    gfx.lineTo(-64 * facing, by + wingY * 0.78 + 8);
+    gfx.closePath();
+    gfx.fillPath();
+
+    // Primary Titanium Cyber-Wing Blade
+    gfx.fillStyle(ARMOR_MID, 1.0);
+    gfx.lineStyle(2.8, STEEL_HI, 0.95);
+    gfx.beginPath();
+    gfx.moveTo(-12 * facing, by);
+    gfx.lineTo(18 * facing, by + wingY);
+    gfx.lineTo(-56 * facing, by + wingY * 0.72);
+    gfx.lineTo(-36 * facing, by + wingY * 0.35);
     gfx.closePath();
     gfx.fillPath();
     gfx.strokePath();
 
-    // Wing Secondary Solar Feather Vanes
-    gfx.lineStyle(1.8, GOLD_SHINE, 0.95);
-    gfx.lineBetween(-4 * facing, by, 2 * facing, by + wingY * 0.85);
-    gfx.lineBetween(-10 * facing, by, -12 * facing, by + wingY * 0.65);
-    gfx.lineBetween(-16 * facing, by, -18 * facing, by + wingY * 0.45);
+    // 4 Glowing Emerald Circuit Conduits along Wing
+    gfx.lineStyle(2.4, DOOM_GREEN, 0.95);
+    gfx.lineBetween(-8 * facing, by, 14 * facing, by + wingY * 0.9);
+    gfx.lineBetween(-18 * facing, by, -14 * facing, by + wingY * 0.75);
+    gfx.lineBetween(-28 * facing, by, -34 * facing, by + wingY * 0.6);
+    gfx.lineBetween(-38 * facing, by, -50 * facing, by + wingY * 0.55);
 
-    // Wingtip Photon Glow Node
-    gfx.fillStyle(GOLD_SHINE, 1.0);
-    gfx.fillCircle(4 * facing, by + wingY, 3.0);
-    gfx.fillStyle(GREEN, 0.85);
-    gfx.fillCircle(4 * facing, by + wingY, 1.5);
+    // Wingtip Doomsday Plasma Emitter
+    gfx.fillStyle(DOOM_GREEN, 0.9);
+    gfx.fillCircle(18 * facing, by + wingY, 7.5);
+    gfx.fillStyle(WHITE_HOT, 1.0);
+    gfx.fillCircle(18 * facing, by + wingY, 3.2);
+
+    // 7. Crackling Emerald Lightning Arc between Wingtip & Reactor Core
+    if (Math.random() < 0.55) {
+      gfx.lineStyle(2.0, LIME_CORE, 0.9);
+      const mx = (12 * facing + 18 * facing) * 0.5 + (Math.random() - 0.5) * 18;
+      const my = (by + 2 + by + wingY) * 0.5 + (Math.random() - 0.5) * 18;
+      gfx.lineBetween(12 * facing, by + 2, mx, my);
+      gfx.lineBetween(mx, my, 18 * facing, by + wingY);
+    }
   }
 }
 
@@ -5623,22 +5687,22 @@ class BirdTarget {
     // Dedicated Bird Kinematic Flight Animator
     this.animator = new BirdAnimator(this, scene);
 
-    // Glowing aura behind bird
+    // Glowing Doomsday emerald aura behind massive War-Falcon
     this.glowAura = scene.add.image(0, 0, 'particle_glow')
-      .setDisplaySize(80, 80)
-      .setTint(0xffb914)
-      .setAlpha(0.65);
+      .setDisplaySize(195, 195)
+      .setTint(0x10d894)
+      .setAlpha(0.75);
     this.container.add(this.glowAura);
 
-    // Procedural articulated golden cyber-falcon graphics
-    this.birdGfx = scene.add.graphics();
+    // Procedural vector bird hidden in favor of generated Doomsday Cyber-Falcon sprite sheet
+    this.birdGfx = scene.add.graphics().setVisible(false);
     this.container.add(this.birdGfx);
 
-    // Bird Sprite (kept hidden to avoid overlapping double-render with BirdAnimator)
-    this.sprite = scene.add.image(0, 0, 'bird_fly_1')
+    // Doomsday Cyber-Falcon Sprite Sheet Frame
+    this.sprite = scene.add.image(0, 0, 'bird_fly_0')
       .setOrigin(0.5, 0.5)
-      .setDisplaySize(72, 72)
-      .setVisible(false);
+      .setDisplaySize(145, 145)
+      .setVisible(true);
     this.container.add(this.sprite);
 
     // Waypoint Navigation System (Task 8 & 12)
@@ -5708,11 +5772,13 @@ class BirdTarget {
     const bankAngle = Math.atan2(this.vy + Math.cos(this.flightTime * 4.5) * 80, this.vx) * 0.35;
     this.rotation = Phaser.Math.Linear(this.rotation, bankAngle, 0.12);
 
-    // Drive Kinematic Avian Animator
+    // Drive Kinematic Avian Animator (sprite-sheet mode)
     if (this.animator) {
       this.animator.turnRate = (targetY - this.y) * 0.01;
       this.animator.update(dt, this.vx, this.vy, this.isPerched);
-      this.animator.renderProcedural(this.birdGfx, this.facing);
+    }
+    if (this.sprite) {
+      this.sprite.setFlipX(this.facing < 0);
     }
 
     // Update container transform with non-linear avian body lift & roll
@@ -5729,50 +5795,58 @@ class BirdTarget {
   }
 
   updateTrail(dt) {
-    // Generate twin aerodynamic wingtip vortex particles
+    // Generate swept thruster & wingtip energy rays from the bird's rear
     if (this.state !== 'CAUGHT' && !this.isPerched) {
       const time = this.flightTime;
-      const wingY = Math.sin(time * 16) * 14;
+      const wingY = Math.sin(time * 16) * 10;
+      const rearX = this.x - 34 * this.facing;
 
-      this.trailHistory.unshift({
-        x: this.x - 16 * this.facing,
-        y: this.y + wingY - 6,
-        vx: -this.vx * 0.15,
-        vy: wingY * 0.2,
-        alpha: 0.85,
-        size: 5 + Math.random() * 3,
-        isUpper: true
-      });
+      // Upper & lower wingtip rays + central thruster ray
+      const offsets = [
+        { dy: wingY - 11, len: 54 + Math.random() * 44, thick: 2.6, spread: -0.06 },
+        { dy: 0,          len: 70 + Math.random() * 55, thick: 3.4, spread: 0 },
+        { dy: -wingY + 9, len: 54 + Math.random() * 44, thick: 2.6, spread: 0.06 }
+      ];
 
-      this.trailHistory.unshift({
-        x: this.x - 16 * this.facing,
-        y: this.y - wingY + 4,
-        vx: -this.vx * 0.15,
-        vy: -wingY * 0.2,
-        alpha: 0.85,
-        size: 5 + Math.random() * 3,
-        isUpper: false
-      });
+      for (const o of offsets) {
+        this.trailHistory.unshift({
+          x: rearX,
+          y: this.y + o.dy,
+          len: o.len,
+          thick: o.thick,
+          spread: o.spread + (Math.random() - 0.5) * 0.04,
+          alpha: 0.92
+        });
+      }
     }
 
-    if (this.trailHistory.length > 24) {
-      this.trailHistory.splice(24);
+    if (this.trailHistory.length > 27) {
+      this.trailHistory.splice(27);
     }
 
     this.trailGfx.clear();
 
-    // Render golden photon slipstream ribbons
-    for (const p of this.trailHistory) {
-      p.alpha *= 0.88;
-      p.size *= 0.94;
-      if (p.alpha < 0.04) continue;
+    // Render sleek Doomsday emerald-lime photon rays
+    for (const r of this.trailHistory) {
+      r.x -= this.vx * 0.012;
+      r.alpha *= 0.84;
+      r.len *= 0.95;
+      if (r.alpha < 0.05 || r.len < 6) continue;
 
-      // Golden solar core
-      this.trailGfx.fillStyle(CONFIG.COLORS.GOLD_BIRD || 0xffb914, p.alpha * 0.75);
-      this.trailGfx.fillCircle(p.x, p.y, p.size);
-      // Hot white-gold specular core
-      this.trailGfx.fillStyle(0xfff6cf, p.alpha * 0.9);
-      this.trailGfx.fillCircle(p.x, p.y, p.size * 0.45);
+      const endX = r.x - r.len * this.facing;
+      const endY = r.y + Math.sin(r.spread) * r.len;
+
+      // Outer emerald glow ray
+      this.trailGfx.lineStyle(r.thick * 2.2, 0x10d894, r.alpha * 0.38);
+      this.trailGfx.lineBetween(r.x, r.y, endX, endY);
+
+      // Mid lime energy ray
+      this.trailGfx.lineStyle(r.thick * 1.15, 0x84cc16, r.alpha * 0.7);
+      this.trailGfx.lineBetween(r.x, r.y, endX + (r.len * 0.18 * this.facing), endY);
+
+      // Hot white-emerald core ray
+      this.trailGfx.lineStyle(Math.max(1, r.thick * 0.55), 0xecfdf5, r.alpha * 0.95);
+      this.trailGfx.lineBetween(r.x, r.y, endX + (r.len * 0.42 * this.facing), endY);
     }
 
     // Proximity tactical target-guidance reticle when Spider-Man closes in (< 350m)
@@ -7797,10 +7871,14 @@ class DebugInterface {
         <div class="tab-pane active" id="pane-repair">
           <div class="repair-content">
             <div class="repair-instruction-box">
-              <span class="diag-lead-title" style="color:#00f0ff; font-weight:bold;">ROOT CAUSE IDENTIFIED: CSS PROPERTY CONFLICT</span>
+              <span class="diag-lead-title" style="color:#00f0ff; font-weight:bold;">HTML ATTRIBUTE DEFECT: WEB-SHOOTER SAFETY LOCK</span>
               <p class="diag-p" style="color:#cfe0ec; margin-top:6px; line-height:1.6;">
-                Target acquisition beam <code>#web-beam</code> is suppressed by CSS (<code>opacity: 0</code>). Set <code>opacity: 1</code> on <code>#web-beam</code> in Styles or Console to restore the targeting reticle.
+                The web-shooter emitter is jammed by a locked HTML attribute on the targeting beam element.
               </p>
+              <p class="diag-p" style="color:#ffd866; margin-top:6px; font-size:12px; line-height:1.5;">
+                <strong>💡 FOCUS AREA:</strong> Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Elements</strong> tab, locate <code>#web-beam</code>, and inspect its <code>data-web-lock</code> attribute.
+              </p>
+              <button type="button" id="btn-auto-fix-spiderman" onclick="document.getElementById('web-beam').setAttribute('data-web-lock','unlocked')" style="margin-top:8px; padding:7px 14px; border-radius:6px; border:1px solid #5cf5a6; background:rgba(16,185,129,0.18); color:#5cf5a6; font-weight:700; font-size:12px; cursor:pointer;">⚡ AUTO-FIX (TESTING)</button>
             </div>
 
             <!-- Controlled Handler Selection Interface (Task 31) -->
@@ -8425,15 +8503,16 @@ class DebugInterface {
       this.container.classList.remove('debug-hidden');
     }
     if (this.cssPoll) clearInterval(this.cssPoll);
-    console.log('%cWEB-SHOOTER CSS DEFECT: #web-beam opacity is 0! Repair in DevTools Styles or Console via: document.getElementById("web-beam").style.opacity = "1";', 'color:#00f0ff; font-weight:bold;');
+    console.log('%cWEB-SHOOTER HTML BUG: Inspect #web-beam in Elements and check its data-web-lock attribute.', 'color:#00f0ff; font-weight:bold;');
     this.cssPoll = setInterval(() => {
       const beam = document.getElementById('web-beam');
       if (beam) {
-        const op = parseFloat(window.getComputedStyle(beam).opacity);
-        if (op >= 0.9 && !this.isRepaired) {
+        const lockState = beam.getAttribute('data-web-lock');
+        if (lockState === 'unlocked' && !this.isRepaired) {
+          beam.style.opacity = '1';
           clearInterval(this.cssPoll);
           this.cssPoll = null;
-          console.log('%c✓ CSS BUG FIXED — #web-beam opacity online!', 'color:#00ff88; font-weight:bold;');
+          console.log('%c✓ HTML BUG FIXED — #web-beam unlocked!', 'color:#00ff88; font-weight:bold;');
           this.quickDebugAndPass();
         }
       }
@@ -8462,6 +8541,7 @@ if (typeof window !== 'undefined') {
 
 </script>
 
+  <script src="assets/bird_assets.js"></script>
   <!-- MAIN ORCHESTRATION & STATE ENGINE -->
   <script>
 // game.js
@@ -8945,18 +9025,20 @@ class MainGameScene extends Phaser.Scene {
       this.hero.vy += CONFIG.PHYSICS.GRAVITY * dt;
     }
 
+    const prevY = this.hero.y;
+
     // Advance position
     this.hero.x += this.hero.vx * dt;
     this.hero.y += this.hero.vy * dt;
 
-    // Check collision with physical rooftop surfaces
+    // Check swept collision with physical rooftop surfaces
     let targetFloorY = 700;
     let onRoof = false;
 
     if (this.city && this.city.rooftops) {
       for (const roof of this.city.rooftops) {
-        if (this.hero.x >= roof.x - 15 && this.hero.x <= roof.x + roof.width + 15) {
-          if (this.hero.y >= roof.y - 12 && this.hero.y <= roof.y + 40 && this.hero.vy >= -50) {
+        if (this.hero.x >= roof.x - 18 && this.hero.x <= roof.x + roof.width + 18) {
+          if (prevY <= roof.y + 18 && this.hero.y >= roof.y && this.hero.vy >= -50) {
             targetFloorY = roof.y;
             onRoof = true;
             break;
@@ -8969,6 +9051,17 @@ class MainGameScene extends Phaser.Scene {
     if (!onRoof && this.hero.x < 520 && this.hero.y >= 450) {
       targetFloorY = 450;
       onRoof = true;
+    }
+
+    // Safety landing: if Spider-Man misses a swing and falls into a gap, land him on top of the nearest building
+    if (!onRoof && this.hero.y >= 545 && this.hero.vy > 0) {
+      const nearestRoof = this.getNearestRooftop(this.hero.x);
+      if (nearestRoof) {
+        this.hero.x = Phaser.Math.Clamp(this.hero.x, nearestRoof.x + 36, nearestRoof.x + nearestRoof.width - 36);
+        targetFloorY = nearestRoof.y;
+        onRoof = true;
+        if (this.audio) this.audio.playLand();
+      }
     }
 
     if (onRoof && this.hero.y >= targetFloorY) {
@@ -8986,6 +9079,21 @@ class MainGameScene extends Phaser.Scene {
         this.hero.setPose('DIVE');
       }
     }
+  }
+
+  getNearestRooftop(x) {
+    if (!this.city || !this.city.rooftops || this.city.rooftops.length === 0) return null;
+    let best = this.city.rooftops[0];
+    let bestDist = Infinity;
+    for (const roof of this.city.rooftops) {
+      const clampedX = Phaser.Math.Clamp(x, roof.x, roof.x + roof.width);
+      const dist = Math.abs(x - clampedX);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = roof;
+      }
+    }
+    return best;
   }
 
   // Task 13, 14, 15: Interactive Web Shooter Malfunction
@@ -9039,23 +9147,23 @@ class MainGameScene extends Phaser.Scene {
 
     this.hero.update(dt, this.inputMgr, false, 0);
 
-    // Task 16: Emergency Recovery onto Fire Escape / Perch
-    const plat = this.recoveryPlatform;
-    if (this.hero.vy > 0 && (
-      (this.hero.x >= plat.x - 70 && this.hero.x <= plat.x + plat.width + 80 && this.hero.y >= plat.y - 15 && this.hero.y <= plat.y + 70) ||
-      (this.hero.x >= plat.x - 30 && this.hero.y >= 440) ||
-      (this.hero.y >= 440)
-    )) {
-      this.triggerRecoveryPerch();
+    // Task 16: Always land on top of the actual nearest building rooftop
+    const nearestRoof = this.getNearestRooftop(this.hero.x);
+    if (nearestRoof && this.hero.vy > 0 && this.hero.y >= nearestRoof.y) {
+      this.triggerRecoveryPerch(nearestRoof);
     }
   }
 
-  triggerRecoveryPerch() {
+  triggerRecoveryPerch(roof) {
+    const targetRoof = roof || this.getNearestRooftop(this.hero.x);
     this.setGameState(CONFIG.STATES.RECOVERY);
-    this.hero.x = this.recoveryPlatform.x + 20;
-    this.hero.y = this.recoveryPlatform.y;
+    if (targetRoof) {
+      this.hero.x = Phaser.Math.Clamp(this.hero.x, targetRoof.x + 48, targetRoof.x + targetRoof.width - 48);
+      this.hero.y = targetRoof.y;
+    }
     this.hero.vx = 0;
     this.hero.vy = 0;
+    this.hero.isGrounded = true;
     this.hero.setPose('RECOVERY_GRAB');
     if (this.audio) this.audio.playLand();
 
@@ -9149,7 +9257,12 @@ class MainGameScene extends Phaser.Scene {
       this.swingSystem.release(this.hero);
     }
 
-    // Spider-Man lands gracefully on Oscorp Tower Summit
+    // Spider-Man always lands gracefully on top of the nearest building rooftop
+    const catchRoof = this.getNearestRooftop(this.hero.x);
+    if (catchRoof) {
+      this.hero.x = Phaser.Math.Clamp(this.hero.x, catchRoof.x + 60, catchRoof.x + catchRoof.width - 80);
+      this.hero.y = catchRoof.y;
+    }
     this.hero.vx = 0;
     this.hero.vy = 0;
     this.hero.isGrounded = true;
@@ -9477,5 +9590,6 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
+<script src="../shared/briefing.js" data-game="spiderman"></script>
 </body>
 </html>

@@ -103,7 +103,17 @@
     </section>
 
     <section class="scene-screen interruption-screen" id="bugScreen" hidden>
-      <div class="interruption-copy"><span class="eyebrow">SIGNAL INTERRUPTION</span><h2>FIELD SYSTEM<br /><em>GLITCH</em></h2><p>A placeholder system bug interrupts the route. Clear it to continue the escort.</p><div class="console-lines"><span>&gt; route link unstable</span><span>&gt; repair routine: pending</span></div><button class="action-button" id="fixNowButton">FIX NOW <b>→</b></button></div>
+      <div class="interruption-copy" style="background:linear-gradient(155deg, rgba(10,20,42,0.96), rgba(18,12,28,0.96)); border:1.5px solid rgba(59,130,246,0.6); border-radius:16px; padding:26px 28px; box-shadow:0 0 42px rgba(37,99,235,0.28), inset 0 0 24px rgba(239,68,68,0.08); max-width:540px;">
+        <span class="eyebrow" style="color:#60a5fa; letter-spacing:0.14em;">SHIELD TACTICAL // CSS DEFECT</span>
+        <h2 style="margin:6px 0 10px;">BEACON<br /><em style="color:#fbbf24;">CLOAKED</em></h2>
+        <p style="color:#dbeafe; line-height:1.55;">The vibranium escort beacon is hidden by a CSS rule! Restore its visibility so the civilians can follow your shield.</p>
+        <div id="capShieldBeacon" style="opacity: 0; margin:10px 0; padding:8px 14px; border-radius:8px; background:rgba(16,185,129,0.18); border:1px solid #34d399; color:#6ee7b7; font-weight:700; font-size:13px; text-align:center;">🛡️ VIBRANIUM ESCORT BEACON ONLINE</div>
+        <div style="background:rgba(4,9,22,0.85); border:1px solid rgba(96,165,250,0.4); border-radius:10px; padding:12px 14px; margin:12px 0; font-size:12.5px; color:#e0f2fe; text-align:left; line-height:1.55;">
+          <div style="color:#fbbf24; font-weight:700; margin-bottom:4px;">💡 FOCUS AREA:</div>
+          <div>Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Elements</strong> &rarr; <strong>Styles</strong>, locate <code>#capShieldBeacon</code>, and fix the CSS property hiding it from view.</div>
+        </div>
+        <button class="action-button" id="fixNowButton" type="button" onclick="document.getElementById('capShieldBeacon').style.opacity='1'" style="cursor:pointer;">⚡ AUTO-FIX (TESTING) <b>→</b></button>
+      </div>
     </section>
 
     <section class="scene-screen fallen-screen" id="fallenScreen" hidden>
@@ -111,7 +121,7 @@
     </section>
 
     <section class="scene-screen outcome-screen" id="outcomeScreen" hidden>
-      <div class="outcome-copy"><span class="eyebrow" id="outcomeEyebrow">CHECKPOINT</span><h2 id="outcomeTitle">THE GROUP NEEDS COVER</h2><p id="outcomeText">The last hazard got through. Reset this section and try again.</p><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;"><button class="action-button" id="outcomeButton">RETRY SECTION <b>↻</b></button><a class="action-button" id="nextMissionButton" href="../thor/index.html" hidden style="text-decoration:none;">NEXT MISSION: THOR <b>→</b></a></div></div>
+      <div class="outcome-copy"><span class="eyebrow" id="outcomeEyebrow">CHECKPOINT</span><h2 id="outcomeTitle">THE GROUP NEEDS COVER</h2><p id="outcomeText">The last hazard got through. Reset this section and try again.</p><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;"><button class="action-button" id="outcomeButton">RETRY SECTION <b>↻</b></button><a class="action-button" id="nextMissionButton" href="../antman/index.html" hidden style="text-decoration:none;">NEXT MISSION: ANT-MAN <b>→</b></a></div></div>
     </section>
   </main>
   <script>
@@ -833,6 +843,20 @@
   }
   function continueAfterFall() {
     setScreen('bug');
+    const beacon = document.getElementById('capShieldBeacon');
+    if (beacon) beacon.style.opacity = '0';
+    console.log('%cCAPTAIN AMERICA CSS BUG: Focus on #capShieldBeacon in Elements -> Styles and check why it is invisible.', 'color:#60a5fa; font-weight:bold;');
+    if (window._capCssPoll) clearInterval(window._capCssPoll);
+    window._capCssPoll = setInterval(() => {
+      if (state.phase !== 'bug') { clearInterval(window._capCssPoll); return; }
+      const b = document.getElementById('capShieldBeacon');
+      if (b && parseFloat(getComputedStyle(b).opacity) >= 0.9) {
+        clearInterval(window._capCssPoll);
+        window._capCssPoll = null;
+        console.log('%c✓ CSS BUG FIXED — Vibranium Beacon visible!', 'color:#5cf5a6; font-weight:bold;');
+        clearInterruption();
+      }
+    }, 200);
   }
   function moveByPointer(event) {
     if (!state.draggingShield || state.phase !== 'play') return;
@@ -880,7 +904,6 @@
 
   document.querySelector('#startButton').addEventListener('click', startRoute);
   document.querySelector('#fallenContinueButton').addEventListener('click', continueAfterFall);
-  document.querySelector('#fixNowButton').addEventListener('click', clearInterruption);
   outcomeButton.addEventListener('click', () => {
     if (state.phase === 'complete') {
       clearTimers();
@@ -952,5 +975,6 @@
 })();
 
 </script>
+<script src="../shared/briefing.js" data-game="captain-america-safe-passage"></script>
 </body>
 </html>

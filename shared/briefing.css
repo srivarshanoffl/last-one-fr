@@ -1,0 +1,477 @@
+/* Fullscreen Next-Level Doomsday Tech-Magic Holographic Narrator */
+#comic-briefing-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    conic-gradient(from 165deg at 50% 0%, transparent 0deg, rgba(16, 216, 148, 0.08) 18deg, transparent 36deg, rgba(16, 216, 148, 0.06) 54deg, transparent 72deg),
+    radial-gradient(circle at 22% 18%, rgba(88, 28, 135, 0.24), transparent 50%),
+    radial-gradient(circle at 78% 22%, rgba(16, 216, 148, 0.16), transparent 52%),
+    radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.12), transparent 50%),
+    #030508;
+  color: #ecfdf5;
+  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  opacity: 1;
+  transition: opacity 0.28s ease;
+  box-sizing: border-box;
+  overflow-y: auto;
+  perspective: 1200px;
+}
+
+/* Smoky emerald Doomsday mask vignette + anamorphic film bars */
+#comic-briefing-root::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, transparent 7%, transparent 93%, rgba(0, 0, 0, 0.92) 100%),
+    radial-gradient(circle at center, transparent 44%, rgba(2, 10, 7, 0.9) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#comic-briefing-root.has-custom-bg::before {
+  background: radial-gradient(circle at center, transparent 58%, rgba(2, 8, 5, 0.5) 100%);
+  z-index: 1;
+}
+
+.cb-bg-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Foreground cutout bringing corner hero elements IN FRONT of .cb-frame */
+.cb-fg-cutout {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.85)) brightness(1.08) contrast(1.06);
+  animation: cb-fg-glow 3.6s ease-in-out infinite;
+}
+
+@keyframes cb-fg-glow {
+  0%, 100% { filter: drop-shadow(0 0 16px rgba(0, 0, 0, 0.85)) brightness(1.05); }
+  50% { filter: drop-shadow(0 0 24px color-mix(in srgb, var(--cb-accent, #10d894) 55%, transparent)) brightness(1.14); }
+}
+
+#comic-briefing-root.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#comic-briefing-root *,
+#comic-briefing-root *::before,
+#comic-briefing-root *::after {
+  box-sizing: border-box;
+}
+
+#cb-vfx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#cb-fg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Chamfered Holographic Narrator Frame (crisp text, minimal blur) */
+.cb-frame {
+  position: relative;
+  z-index: 2;
+  width: min(940px, 86vw);
+  background: linear-gradient(155deg, rgba(10, 18, 22, 0.95) 0%, rgba(5, 9, 12, 0.98) 100%);
+  border: 2px solid color-mix(in srgb, var(--cb-accent, #10d894) 70%, transparent);
+  border-top: 3px solid var(--cb-accent, #10d894);
+  border-radius: 16px;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  backdrop-filter: blur(4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 32px color-mix(in srgb, var(--cb-accent, #10d894) 10%, transparent),
+    0 24px 64px rgba(0, 0, 0, 0.92),
+    0 0 42px color-mix(in srgb, var(--cb-accent, #10d894) 22%, transparent);
+  padding: 24px 28px 24px;
+  overflow: hidden;
+}
+
+/* Subtle halftone + scanlines */
+.cb-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--cb-accent, #10d894) 20%, transparent) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(16, 216, 148, 0.025) 0px, rgba(16, 216, 148, 0.025) 1px, transparent 1px, transparent 4px);
+  background-size: 12px 12px, 100% 4px;
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Holographic cursor sheen */
+.cb-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.08),
+    color-mix(in srgb, var(--cb-accent, #10d894) 12%, transparent) 38%,
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cb-frame > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Metallic Gothic-Tech Corner Brackets */
+.cb-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: var(--cb-accent, #10d894);
+  border-style: solid;
+  pointer-events: none;
+  opacity: 0.8;
+  z-index: 2;
+}
+.cb-corner.tl { top: 8px; left: 8px; border-width: 3px 0 0 3px; }
+.cb-corner.tr { top: 8px; right: 20px; border-width: 3px 3px 0 0; }
+.cb-corner.bl { bottom: 8px; left: 20px; border-width: 0 0 3px 3px; }
+.cb-corner.br { bottom: 8px; right: 8px; border-width: 0 3px 3px 0; }
+
+.cb-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--cb-accent, #10d894) 40%, transparent);
+}
+
+.cb-issue-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--cb-accent, #10d894), #10d894);
+  color: #03120b;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border: 2px solid #040706;
+  box-shadow: 4px 4px 0 #040706;
+  transform: skewX(-6deg);
+}
+
+.cb-issue-tag > span {
+  transform: skewX(6deg);
+}
+
+.cb-telemetry {
+  font-family: Consolas, 'Fira Code', monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6ee7b7;
+  background: rgba(6, 20, 14, 0.85);
+  border: 1px solid rgba(16, 216, 148, 0.4);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+
+.cb-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cb-pip {
+  width: 26px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid color-mix(in srgb, var(--cb-accent, #10d894) 45%, transparent);
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cb-pip.is-active {
+  background: var(--cb-accent, #10d894);
+  box-shadow: 0 0 12px var(--cb-accent, #10d894);
+  transform: scaleY(1.2);
+}
+
+.cb-stage {
+  display: grid;
+  grid-template-columns: minmax(250px, 360px) 1fr;
+  gap: 26px;
+  align-items: center;
+}
+
+/* 3D Chamfered Portrait Card */
+.cb-portrait-panel {
+  position: relative;
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--cb-accent, #10d894) 22%, transparent), #050907 76%);
+  border: 2px solid var(--cb-accent, #10d894);
+  border-radius: 12px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.75),
+    0 0 32px color-mix(in srgb, var(--cb-accent, #10d894) 24%, transparent);
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cb-rune-ring {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  opacity: 0.34;
+  pointer-events: none;
+  z-index: 0;
+  animation: cb-spin-slow 26s linear infinite;
+}
+
+.cb-portrait-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.cb-portrait-panel.is-flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(circle, rgba(16, 216, 148, 0.52), transparent 72%);
+  animation: cb-flash-out 0.36s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes cb-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cb-flash-out {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.cb-sfx {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+  background: #facc15;
+  color: #050806;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  padding: 5px 12px;
+  border: 2px solid #040706;
+  box-shadow: 3px 3px 0 #040706;
+  transform: rotate(5deg);
+  text-transform: uppercase;
+}
+
+.cb-sfx.is-pop {
+  animation: cb-sfx-pop 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes cb-sfx-pop {
+  0% { transform: rotate(5deg) scale(0.75); }
+  60% { transform: rotate(5deg) scale(1.12); }
+  100% { transform: rotate(5deg) scale(1); }
+}
+
+.cb-story-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cb-caption-box {
+  display: inline-block;
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--cb-accent, #10d894) 16%, rgba(8, 18, 14, 0.92));
+  color: #e2e8f0;
+  border: 1px solid color-mix(in srgb, var(--cb-accent, #10d894) 55%, transparent);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+/* Dark Holographic Comic Story Card */
+.cb-speech-bubble {
+  position: relative;
+  background: linear-gradient(155deg, rgba(15, 26, 32, 0.92), rgba(7, 13, 17, 0.96));
+  color: #ecfdf5;
+  border: 1px solid color-mix(in srgb, var(--cb-accent, #10d894) 45%, transparent);
+  border-left: 4px solid var(--cb-accent, #10d894);
+  border-radius: 14px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  padding: 22px 24px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 16px 36px rgba(0, 0, 0, 0.55),
+    0 0 24px color-mix(in srgb, var(--cb-accent, #10d894) 12%, transparent);
+}
+
+.cb-panel-heading {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--cb-accent, #10d894);
+  margin: 0 0 10px;
+  text-transform: uppercase;
+}
+
+.cb-dialogue {
+  font-size: 16.5px;
+  line-height: 1.6;
+  font-weight: 500;
+  margin: 0;
+  color: #e2e8f0;
+  min-height: 3.2em;
+}
+
+.cb-script-note {
+  font-family: Consolas, 'Fira Code', monospace;
+  font-size: 12px;
+  color: #94a3b8;
+  letter-spacing: 0.05em;
+}
+
+.cb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.cb-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cb-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  padding: 12px 22px;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.cb-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.cb-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cb-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.cb-btn-secondary {
+  background: rgba(15, 26, 32, 0.9);
+  color: #cbd5e1;
+  border-color: color-mix(in srgb, var(--cb-accent, #10d894) 40%, transparent);
+}
+
+.cb-btn-primary {
+  background: linear-gradient(135deg, var(--cb-accent, #10d894), #10d894);
+  color: #03150d;
+  border: none;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--cb-accent, #10d894) 35%, transparent);
+}
+
+@media (max-width: 780px) {
+  #comic-briefing-root {
+    padding: 10px;
+  }
+  .cb-frame {
+    padding: 16px;
+  }
+  .cb-stage {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .cb-portrait-panel {
+    max-width: 220px;
+    margin: 0 auto;
+  }
+  .cb-telemetry {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-rune-ring,
+  .cb-portrait-panel.is-flash::after,
+  .cb-sfx.is-pop {
+    animation: none !important;
+  }
+  .cb-frame {
+    transform: none !important;
+  }
+}

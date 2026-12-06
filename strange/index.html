@@ -1946,8 +1946,18 @@
 
       <div id="bug-window" class="bug-window" role="dialog" aria-modal="true" aria-label="Bug window"
         aria-hidden="true">
-        <div class="bug-window-card">
-          <button id="solve-bug-btn" class="btn-mystic" type="button">SOLVE BUG</button>
+        <div class="bug-window-card" style="background:linear-gradient(155deg, rgba(22,12,38,0.97), rgba(14,18,28,0.97)); border:1.5px solid rgba(245,185,66,0.65); border-radius:16px; padding:24px 26px; box-shadow:0 0 42px rgba(168,85,247,0.3), inset 0 0 24px rgba(245,185,66,0.1); max-width:500px; text-align:left; color:#f8fafc;">
+          <div style="color:#fbbf24; font-weight:700; font-size:13px; letter-spacing:0.1em; margin-bottom:6px;">EYE OF AGAMOTTO // CSS DEFECT</div>
+          <h3 style="margin:0 0 10px; font-size:20px; color:#fde68a;">MYSTIC SEAL CONCEALED</h3>
+          <p style="margin:0 0 12px; font-size:13.5px; color:#e2e8f0; line-height:1.55;">
+            The Sanctum seal is hidden by CSS rules. Restore its visibility in DevTools to stabilize the Time Stone!
+          </p>
+          <div id="agamottoSeal" style="opacity: 0; margin:10px 0; padding:9px 14px; border-radius:8px; background:rgba(16,185,129,0.18); border:1px solid #34d399; color:#6ee7b7; font-weight:700; font-size:13px; text-align:center;">👁️ EYE OF AGAMOTTO ALIGNED</div>
+          <div style="background:rgba(6,8,18,0.85); border:1px solid rgba(245,185,66,0.4); border-radius:10px; padding:10px 14px; margin:12px 0; font-size:12.5px; line-height:1.55;">
+            <div style="color:#fbbf24; font-weight:700; margin-bottom:4px;">💡 FOCUS AREA:</div>
+            <div>Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Elements</strong> &rarr; <strong>Styles</strong>, inspect <code>#agamottoSeal</code>, and fix the CSS property making it transparent.</div>
+          </div>
+          <button id="solve-bug-btn" class="btn-mystic" type="button" onclick="document.getElementById('agamottoSeal').style.opacity='1'" style="width:100%; cursor:pointer;">⚡ AUTO-FIX (TESTING)</button>
         </div>
       </div>
 
@@ -3095,7 +3105,28 @@
         DOM.bugWindow.classList.add('open');
         DOM.bugWindow.setAttribute('aria-hidden', 'false');
         DOM.bugWindowToggle.setAttribute('aria-expanded', 'true');
-        DOM.solveBugBtn.focus();
+        const seal = document.getElementById('agamottoSeal');
+        if (seal) seal.style.opacity = '0';
+        DOM.solveBugBtn.disabled = false;
+        DOM.solveBugBtn.style.opacity = '1';
+        DOM.solveBugBtn.style.cursor = 'pointer';
+        DOM.solveBugBtn.textContent = '⚡ AUTO-FIX (TESTING)';
+        console.log('%cDOCTOR STRANGE CSS BUG: Focus on #agamottoSeal in Elements -> Styles and check its opacity.', 'color:#fbbf24; font-weight:bold;');
+        if (window._strangeCssPoll) clearInterval(window._strangeCssPoll);
+        window._strangeCssPoll = setInterval(() => {
+          if (!DOM.bugWindow.classList.contains('open')) { clearInterval(window._strangeCssPoll); return; }
+          const s = document.getElementById('agamottoSeal');
+          if (s && parseFloat(getComputedStyle(s).opacity) >= 0.9) {
+            clearInterval(window._strangeCssPoll);
+            window._strangeCssPoll = null;
+            console.log('%c✓ CSS BUG FIXED — Eye of Agamotto aligned!', 'color:#5cf5a6; font-weight:bold;');
+            DOM.solveBugBtn.disabled = false;
+            DOM.solveBugBtn.style.opacity = '1';
+            DOM.solveBugBtn.style.cursor = 'pointer';
+            DOM.solveBugBtn.textContent = '✓ SEAL RESTORED — CONTINUE';
+            setTimeout(() => closeBugWindow(), 650);
+          }
+        }, 200);
       }
 
       function closeBugWindow() {
@@ -3199,6 +3230,7 @@
     })();
 
   </script>
+  <script src="../shared/briefing.js" data-game="strange"></script>
 </body>
 
 </html>

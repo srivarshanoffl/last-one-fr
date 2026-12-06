@@ -3,202 +3,712 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Web Escape Sequence</title>
+  <title>Marvel: The Multiverse Crisis</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --emerald: #10d894;
+      --emerald-dim: rgba(16, 216, 148, 0.25);
+      --surface: rgba(12, 19, 27, 0.82);
+    }
     body {
       min-height: 100vh;
-      background: #0d1017;
-      color: #e6edf3;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 216, 148, 0.16), transparent 52%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08), transparent 45%),
+        #04070a;
+      color: #ecfdf5;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      padding: 40px 24px 64px;
+      padding: 36px 20px 72px;
+      overflow-x: hidden;
     }
+
+    #multiverseCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .vignette-layer {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 52%, rgba(2, 10, 7, 0.85) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
     .container {
-      max-width: 960px;
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
       margin: 0 auto;
     }
+
+    /* Command Hub Header */
     header {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 36px;
+      gap: 18px;
+      margin-bottom: 24px;
+      padding: 24px 26px;
+      background: linear-gradient(145deg, rgba(14, 24, 30, 0.86), rgba(7, 12, 16, 0.92));
+      border: 1px solid rgba(16, 216, 148, 0.32);
+      border-radius: 16px;
+      backdrop-filter: blur(14px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        0 0 36px rgba(16, 216, 148, 0.12);
     }
-    h1 {
-      font-size: 28px;
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
       font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      background: rgba(16, 216, 148, 0.12);
+      border: 1px solid rgba(16, 216, 148, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10d894;
+      box-shadow: 0 0 10px #10d894;
+      animation: pulse-dot 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    h1 {
+      font-size: clamp(26px, 4.2vw, 38px);
+      font-weight: 900;
       letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #a7f3d0 55%, #10d894 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
+
     .subtitle {
-      color: #8b95a7;
+      color: #94a3b8;
       font-size: 14px;
-      margin-top: 4px;
+      margin-top: 6px;
+      max-width: 580px;
+      line-height: 1.55;
     }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
     .start-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 12px 22px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #0ea874, #10d894);
-      color: #06140f;
-      font-weight: 700;
-      font-size: 14px;
+      padding: 13px 24px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10d894, #22c55e);
+      color: #03150d;
+      font-weight: 900;
+      font-size: 13.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       text-decoration: none;
-      transition: transform 0.15s ease, filter 0.15s ease;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(16, 216, 148, 0.32);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
     }
-    .start-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    .start-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 12px 30px rgba(16, 216, 148, 0.45);
+    }
+
+    .reset-btn {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(15, 23, 34, 0.85);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .reset-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      color: #fff;
+      border-color: rgba(16, 216, 148, 0.45);
+    }
+
+    /* Progress Bar */
+    .progress-bar-wrap {
+      background: rgba(11, 18, 26, 0.82);
+      border: 1px solid rgba(16, 216, 148, 0.25);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 34px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .progress-label {
+      font-family: Consolas, 'Fira Code', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 200px;
+      height: 10px;
+      background: rgba(15, 28, 24, 0.95);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(16, 216, 148, 0.22);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #059669, #10d894, #6ee7b7);
+      box-shadow: 0 0 14px rgba(16, 216, 148, 0.65);
+      transition: width 0.35s ease;
+    }
+
+    /* Phases & Connectors */
+    .phase-block {
+      position: relative;
+      margin-bottom: 36px;
+    }
+
+    .phase-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(16, 216, 148, 0.24);
+    }
+
+    .phase-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #10d894;
+    }
+
+    .phase-title::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: #10d894;
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px #10d894;
+    }
+
+    .phase-sub {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
     .sequence {
+      position: relative;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+      perspective: 1000px;
     }
+
+    /* 3D Interactive Holographic Card */
     .node {
+      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background: #171b24;
-      border: 1px solid #283040;
-      border-top: 4px solid var(--accent, #60a5fa);
-      border-radius: 10px;
-      padding: 18px 18px 16px;
+      min-height: 205px;
+      padding: 20px 20px 18px;
       text-decoration: none;
       color: inherit;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      background: linear-gradient(155deg, rgba(18, 27, 38, 0.88), rgba(8, 13, 20, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-top: 3px solid var(--accent, #10d894);
+      border-radius: 14px;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+      backdrop-filter: blur(12px);
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.18s ease-out, border-color 0.22s ease, box-shadow 0.25s ease;
+      overflow: hidden;
     }
+
+    /* Ambient hero glow */
+    .node::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 90% 12%, color-mix(in srgb, var(--accent, #10d894) 24%, transparent), transparent 55%),
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 12px 12px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Holographic cursor sheen */
+    .node::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        240px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.16),
+        color-mix(in srgb, var(--accent, #10d894) 14%, transparent) 40%,
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
     .node:hover {
-      transform: translateY(-2px);
-      background: #1c222e;
-      border-color: var(--accent, #60a5fa);
+      border-color: var(--accent, #10d894);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.65),
+        0 0 28px color-mix(in srgb, var(--accent, #10d894) 30%, transparent);
     }
-    .node-step {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--accent, #60a5fa);
-      margin-bottom: 6px;
+
+    .node:hover::after {
+      opacity: 1;
     }
-    .node-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 6px;
+
+    .node > * {
+      position: relative;
+      z-index: 2;
     }
-    .node-desc {
-      font-size: 13px;
-      color: #8b95a7;
-      line-height: 1.45;
+
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 14px;
     }
-    .node-next {
-      font-size: 12px;
+
+    .node-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--accent, #10d894) 16%, rgba(8, 12, 18, 0.9));
+      border: 1px solid color-mix(in srgb, var(--accent, #10d894) 55%, transparent);
+      color: var(--accent, #10d894);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--accent, #10d894) 28%, transparent);
+      flex-shrink: 0;
+    }
+
+    .hero-emblem svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .node-step {
+      font-family: Consolas, 'Fira Code', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent, #10d894);
+    }
+
+    .node-status {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
       color: #cbd5e1;
-      font-weight: 600;
+    }
+
+    .node-status.is-done {
+      background: rgba(16, 216, 148, 0.16);
+      border-color: rgba(16, 216, 148, 0.45);
+      color: #34d399;
+    }
+
+    .node-status.is-open {
+      background: color-mix(in srgb, var(--accent, #10d894) 16%, rgba(10, 16, 24, 0.8));
+      border-color: color-mix(in srgb, var(--accent, #10d894) 45%, transparent);
+      color: #f8fafc;
+    }
+
+    .node-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      margin-bottom: 7px;
+      color: #f8fafc;
+    }
+
+    .node-desc {
+      font-size: 13.5px;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .node-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .node-arrow {
+      color: var(--accent, #10d894);
+      font-weight: 900;
+      transition: transform 0.16s ease;
+    }
+
+    .node:hover .node-arrow {
+      transform: translateX(4px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .eyebrow-dot { animation: none; }
+      .node { transition: none; transform: none !important; }
     }
   </style>
 </head>
 <body>
+  <canvas id="multiverseCanvas" aria-hidden="true"></canvas>
+  <div class="vignette-layer" aria-hidden="true"></div>
+
   <div class="container">
     <header>
       <div>
-        <h1>Web Escape Sequence</h1>
-        <p class="subtitle">10-stage connected mission flow</p>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> EARTH-616 // INCURSION MONITOR</div>
+        <h1>Marvel: The Multiverse Crisis</h1>
+        <p class="subtitle">Stop Doctor Doom from collapsing the multiverse. Play through all 10 hero missions across 4 phases to stabilize the timelines.</p>
       </div>
-      <a class="start-btn" href="iron man webescape/index.html">START SEQUENCE →</a>
+      <div class="header-actions">
+        <a class="start-btn" id="continueBtn" href="spiderman/index.html">START ADVENTURE →</a>
+        <button type="button" class="reset-btn" id="resetBtn">↺ RESET PROGRESS</button>
+      </div>
     </header>
 
-    <div class="sequence">
-      <a class="node" style="--accent:#10d894" href="iron man webescape/index.html">
-        <div>
-          <div class="node-step">01</div>
-          <div class="node-title">iron man webescape</div>
-          <div class="node-desc">Thruster flight &amp; HUD escape</div>
-        </div>
-        <div class="node-next">Next → spiderman</div>
-      </a>
-
-      <a class="node" style="--accent:#f43f5e" href="spiderman/index.html">
-        <div>
-          <div class="node-step">02</div>
-          <div class="node-title">spiderman</div>
-          <div class="node-desc">Web-swinging physics &amp; city blocks</div>
-        </div>
-        <div class="node-next">Next → sangchi</div>
-      </a>
-
-      <a class="node" style="--accent:#ec4899" href="sangchi/index.html">
-        <div>
-          <div class="node-step">03</div>
-          <div class="node-title">sangchi</div>
-          <div class="node-desc">Ten Rings combat combos</div>
-        </div>
-        <div class="node-next">Next → Loki-Game</div>
-      </a>
-
-      <a class="node" style="--accent:#eab308" href="Loki-Game/index.html">
-        <div>
-          <div class="node-step">04</div>
-          <div class="node-title">Loki-Game</div>
-          <div class="node-desc">Illusion clones &amp; trickster loop</div>
-        </div>
-        <div class="node-next">Next → captain-america-safe-passage</div>
-      </a>
-
-      <a class="node" style="--accent:#60a5fa" href="captain-america-safe-passage/index.html">
-        <div>
-          <div class="node-step">05</div>
-          <div class="node-title">captain-america-safe-passage</div>
-          <div class="node-desc">Shield ricochet &amp; escort flow</div>
-        </div>
-        <div class="node-next">Next → thor</div>
-      </a>
-
-      <a class="node" style="--accent:#06b6d4" href="thor/index.html">
-        <div>
-          <div class="node-step">06</div>
-          <div class="node-title">thor</div>
-          <div class="node-desc">Mjolnir recall &amp; lightning chains</div>
-        </div>
-        <div class="node-next">Next → antman</div>
-      </a>
-
-      <a class="node" style="--accent:#ef4444" href="antman/index.html">
-        <div>
-          <div class="node-step">07</div>
-          <div class="node-title">antman</div>
-          <div class="node-desc">Size-shift mechanics &amp; level plan</div>
-        </div>
-        <div class="node-next">Next → black-widow-dead-frequency</div>
-      </a>
-
-      <a class="node" style="--accent:#f97316" href="black-widow-dead-frequency/index.html">
-        <div>
-          <div class="node-step">08</div>
-          <div class="node-title">black-widow-dead-frequency</div>
-          <div class="node-desc">Stealth / signal puzzle beats</div>
-        </div>
-        <div class="node-next">Next → strange</div>
-      </a>
-
-      <a class="node" style="--accent:#8b5cf6" href="strange/index.html">
-        <div>
-          <div class="node-step">09</div>
-          <div class="node-title">strange</div>
-          <div class="node-desc">Portal warping &amp; mirror dimension</div>
-        </div>
-        <div class="node-next">Next → hulk webescape</div>
-      </a>
-
-      <a class="node" style="--accent:#f5b800" href="hulk webescape/index.html">
-        <div>
-          <div class="node-step">10</div>
-          <div class="node-title">hulk webescape</div>
-          <div class="node-desc">Smash &amp; escape sequence</div>
-        </div>
-        <div class="node-next">Finale → Mission Map</div>
-      </a>
+    <div class="progress-bar-wrap">
+      <span class="progress-label" id="progressLabel">0 / 10 Missions Completed</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
     </div>
+
+    <div id="phasesContainer"></div>
   </div>
+
+  <script src="shared/progression.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Interactive Multiverse Canvas Backdrop
+      const canvas = document.getElementById('multiverseCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0;
+      let h = 0;
+      let mouseX = 0.5;
+      let mouseY = 0.35;
+      let camX = 0.5;
+      let camY = 0.35;
+
+      function resizeCanvas() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      if (!reducedMotion) {
+        window.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX / Math.max(1, w);
+          mouseY = e.clientY / Math.max(1, h);
+        });
+      }
+
+      const stars = Array.from({ length: 85 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.6 + Math.random() * 1.4,
+        depth: 0.3 + Math.random() * 0.9,
+        alpha: 0.2 + Math.random() * 0.65,
+        twinkle: Math.random() * Math.PI * 2
+      }));
+
+      const embers = Array.from({ length: 32 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.1 + Math.random() * 2.2,
+        vy: -(0.25 + Math.random() * 0.7),
+        vx: (Math.random() - 0.5) * 0.3,
+        alpha: 0.2 + Math.random() * 0.55
+      }));
+
+      let ringAngle = 0;
+
+      function drawCanvas() {
+        ctx.clearRect(0, 0, w, h);
+        camX += (mouseX - camX) * 0.04;
+        camY += (mouseY - camY) * 0.04;
+
+        const offsetX = (camX - 0.5) * 32;
+        const offsetY = (camY - 0.5) * 24;
+
+        // Rotating Doomsday Incursion Portal Rings
+        const cx = w * 0.5 - offsetX * 0.4;
+        const cy = h * 0.22 - offsetY * 0.4;
+        const maxR = Math.min(w, h) * 0.46;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ringAngle);
+        ctx.strokeStyle = 'rgba(16, 216, 148, 0.12)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([12, 10]);
+        ctx.beginPath();
+        ctx.arc(0, 0, maxR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.rotate(-ringAngle * 2.1);
+        ctx.strokeStyle = 'rgba(110, 231, 183, 0.1)';
+        ctx.setLineDash([4, 8]);
+        ctx.beginPath();
+        ctx.arc(0, 0, maxR * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Parallax Starfield
+        for (const s of stars) {
+          s.twinkle += 0.025;
+          const sx = ((s.x * w) - offsetX * s.depth + w) % w;
+          const sy = ((s.y * h) - offsetY * s.depth + h) % h;
+          const a = s.alpha * (0.65 + 0.35 * Math.sin(s.twinkle));
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(209, 250, 229, ${a})`;
+          ctx.fill();
+        }
+
+        // Rising Emerald Doomsday Embers
+        for (const p of embers) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) {
+            p.y = h + 10;
+            p.x = Math.random() * w;
+          }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(16, 216, 148, ${p.alpha})`;
+          ctx.fill();
+        }
+
+        if (!reducedMotion) {
+          ringAngle += 0.0018;
+          requestAnimationFrame(drawCanvas);
+        }
+      }
+      drawCanvas();
+
+      // 2. Hero SVG Emblems
+      const EMBLEMS = {
+        'spiderman': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>',
+        'sangchi': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="4" r="1.5" fill="currentColor"/><circle cx="12" cy="20" r="1.5" fill="currentColor"/><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="20" cy="12" r="1.5" fill="currentColor"/></svg>',
+        'Loki-Game': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4c0 6 3 9 7 9s7-3 7-9"/><path d="M7 14l5 7 5-7"/></svg>',
+        'thor': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>',
+        'captain-america-safe-passage': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 8l1.2 2.6 2.8.3-2.1 1.9.6 2.7L12 14l-2.5 1.5.6-2.7L8 10.9l2.8-.3z"/></svg>',
+        'antman': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="11" r="2"/><circle cx="15" cy="11" r="2"/><path d="M8 16h8"/></svg>',
+        'black-widow-dead-frequency': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4h10l-5 8 5 8H7l5-8z"/></svg>',
+        'strange': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+        'hulk webescape': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 12V7a2 2 0 0 1 3-1.7A2 2 0 0 1 12 5a2 2 0 0 1 3 .3A2 2 0 0 1 18 7v6c0 4-2.5 7-6 7s-6-3-6-7v-1z"/><path d="M6 11h12"/></svg>',
+        'doom': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l7 4v6c0 5-3.2 8.5-7 10-3.8-1.5-7-5-7-10V6l7-4z"/><path d="M8 10h3M13 10h3M9 15h6"/></svg>'
+      };
+
+      const PHASES = [
+        { id: 1, title: 'Phase 1 · Discovery', sub: 'Discover the threat and understand Doom\'s plan.' },
+        { id: 2, title: 'Phase 2 · Preparation', sub: 'Protect people and recover the necessary intelligence.' },
+        { id: 3, title: 'Phase 3 · Infiltration', sub: 'Find Doom\'s fortress and unlock the final gateway.' },
+        { id: 4, title: 'Phase 4 · Final Confrontation', sub: 'Complete the final challenge and save the multiverse.' }
+      ];
+
+      const prog = window.MULTIVERSE_PROGRESSION;
+      const container = document.getElementById('phasesContainer');
+      const continueBtn = document.getElementById('continueBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const progressLabel = document.getElementById('progressLabel');
+      const progressFill = document.getElementById('progressFill');
+
+      function attach3DTilt(card) {
+        if (reducedMotion) return;
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const px = x / rect.width;
+          const py = y / rect.height;
+          const rotY = (px - 0.5) * 10;
+          const rotX = (0.5 - py) * 10;
+          card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+          card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+          card.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-4px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      }
+
+      function renderMap() {
+        const missions = prog.MISSIONS;
+        const completedCount = missions.filter((m) => prog.isCompleted(m.key)).length;
+        const current = prog.getCurrentMission();
+
+        progressLabel.textContent = `${completedCount} / ${missions.length} Missions Completed`;
+        progressFill.style.width = `${(completedCount / missions.length) * 100}%`;
+
+        if (completedCount === missions.length) {
+          continueBtn.textContent = 'REPLAY FINAL CONFRONTATION →';
+          continueBtn.href = 'doom/index.html';
+        } else if (completedCount > 0) {
+          continueBtn.textContent = `CONTINUE: ${current.hero.toUpperCase()} →`;
+          continueBtn.href = current.path;
+        } else {
+          continueBtn.textContent = 'START ADVENTURE →';
+          continueBtn.href = 'spiderman/index.html';
+        }
+
+        container.innerHTML = '';
+
+        PHASES.forEach((phase) => {
+          const block = document.createElement('section');
+          block.className = 'phase-block';
+          block.innerHTML = `
+            <div class="phase-header">
+              <div class="phase-title">${phase.title}</div>
+              <div class="phase-sub">${phase.sub}</div>
+            </div>
+            <div class="sequence"></div>
+          `;
+
+          const grid = block.querySelector('.sequence');
+          missions
+            .filter((m) => m.phase === phase.id)
+            .forEach((m) => {
+              const done = prog.isCompleted(m.key);
+              const card = document.createElement('a');
+              card.className = 'node';
+              card.style.setProperty('--accent', m.accent);
+              card.href = m.path;
+
+              const statusBadge = done
+                ? '<span class="node-status is-done">✓ COMPLETED</span>'
+                : '<span class="node-status is-open">▶ PLAY</span>';
+
+              const nextM = prog.getNextMission(m.key);
+              const footerText = nextM ? `Next → ${nextM.hero}` : 'Finale → Save the Multiverse';
+              const emblem = EMBLEMS[m.key] || EMBLEMS.doom;
+
+              card.innerHTML = `
+                <div>
+                  <div class="node-top">
+                    <div class="node-meta">
+                      <div class="hero-emblem">${emblem}</div>
+                      <span class="node-step">MISSION ${m.number}</span>
+                    </div>
+                    ${statusBadge}
+                  </div>
+                  <div class="node-title">${m.hero}</div>
+                  <div class="node-desc">${m.objective}</div>
+                </div>
+                <div class="node-footer">
+                  <span>${footerText}</span>
+                  <span class="node-arrow">→</span>
+                </div>
+              `;
+              attach3DTilt(card);
+              grid.appendChild(card);
+            });
+
+          container.appendChild(block);
+        });
+      }
+
+      resetBtn.addEventListener('click', () => {
+        if (confirm('Reset all Marvel: The Multiverse Crisis progress back to Mission 01?')) {
+          prog.resetProgress();
+          renderMap();
+        }
+      });
+
+      renderMap();
+    })();
+  </script>
 </body>
 </html>

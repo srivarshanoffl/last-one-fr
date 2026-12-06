@@ -122,9 +122,35 @@
       this.teleGridStatus.className = "tele-val is-true";
 
       this.codeBypassBtn.disabled = false;
-      this.codeBypassBtn.textContent = "CODEBYPASS";
+      this.codeBypassBtn.style.opacity = "1";
+      this.codeBypassBtn.style.cursor = "pointer";
+      this.codeBypassBtn.textContent = "⚡ AUTO-FIX (TESTING)";
+      this.codeBypassBtn.onclick = () => {
+        if (window.GAMMA_BARRIER) window.GAMMA_BARRIER.locked = false;
+      };
       this.bugContinueBtn.classList.add("hidden");
       this.bugPanel.classList.remove("hidden");
+
+      console.log("%cHULK JS BUG: Focus on GAMMA_BARRIER.locked in js/ui.js or Console.", "color:#22c55e; font-weight:bold;");
+      window.GAMMA_BARRIER = { locked: true };
+      if (this._gammaPoll) clearInterval(this._gammaPoll);
+      this._gammaPoll = setInterval(() => {
+        if (window.GAMMA_BARRIER && window.GAMMA_BARRIER.locked === false) {
+          clearInterval(this._gammaPoll);
+          this._gammaPoll = null;
+          console.log("%c✓ JS BUG FIXED — Gamma Gate unlocked!", "color:#5cf5a6; font-weight:bold;");
+          if (this._onBypass) this._onBypass();
+          this.showPatchedState();
+        }
+      }, 200);
+      window.unlockGammaGate = (lockedVal) => {
+        if (lockedVal === false) {
+          window.GAMMA_BARRIER.locked = false;
+          return "GAMMA GATE UNLOCKED";
+        }
+        console.warn("GAMMA_BARRIER.locked is still true!");
+        return "STILL LOCKED";
+      };
     }
 
     showPatchedState() {

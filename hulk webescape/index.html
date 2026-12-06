@@ -51,28 +51,32 @@
         </div>
       </div>
 
-      <!-- Mid-Game Barrier Bug Console Panel (Solved by Bruce Banner!) -->
+      <!-- Mid-Game Barrier JS Console Bug Panel (Solved via DevTools Console!) -->
       <div id="bugPanel" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bugTitle">
-        <div class="bug-console">
+        <div class="bug-console" style="border:1.5px solid rgba(34,197,94,0.6); box-shadow:0 0 42px rgba(34,197,94,0.24), inset 0 0 24px rgba(16,185,129,0.08);">
           <div class="bug-header">
-            <div class="bug-badge" id="bugBadge">SENTINEL LOCK · BANNER OVERRIDE</div>
-            <h2 id="bugTitle">Ward Barrier Console — Target-Lock Bug</h2>
+            <div class="bug-badge" id="bugBadge">GAMMA CONSOLE // JS LOCK BUG</div>
+            <h2 id="bugTitle">Ward Barrier Console — JS Lock Bug</h2>
             <p class="bug-desc" id="bugDesc">
-              Bruce Banner linked into Doom’s barrier terminal. Override <code>barrier.locked</code>
-              via <strong>CODEBYPASS</strong> to shatter the energy shield and advance to the final lamp &amp; Gate.
+              Bruce Banner linked into Doom’s barrier terminal, but a JavaScript lock (<code>barrier.locked = true</code>) blocks the override button. Unlock it from the browser <strong>Console</strong>!
             </p>
           </div>
 
           <div class="bug-code-card">
             <div class="bug-code-topbar">
-              <span>ward_barrier.sys</span>
+              <span>ward_barrier.js</span>
               <span class="live-pill" id="liveTrackingPill">LIVE: barrier.locked = true</span>
             </div>
             <pre class="bug-code"><code><span class="ln">01</span> <span class="kw">const</span> sig = wardScanner.read(<span class="str">"GAMMA_CORE"</span>);
 <span class="ln">02</span> <span class="kw">if</span> (sig.present || tracker.glitch) {
-<span class="ln" id="bugLineHighlight">03   barrier.locked = <span class="val-true" id="bugCodeVal">true</span>; <span class="cm">// &lt;-- TARGET LOCK ACTIVE</span></span>
+<span class="ln" id="bugLineHighlight">03   barrier.locked = <span class="val-true" id="bugCodeVal">true</span>; <span class="cm">// &lt;-- JS BUG: LOCKED TRUE</span></span>
 <span class="ln">04</span> }
 <span class="ln">05</span> barrierField.engage(barrier.locked);</code></pre>
+          </div>
+
+          <div style="background:rgba(4,12,8,0.85); border:1px solid rgba(34,197,94,0.4); border-radius:8px; padding:10px 14px; margin:10px 0; font-size:12.5px; color:#d1fae5; line-height:1.55;">
+            <div style="color:#fbbf24; font-weight:700; margin-bottom:4px;">💡 FOCUS AREA:</div>
+            <div>Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Sources</strong> (<code>js/ui.js</code>) or <strong>Console</strong>, and inspect the <code>GAMMA_BARRIER.locked</code> state keeping the shield active.</div>
           </div>
 
           <div class="bug-telemetry">
@@ -87,7 +91,7 @@
           </div>
 
           <div class="bug-actions">
-            <button id="codeBypassBtn" class="btn-bypass" type="button">CODEBYPASS</button>
+            <button id="codeBypassBtn" class="btn-bypass" type="button" style="cursor:pointer;">⚡ AUTO-FIX (TESTING)</button>
             <button id="bugContinueBtn" class="btn-continue hidden" type="button">Continue [E]</button>
           </div>
         </div>
@@ -138,7 +142,7 @@
           </p>
           <div class="end-stats" id="endStats"></div>
           <button id="replayBtn" class="btn-primary" type="button">PLAY AGAIN</button>
-          <a class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;margin-left:10px;" href="../index.html">MISSION MAP</a>
+          <a class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;margin-left:10px;" href="../doom/index.html">NEXT MISSION: DOCTOR DOOM →</a>
         </div>
       </section>
 
@@ -163,5 +167,6 @@
   <script src="js/renderer.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/game.js"></script>
+  <script src="../shared/briefing.js" data-game="hulk webescape"></script>
 </body>
 </html>
