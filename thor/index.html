@@ -3849,6 +3849,7 @@ class ThorHammerGame extends GameEngine {
     const dy = this.traitors[0].y - 80 - this.thor.handY;
     this.aimAngle = Math.atan2(dy, dx);
 
+    this.onResize();
     this.updateHUD();
   }
 
@@ -4132,6 +4133,26 @@ class ThorHammerGame extends GameEngine {
   // INPUT & ATTACK HANDLING
   // Strictly locked until Stage 4 (civiliansRescued & COMBAT)
   // ===========================================================================
+  onPointerDown(x, y) {
+    if (this.terminalOpen || !this.civiliansRescued || this.missionState !== 'COMBAT') return;
+    if (this.hammer.state !== 'IDLE') return;
+    const dx = Math.max(40, x - this.thor.handX);
+    const dy = y - this.thor.handY;
+    this.aimAngle = Math.atan2(dy, dx);
+    this.isCharging = true;
+  }
+
+  onPointerUp() {
+    if (this.terminalOpen || !this.civiliansRescued || this.missionState !== 'COMBAT') {
+      this.isCharging = false;
+      this.power = 0;
+      return;
+    }
+    if (this.isCharging && this.hammer.state === 'IDLE') {
+      this.throwHammerAtTarget();
+    }
+  }
+
   updateInput(dt) {
     if (this.terminalOpen) return;
 
@@ -5145,17 +5166,18 @@ window.ThorHammerGame = ThorHammerGame;
       // KEYBOARD ACCESSIBILITY & SHORTCUTS
       // =========================================================================
       window.addEventListener('keydown', (e) => {
+        if (document.getElementById('comic-briefing-root')) return;
         if (e.code === 'Escape' && game && game.terminalOpen) {
           game.closeDebugTerminal();
-        } else if ((e.code === 'Space' || e.code === 'Enter') && !game.terminalOpen) {
+        } else if ((e.code === 'Space' || e.code === 'Enter') && game && !game.terminalOpen) {
           const continueBtn = document.getElementById('continueBtn');
           if (continueBtn && continueBtn.style.display !== 'none' && !isTransitioning) {
             e.preventDefault();
             handleContinue();
-          } else if (game && game.progressionState === 'powerUnlocked' && game.missionState === 'REPAIRING') {
+          } else if (game.progressionState === 'powerUnlocked' && game.missionState === 'REPAIRING') {
             e.preventDefault();
             game.startThunderSequence();
-          } else if (game && (game.progressionState === 'civiliansRescued' || game.missionState === 'COMBAT')) {
+          } else if (game.progressionState === 'civiliansRescued' || game.missionState === 'COMBAT') {
             e.preventDefault();
             game.throwHammerAtTarget();
           }
@@ -5170,6 +5192,18 @@ window.ThorHammerGame = ThorHammerGame;
           document.getElementById('readyOverlay').classList.add('hidden');
           handleContinue();
           applyBugFixSuccess();
+        });
+      }
+
+      const solveBugFirstBtn = document.getElementById('solveBugFirstBtn');
+      if (solveBugFirstBtn) {
+        solveBugFirstBtn.addEventListener('click', () => {
+          window.soundFX.init();
+          document.getElementById('readyOverlay').classList.add('hidden');
+          handleContinue();
+          setTimeout(() => {
+            if (game) game.openDebugTerminal();
+          }, 500);
         });
       }
 
@@ -5248,7 +5282,7 @@ window.ThorHammerGame = ThorHammerGame;
 
         if (terminalStatusMsg) {
           terminalStatusMsg.className = 'terminal-status-msg success';
-          terminalStatusMsg.innerHTML = '⚡ <b>CORRECTION DETECTED!</b> <code>display: flex</code> restored! Celestial Thunder unlocked!';
+          terminalStatusMsg.innerHTML = '⚡ <b>CORRECTION DETECTED!</b> <code>data-bifrost="open"</code> verified! Celestial Thunder unlocked!';
         }
 
         // Trigger Thor power restoration sequence
@@ -5268,10 +5302,10 @@ window.ThorHammerGame = ThorHammerGame;
         }
       }
 
-      const styleEl = document.getElementById('bifrost-ward-css');
-      if (styleEl && window.MutationObserver) {
+      const wardEl = document.getElementById('bifrostWard');
+      if (wardEl && window.MutationObserver) {
         const observer = new MutationObserver(() => checkDevToolsFix());
-        observer.observe(styleEl, { childList: true, characterData: true, subtree: true });
+        observer.observe(wardEl, { attributes: true, attributeFilter: ['data-bifrost'] });
       }
       setInterval(checkDevToolsFix, 500);
 

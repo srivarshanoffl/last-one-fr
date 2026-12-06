@@ -13,7 +13,7 @@
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const HERO_ACCENTS = {
-    'spiderman': '#22c55e',
+    'spiderman': '#ef4444',
     'sangchi': '#f59e0b',
     'Loki-Game': '#10d894',
     'thor': '#38bdf8',
@@ -42,9 +42,10 @@
   // Kept tight to the viewport corners so the narrator text & buttons remain 100% unobstructed
   const HERO_FG_MASKS = {
     'spiderman': [
-      'radial-gradient(circle 16vw at 7% 11%, #000 45%, transparent 78%)',
-      'radial-gradient(circle 17vw at 92% 12%, #000 45%, transparent 78%)',
-      'radial-gradient(circle 15vw at 92% 91%, #000 42%, transparent 75%)'
+      'radial-gradient(circle 16vw at 8% 14%, #000 45%, transparent 78%)',
+      'radial-gradient(circle 18vw at 88% 14%, #000 45%, transparent 78%)',
+      'radial-gradient(circle 18vw at 10% 84%, #000 44%, transparent 76%)',
+      'radial-gradient(circle 16vw at 90% 88%, #000 44%, transparent 76%)'
     ].join(', '),
     'sangchi': [
       'radial-gradient(circle 18vw at 78% 12%, #000 48%, transparent 80%)',
