@@ -684,18 +684,18 @@
       const bgImg = loadImg('assets/showdown-citadel-bg.jpg');
       const timelineAuroraImg = loadImg('assets/timeline-aurora-bg.jpg');
       const doomImg = loadImg('assets/doctor-doom-standing.png');
+      const debrisImg = loadImg('../captain-america-safe-passage/assets/debris-obstacle.png');
+      const capShieldImg = loadImg('../captain-america-safe-passage/assets/shield.svg');
 
       const HERO_ROSTER = [
-        // Back row grounded on stone bridge (8 heroes from the other 9 games, excluding Black Widow)
-        { name: 'Ant-Man', src: 'assets/hero-antman-side.png', x: 95, y: 446, scale: 0.24, color: '#f43f5e', grounded: true },
-        { name: 'Loki', src: 'assets/hero-loki-side.png', x: 185, y: 446, scale: 0.18, color: '#10d894', grounded: true },
-        { name: 'Doctor Strange', src: 'assets/hero-strange-side.png', x: 285, y: 448, scale: 0.185, flipX: true, color: '#f59e0b', grounded: true },
-        { name: 'Thor', src: 'assets/avengers-thor.png', x: 388, y: 450, scale: 0.20, color: '#38bdf8', grounded: true },
-        // Front row grounded vanguard
-        { name: 'Hulk', src: 'assets/hero-hulk-side.png', x: 132, y: 526, scale: 0.68, color: '#22c55e', grounded: true },
-        { name: 'Shang-Chi', src: 'assets/hero-shangchi-side.png', x: 238, y: 528, scale: 0.21, color: '#fbbf24', grounded: true },
-        { name: 'Captain America', src: 'assets/avengers-cap.png', x: 338, y: 530, scale: 0.195, color: '#60a5fa', grounded: true },
-        { name: 'Spider-Man', src: 'assets/hero-spiderman-side.png', x: 430, y: 544, scale: 0.52, color: '#ef4444', grounded: true }
+        // Back row grounded/levitating inside frame (lower cloak hem tucks cleanly behind Hulk/Cap/Thor)
+        { name: 'Doctor Strange', src: 'assets/hero-strange-side.png', x: 248, y: 316, scale: 0.188, flipX: true, color: '#f59e0b', grounded: false },
+        { name: 'Captain America', src: 'assets/avengers-cap.png', x: 288, y: 446, scale: 0.205, color: '#60a5fa', grounded: true },
+        { name: 'Thor', src: 'assets/avengers-thor.png', x: 394, y: 446, scale: 0.205, color: '#38bdf8', grounded: true },
+        // Front row vanguard (Hulk 1.5x; Shang-Chi & Loki matched to Thor's ~197-210px stature)
+        { name: 'Hulk', src: 'assets/hero-hulk-side.png', x: 135, y: 456, scale: 0.66, color: '#22c55e', grounded: true },
+        { name: 'Shang-Chi', src: 'assets/hero-shangchi-side.png', x: 318, y: 528, scale: 0.205, color: '#fbbf24', grounded: true },
+        { name: 'Loki', src: 'assets/hero-loki-side.png', x: 476, y: 496, scale: 0.396, color: '#10d894', grounded: true }
       ].map((h, i) => ({ ...h, img: loadImg(h.src), phase: i * 0.9, offX: 0, offY: 0, scaleMult: 1, rot: 0 }));
 
       // Audio cues disabled (silent cinematic mode)
@@ -728,12 +728,25 @@
         shake: 0,
         doomYOffset: 0,
         doomKnockback: 0,
+        doomHitX: 0,
+        doomHitY: 0,
+        doomHitVx: 0,
+        doomHitVy: 0,
+        doomHitRot: 0,
+        doomHitVrot: 0,
+        doomHitTimer: 0,
+        thorStrikes: [],
         doomAlpha: 1,
         doomPowerTier: 1, // 1 = normal, 2 = ascended pre-bug surge
         checkpointOpened: false,
         matrixStability: 1.0,
-        restraintMode: 'NONE', // NONE | CHAINS | DOME
+        restraintMode: 'NONE', // NONE | ROOTS | PRISM
         clashMidX: 640,
+        impactFlash: 0,
+        impactColor: '#fef3c7',
+        meteors: [],
+        debrisShards: [],
+        mirrorShards: [],
         beams: [],
         particles: [],
         shockwaves: [],
@@ -741,8 +754,34 @@
         timelines: []
       };
 
+      function spawnDebrisShatter(px, py) {
+        const imgW = debrisImg.naturalWidth || 1536;
+        const imgH = debrisImg.naturalHeight || 1024;
+        for (let i = 0; i < 9; i++) {
+          const ang = -0.7 + Math.random() * 1.4;
+          const spd = 220 + Math.random() * 340;
+          const srcW = Math.min(imgW * 0.32, 180 + Math.random() * 190);
+          const srcH = Math.min(imgH * 0.32, 140 + Math.random() * 160);
+          state.debrisShards.push({
+            x: px + (Math.random() - 0.5) * 18,
+            y: py + (Math.random() - 0.5) * 18,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 140,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 16,
+            size: 14 + Math.random() * 20,
+            srcX: Math.random() * Math.max(10, imgW - srcW),
+            srcY: Math.random() * Math.max(10, imgH - srcH),
+            srcW,
+            srcH,
+            life: 0,
+            maxLife: 0.9 + Math.random() * 0.5
+          });
+        }
+      }
+
       // Particle / VFX Helpers
-      function spawnParticles(x, y, color, count = 20, speed = 240) {
+      function spawnParticles(x, y, color, count = 20, speed = 240, gravity = 0, bounce = false) {
         for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2;
           const s = (0.25 + Math.random() * 0.75) * speed;
@@ -750,9 +789,11 @@
             x, y,
             vx: Math.cos(a) * s,
             vy: Math.sin(a) * s,
-            r: 2 + Math.random() * 3.5,
+            r: 1.6 + Math.random() * 3.0,
             life: 0,
-            maxLife: 0.45 + Math.random() * 0.55,
+            maxLife: 0.45 + Math.random() * 0.65,
+            gravity,
+            bounce,
             color
           });
         }
@@ -774,6 +815,101 @@
         }
         pts.push({ x: x2, y: y2 });
         state.bolts.push({ pts, color, width, life: 0, maxLife: 0.22 });
+      }
+
+      // Reactive physical hit/stagger impulse for Doctor Doom (heroes stay stationary)
+      function triggerDoomHit(ix, iy, rotImp = 0.045, hold = 0.16) {
+        state.doomHitVx += ix;
+        state.doomHitVy += iy;
+        state.doomHitVrot += rotImp;
+        state.doomHitTimer = Math.max(state.doomHitTimer, hold);
+      }
+
+      // Upgraded Thor-game Celestial Thunder Strike (sharp, balanced voltage landing cleanly ON Doom's head)
+      function spawnThorThunderStrike(tx, ty, power = 1.05) {
+        if (state.thorStrikes.length >= 2) {
+          state.thorStrikes.shift();
+        }
+        const makeAngularPath = (sx, sy, ex, ey, steps, sway) => {
+          const segs = [{ x: sx, y: sy }];
+          let cx = sx;
+          let cy = sy;
+          const dy = (ey - sy) / steps;
+          for (let i = 1; i < steps; i++) {
+            cy += dy;
+            cx += (ex - cx) * 0.27 + (Math.random() - 0.5) * sway;
+            segs.push({ x: cx, y: cy });
+          }
+          segs.push({ x: ex, y: ey });
+          return segs;
+        };
+
+        const startX = tx + (Math.random() - 0.5) * 72;
+        const segments = makeAngularPath(startX, -24, tx, ty, 11, 56 * power);
+
+        // Grounding discharge cascading from Doom's head/shoulders over his armor down to stone flags
+        const groundArc = makeAngularPath(tx, ty + 4, tx + (Math.random() - 0.5) * 26, 568, 6, 30);
+
+        // Mjolnir hand-to-Doom trigger snap bolt arching right into Doom's upper torso/head strike crown
+        const mjolnirArc = makeAngularPath(468, 420, tx - 14, ty + 14, 9, 36);
+
+        // Reduced, cleaner sharp angular side branches (2 main forks, rare sub-fork)
+        const branches = [];
+        for (let i = 3; i < segments.length - 2; i += 4) {
+          const bSeg = [];
+          let bx = segments[i].x;
+          let by = segments[i].y;
+          const branchDir = i % 2 === 1 && i > 4 ? 1 : -1;
+          const segCount = 2 + (i === 3 ? 1 : 0);
+          for (let j = 0; j < segCount; j++) {
+            bx += (Math.random() * 32 + 16) * branchDir * power;
+            by += (Math.random() * 24 + 12) * power;
+            bSeg.push({ x: bx, y: by });
+          }
+          branches.push({ from: segments[i], path: bSeg });
+
+          // Occasional subtle secondary fork
+          if (bSeg.length >= 2 && Math.random() < 0.35) {
+            const subFrom = bSeg[0];
+            const subDir = -branchDir * (0.48 + Math.random() * 0.45);
+            branches.push({
+              from: subFrom,
+              path: [
+                { x: subFrom.x + subDir * 18, y: subFrom.y + 16 },
+                { x: subFrom.x + subDir * 32, y: subFrom.y + 30 }
+              ],
+              thin: true
+            });
+          }
+        }
+
+        // Conduction arcs crackling tightly around Doom's head, hood & shoulders
+        const surfaceArcs = [];
+        for (let a = 0; a < 2; a++) {
+          const ang = -0.35 + a * 2.2 + (Math.random() - 0.5) * 0.5;
+          const rSpan = (28 + Math.random() * 24) * power;
+          const sx = tx + Math.cos(ang) * 5;
+          const sy = ty + 8 + Math.sin(ang) * 6;
+          surfaceArcs.push(makeAngularPath(sx, sy, tx + Math.cos(ang) * rSpan, ty + 18 + Math.abs(Math.sin(ang)) * rSpan * 1.35, 4, 20));
+        }
+
+        state.thorStrikes.push({
+          x: tx,
+          y: ty,
+          segments,
+          groundArc,
+          mjolnirArc,
+          branches,
+          surfaceArcs,
+          power,
+          timer: 0.28,
+          maxTimer: 0.28
+        });
+
+        // Sharp Thor cyan + pure white head impact sparks & electric shock ring
+        spawnParticles(tx, ty, '#00f0ff', Math.round(14 * power), 330 * power, 340, true);
+        spawnParticles(tx, ty, '#ffffff', Math.round(9 * power), 380 * power, 280, true);
+        spawnShockwave(tx, ty, '#00f0ff', 138 * power, 540);
       }
 
       function setHUD(actLabel, dotColor, controlPct, timelines) {
@@ -1904,6 +2040,14 @@
           victoryOverlay.classList.remove('is-open');
           state.restraintMode = 'NONE';
           state.doomKnockback = 0;
+          state.doomHitX = 0;
+          state.doomHitY = 0;
+          state.doomHitVx = 0;
+          state.doomHitVy = 0;
+          state.doomHitRot = 0;
+          state.doomHitVrot = 0;
+          state.doomHitTimer = 0;
+          state.thorStrikes = [];
           state.doomAlpha = 1;
           state.doomPowerTier = 1;
           state.matrixStability = 1.0;
@@ -1922,63 +2066,80 @@
           beatBanner.textContent = 'FIRST CLASH · HEROES & DOOM EXCHANGE FIRE';
           sfx(220, 0.3, 'sawtooth', 0.06, 480);
         } else if (nextAct === ACTS.CHECKPOINT_1) {
-          state.restraintMode = 'CHAINS';
+          state.restraintMode = 'ROOTS';
           state.checkpointOpened = false;
-          state.targetCamX = -40;
+          state.targetCamX = -42;
           state.targetCamY = -10;
-          state.targetCamScale = 1.06;
+          state.targetCamScale = 1.07;
           setHUD('CHECKPOINT 1 · RESTORE TIMELINES', '#10d894', 80, 0);
-          beatBanner.textContent = 'DOOM BOUND IN ELDRITCH CHAINS · PREPARING SACRED TIMELINE...';
+          beatBanner.textContent = 'YGGDRASIL TIME ROOTS BIND DOOM · PREPARING SACRED TIMELINE...';
         } else if (nextAct === ACTS.CLASH_2) {
           state.restraintMode = 'NONE';
           state.doomPowerTier = 2; // Pre-bug Ascended Doom Power!
-          state.targetCamX = -25;
-          state.targetCamY = -10;
-          state.targetCamScale = 1.12;
-          spawnShockwave(1005, 410, '#10d894', 520, 620);
-          spawnShockwave(1005, 410, '#c084fc', 420, 520);
-          spawnParticles(1005, 410, '#10d894', 60, 380);
-          state.shake = 18;
-          sfx(95, 0.55, 'sawtooth', 0.12, 42);
-          setHUD('DOOM ASCENDED · POWER SURGE', '#c084fc', 95, 1);
-          beatBanner.textContent = 'DOOM ABSORBS MULTIVERSE ENERGY · POWER SURGE!';
-        } else if (nextAct === ACTS.BUG_LOCK) {
-          state.restraintMode = 'DOME';
-          state.targetCamX = -45;
-          state.targetCamY = -10;
+          state.meteors = [];
+          state.targetCamX = -22;
+          state.targetCamY = -14;
           state.targetCamScale = 1.07;
+          spawnShockwave(1005, 430, '#10d894', 560, 680);
+          spawnShockwave(1005, 430, '#c084fc', 440, 540);
+          spawnParticles(1005, 430, '#10d894', 70, 420, 320, true);
+          state.impactFlash = 0.34;
+          state.impactColor = '#6ee7b7';
+          state.shake = 18;
+          setHUD('DOOM ASCENDED · SINGULARITY BREACH', '#c084fc', 95, 1);
+          beatBanner.textContent = 'DOOM SHATTERS THE ROOTS · DIMENSIONAL METEOR STORM!';
+        } else if (nextAct === ACTS.BUG_LOCK) {
+          state.restraintMode = 'PRISM';
+          state.checkpointOpened = false;
+          state.targetCamX = -46;
+          state.targetCamY = -10;
+          state.targetCamScale = 1.08;
           setHUD('SYSTEM BUG · JS CORE LOCK', '#fbbf24', 65, 1);
-          beatBanner.textContent = 'HEROES CONTAIN ASCENDED DOOM · OVERRIDE DOOM_CORE';
-          openBugWindow();
+          beatBanner.textContent = 'MIRROR-DIMENSION PRISM CAGE LOCKED · PREPARING CORE OVERRIDE...';
         } else if (nextAct === ACTS.POST_BUG_SURGE) {
           state.restraintMode = 'NONE';
           state.doomPowerTier = 2;
-          state.targetCamX = -35;
+          state.targetCamX = -32;
           state.targetCamY = -12;
-          state.targetCamScale = 1.13;
-          spawnShockwave(1005, 410, '#10d894', 560, 680);
-          spawnShockwave(1005, 410, '#020406', 440, 560);
-          spawnParticles(1005, 410, '#10d894', 75, 420);
-          state.shake = 18;
-          sfx(85, 0.6, 'sawtooth', 0.13, 32);
-          setHUD('FAILSAFE BROKEN · DOOM UNLEASHES CATACLYSM', '#c084fc', 50, 1);
-          beatBanner.textContent = 'DOOM ERUPTS IN DARKNESS · HEROES FORCE THE FINAL LOCK';
+          state.targetCamScale = 1.12;
+          state.mirrorShards = Array.from({ length: 34 }, (_, i) => {
+            const ang = (i / 34) * Math.PI * 2;
+            const spd = 230 + (i % 5) * 90;
+            return {
+              x: 1005 + Math.cos(ang) * 45,
+              y: 430 + Math.sin(ang) * 55,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 90,
+              rot: ang,
+              vrot: (i % 2 === 0 ? 1 : -1) * (4 + i % 4),
+              sz: 12 + (i % 4) * 6,
+              life: 0,
+              maxLife: 1.5
+            };
+          });
+          spawnShockwave(1005, 430, '#10d894', 600, 720);
+          spawnShockwave(1005, 430, '#fbbf24', 460, 580);
+          spawnParticles(1005, 430, '#10d894', 90, 480, 380, true);
+          state.impactFlash = 0.42;
+          state.impactColor = '#c084fc';
+          state.shake = 22;
+          setHUD('FAILSAFE BROKEN · PRISM SHATTERED', '#c084fc', 50, 1);
+          beatBanner.textContent = 'MIRROR CAGE SHATTERED · DOOM ERUPTS IN DARKNESS!';
         } else if (nextAct === ACTS.CHECKPOINT_2) {
-          state.restraintMode = 'DOME';
+          state.restraintMode = 'NONE';
           state.checkpointOpened = false;
           state.targetCamX = -40;
           state.targetCamY = -10;
           state.targetCamScale = 1.07;
           setHUD('CHECKPOINT 2 · FINAL TIMELINE LOCK', '#38bdf8', 35, 1);
-          beatBanner.textContent = 'SANCTUM CONTAINMENT LOCKED · STABILIZING FRACTURED TIMELINE...';
+          beatBanner.textContent = 'DOOM EXPOSED · PREPARING FRACTURED TIMELINE...';
         } else if (nextAct === ACTS.FINAL_CONFRONTATION) {
           state.restraintMode = 'NONE';
-          state.targetCamX = -20;
-          state.targetCamY = -8;
-          state.targetCamScale = 1.09;
-          setHUD('FINAL CONFRONTATION · DEFEAT DOOM', '#38bdf8', 20, 2);
-          beatBanner.textContent = 'COMBINED HERO ASSAULT · MATRIX DESTABILIZING';
-          sfx(280, 0.4, 'triangle', 0.08, 660);
+          state.targetCamX = 28;
+          state.targetCamY = -6;
+          state.targetCamScale = 1.13;
+          setHUD('FINAL CONFRONTATION · OMEGA CONVERGENCE', '#38bdf8', 20, 2);
+          beatBanner.textContent = 'HOLD THE LINE · ALL 8 HEROES CHARGE FULL CONVERGENCE!';
         } else if (nextAct === ACTS.VICTORY) {
           state.doomAlpha = 0;
           state.targetCamX = 0;
@@ -1996,12 +2157,24 @@
       // Update Loop
       function update(dt) {
         state.actTimer += dt;
-        state.camX += (state.targetCamX - state.camX) * Math.min(1, dt * 4);
-        state.camY += (state.targetCamY - state.camY) * Math.min(1, dt * 4);
-        state.camScale += (state.targetCamScale - state.camScale) * Math.min(1, dt * 4);
-        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
+        state.camX += (state.targetCamX - state.camX) * Math.min(1, dt * 6.5);
+        state.camY += (state.targetCamY - state.camY) * Math.min(1, dt * 6.5);
+        state.camScale += (state.targetCamScale - state.camScale) * Math.min(1, dt * 6.5);
+        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 26);
+        if (state.impactFlash > 0) state.impactFlash = Math.max(0, state.impactFlash - dt * 2.4);
 
         state.doomYOffset = Math.sin(performance.now() * 0.0025) * 10;
+
+        // Reactive Doctor Doom physical stagger / recoil spring-damper (heroes stay anchored)
+        const kSpring = 165;
+        const damp = 13.5;
+        state.doomHitVx += (-kSpring * state.doomHitX - damp * state.doomHitVx) * dt;
+        state.doomHitVy += (-kSpring * state.doomHitY - damp * state.doomHitVy) * dt;
+        state.doomHitVrot += (-190 * state.doomHitRot - 14.5 * state.doomHitVrot) * dt;
+        state.doomHitX = Math.max(-18, Math.min(46, state.doomHitX + state.doomHitVx * dt));
+        state.doomHitY = Math.max(-18, Math.min(26, state.doomHitY + state.doomHitVy * dt));
+        state.doomHitRot = Math.max(-0.11, Math.min(0.14, state.doomHitRot + state.doomHitVrot * dt));
+        if (state.doomHitTimer > 0) state.doomHitTimer = Math.max(0, state.doomHitTimer - dt);
 
         // Ambient battlefield sparks
         if (Math.random() < dt * 8) {
@@ -2026,126 +2199,249 @@
         });
 
         if (state.act === ACTS.OPENING) {
-          state.targetCamX = 16 - state.actTimer * 5;
-          state.targetCamScale = 1.01 + Math.min(0.06, state.actTimer * 0.02);
-          if (Math.random() < dt * 3.0) {
-            const tx = 365 + (Math.random() - 0.5) * 40;
-            spawnBolt(tx, 0, 395, 385, '#38bdf8', 2.2);
+          state.targetCamX = 18 - state.actTimer * 6;
+          state.targetCamScale = 1.01 + Math.min(0.065, state.actTimer * 0.021);
+          if (Math.random() < dt * 5.0) {
+            spawnBolt(468 + (Math.random() - 0.5) * 42, 0, 468, 420, '#7dd3fc', 1.8);
           }
-          if (state.actTimer >= 3.0) enterAct(ACTS.CLASH_1);
+          if (state.actTimer >= 3.2) enterAct(ACTS.CLASH_1);
         } else if (state.act === ACTS.CLASH_1) {
-          // Stationary heroes: continuous clash beam + thrown shield, Ten Rings, Pym discs & boulders!
-          if (state.actTimer < 1.6) {
-            state.targetCamX = -10;
-            state.targetCamY = -6;
-            state.targetCamScale = 1.07;
-            state.clashMidX = 640 + Math.sin(state.actTimer * 12) * 26;
-            beatBanner.textContent = 'HEROES HOLD THE LINE · SHIELD, RINGS & ENERGY CLASH!';
-          } else if (state.actTimer < 3.2) {
-            state.targetCamX = -24;
-            state.targetCamY = -8;
-            state.targetCamScale = 1.09;
-            state.clashMidX = 665 + Math.sin(state.actTimer * 15) * 30;
-            beatBanner.textContent = 'THOR, STRANGE & LOKI SURGE · HEAVY BARRAGE ON DOOM!';
-            if (Math.random() < dt * 18) {
-              spawnBolt(985 + (Math.random() - 0.5) * 60, 0, 995, 420, '#38bdf8', 3.2);
-              spawnParticles(state.clashMidX, 405, Math.random() > 0.4 ? '#38bdf8' : '#10d894', 5, 320);
-              state.shake = Math.max(state.shake, 6.2);
-            }
-          } else {
-            state.targetCamX = -38;
+          if (state.actTimer < 2.0) {
+            state.targetCamX = -16;
             state.targetCamY = -8;
             state.targetCamScale = 1.11;
-            state.clashMidX = Math.min(935, 665 + (state.actTimer - 3.2) * 200);
-            beatBanner.textContent = 'COMBINED HERO SURGE · DOOM BOUND IN ELDRITCH CHAINS!';
+            beatBanner.textContent = 'MIRROR-DIMENSION SLING PORTALS · SHANG-CHI’S TEN RINGS STRIKE!';
+            if (Math.random() < dt * 26) {
+              spawnParticles(1005, 422, Math.random() < 0.35 ? '#fef3c7' : '#f59e0b', 7, 420, 440, true);
+              spawnParticles(558, 502, '#fb923c', 3, 180, 260, true);
+              state.shake = Math.max(state.shake, 7.5);
+              if (state.actTimer > 0.30 && state.doomHitTimer <= 0.04) {
+                triggerDoomHit(150 + Math.random() * 85, (Math.random() - 0.5) * 55, 0.38, 0.14);
+              }
+            }
+          } else if (state.actTimer < 3.8) {
+            if (state.actTimer - dt < 2.0) {
+              state.impactFlash = 0.30;
+              state.impactColor = '#bae6fd';
+              spawnShockwave(1005, 560, '#00f0ff', 360, 640);
+              spawnShockwave(1006, 352, '#e0f2fe', 280, 580);
+              spawnThorThunderStrike(1006, 352, 1.10);
+              triggerDoomHit(285, 76, 0.90, 0.24);
+            }
+            state.targetCamX = -34;
+            state.targetCamY = -18;
+            state.targetCamScale = 1.06;
+            beatBanner.textContent = 'BIFROST ORBITAL STORM & VIBRANIUM GROUND SHOCKWAVE!';
+            if (state.actTimer >= 2.72 && state.actTimer - dt < 2.72) {
+              // Cap Vibranium shield kinetic impact recoil onto Doom
+              triggerDoomHit(320, -34, 0.98, 0.24);
+              spawnShockwave(994, 432, '#00f0ff', 360, 640);
+              spawnThorThunderStrike(1004, 352, 1.14);
+            }
+            if (Math.random() < dt * 10.5) {
+              spawnThorThunderStrike(1006 + (Math.random() - 0.5) * 26, 350 + (Math.random() - 0.5) * 18, 1.04);
+              triggerDoomHit(175, 42, 0.52, 0.16);
+              state.shake = Math.max(state.shake, 11.5);
+            }
+          } else {
+            if (state.actTimer - dt < 3.8) {
+              state.impactFlash = 0.35;
+              state.impactColor = '#6ee7b7';
+              spawnShockwave(1005, 435, '#10d894', 420, 640);
+              triggerDoomHit(210, 58, 0.65, 0.22);
+            }
+            state.restraintMode = 'ROOTS';
+            state.targetCamX = -46;
+            state.targetCamY = -12;
+            state.targetCamScale = 1.11;
+            state.shake = Math.max(state.shake, 6.0);
+            beatBanner.textContent = 'LOKI’S SCEPTER & ASTRAL ILLUSIONS LOCK DOOM IN TIME MONOLITHS!';
           }
-          if (Math.random() < dt * 14) spawnParticles(state.clashMidX, 405, '#fbbf24', 3, 280);
-          if (state.actTimer >= 4.8) enterAct(ACTS.CHECKPOINT_1);
+          if (state.actTimer >= 5.0) enterAct(ACTS.CHECKPOINT_1);
         } else if (state.act === ACTS.CHECKPOINT_1) {
-          if (!state.checkpointOpened && state.actTimer >= 1.6) {
+          if (!state.checkpointOpened && state.actTimer >= 2.8) {
             state.checkpointOpened = true;
-            beatBanner.textContent = 'DOOM TEMPORARILY RESTRAINED · RESTORE TIMELINE CLUSTER 1';
+            beatBanner.textContent = 'DOOM SEALED IN LOKI’S RUNES · RESTORE THE SACRED TIMELINE';
             buildCheckpoint1UI();
             cp1Overlay.classList.add('is-open');
           }
         } else if (state.act === ACTS.CLASH_2) {
-          // Ascended Doom summons dark void barrage vs Hero Dome + continuous Doom beam
-          state.targetCamX = -18;
-          state.targetCamY = -14;
-          state.targetCamScale = 1.08;
-          if (state.actTimer < 2.6) {
-            beatBanner.textContent = 'DOOM TEARS THE SKY · CAPTAIN AMERICA & STRANGE HOLD THE LINE!';
-            if (Math.random() < dt * 20) {
-              const rx = 200 + Math.random() * 260;
-              spawnBolt(960, 360, rx, 290, Math.random() > 0.4 ? '#10d894' : '#c084fc', 2.8);
-              spawnParticles(rx, 355, '#fbbf24', 5, 270);
-              state.shake = Math.max(state.shake, 8.0);
+          if (state.actTimer < 2.8) {
+            state.targetCamX = -16;
+            state.targetCamY = -14;
+            state.targetCamScale = 1.07;
+            beatBanner.textContent = 'DOOM RAINS CITADEL COMETS · STRANGE & LOKI RAISE COMBINED WARD!';
+            if (Math.random() < dt * 7.5) {
+              const sx = 820 + Math.random() * 260;
+              state.meteors.push({
+                x: sx,
+                y: -45,
+                vx: -390 - Math.random() * 120,
+                vy: 310 + Math.random() * 110,
+                rot: Math.random() * Math.PI * 2,
+                vrot: (Math.random() - 0.5) * 4.5,
+                scale: 0.052 + Math.random() * 0.025,
+                life: 0,
+                maxLife: 1.5
+              });
+            }
+            for (let i = state.meteors.length - 1; i >= 0; i--) {
+              const m = state.meteors[i];
+              m.life += dt;
+              m.x += m.vx * dt;
+              m.y += m.vy * dt;
+              m.rot += m.vrot * dt;
+              // Deflect cleanly right on the outer Strange + Loki Sanctuary Mandala Shield plane (never letting boulders pass onto heroes)
+              if (m.x <= 575 && m.x >= 445 && m.y >= 170 && m.y <= 595) {
+                spawnDebrisShatter(m.x, m.y);
+                for (let s = 0; s < 14; s++) {
+                  const a = (Math.random() - 0.5) * 1.5;
+                  const spd = 210 + Math.random() * 240;
+                  state.particles.push({
+                    x: m.x + 6, y: m.y,
+                    vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 65,
+                    r: 2.0 + Math.random() * 2.4, life: 0, maxLife: 0.48,
+                    gravity: 380, bounce: true,
+                    color: s % 3 === 0 ? '#10d894' : s % 2 === 0 ? '#7dd3fc' : '#fbbf24'
+                  });
+                }
+                spawnShockwave(m.x, m.y, '#fbbf24', 72, 420);
+                spawnShockwave(m.x, m.y, '#10d894', 54, 340);
+                state.shake = Math.max(state.shake, 8.5);
+                state.meteors.splice(i, 1);
+              } else if (m.y > 740 || m.life >= m.maxLife) {
+                state.meteors.splice(i, 1);
+              }
             }
           } else {
-            state.restraintMode = 'DOME';
-            beatBanner.textContent = 'STRANGE & LOKI TRAP ASCENDED DOOM INSIDE SANCTUM DOME!';
-            if (Math.random() < dt * 14) spawnParticles(1005, 405, '#38bdf8', 5, 220);
+            if (state.actTimer - dt < 2.8) {
+              triggerDoomHit(125, 36, 0.38, 0.18);
+            }
+            state.meteors = [];
+            state.restraintMode = 'PRISM';
+            state.targetCamX = -42;
+            state.targetCamY = -10;
+            state.targetCamScale = 1.09;
+            beatBanner.textContent = 'HULK THUNDERCLAP & PYM QUANTUM SEAL LOCK DOOM IN MIRROR PRISM!';
+            if (Math.random() < dt * 16) spawnParticles(1005, 430, '#fbbf24', 4, 240, 220, true);
           }
-          if (state.actTimer >= 4.8) enterAct(ACTS.BUG_LOCK);
+          if (state.actTimer >= 5.0) enterAct(ACTS.BUG_LOCK);
+        } else if (state.act === ACTS.BUG_LOCK) {
+          if (!state.checkpointOpened && state.actTimer >= 2.2) {
+            state.checkpointOpened = true;
+            beatBanner.textContent = 'MIRROR-DIMENSION PRISM CAGE LOCKED · OVERRIDE DOOM_CORE';
+            openBugWindow();
+          }
         } else if (state.act === ACTS.POST_BUG_SURGE) {
-          state.targetCamX = -30;
+          state.targetCamX = -28;
           state.targetCamY = -12;
-          state.targetCamScale = 1.12;
-          if (state.actTimer < 1.5 && Math.random() < dt * 20) {
-            const strikeX = 120 + Math.random() * 780;
-            spawnBolt(strikeX, 0, strikeX + (Math.random() - 0.5) * 60, 560, Math.random() > 0.4 ? '#10d894' : '#c084fc', 3.5);
-            spawnParticles(1005, 400, '#10d894', 7, 360);
-            state.shake = Math.max(state.shake, 11);
-          } else if (state.actTimer >= 1.5) {
-            state.restraintMode = 'DOME';
-            state.doomPowerTier = 1;
-            beatBanner.textContent = 'CONTAINMENT LOCKED · NAVIGATE THE FRACTURED TIMELINE!';
+          state.targetCamScale = 1.11;
+          for (let i = state.mirrorShards.length - 1; i >= 0; i--) {
+            const sh = state.mirrorShards[i];
+            sh.life += dt;
+            sh.x += sh.vx * dt;
+            sh.y += sh.vy * dt;
+            sh.vy += 320 * dt;
+            sh.rot += sh.vrot * dt;
+            if (sh.life >= sh.maxLife) state.mirrorShards.splice(i, 1);
           }
-          if (state.actTimer >= 2.5) enterAct(ACTS.CHECKPOINT_2);
+          if (state.actTimer < 1.5 && Math.random() < dt * 14) {
+            // Chaotic upper-sky storm arc above Doom/citadel instead of rigid vertical lines across heroes
+            const xA = 560 + Math.random() * 520;
+            const yA = 20 + Math.random() * 140;
+            spawnBolt(xA, yA, xA + (Math.random() - 0.5) * 260, yA + 90 + Math.random() * 160, Math.random() > 0.4 ? '#10d894' : '#c084fc', 2.2);
+            state.shake = Math.max(state.shake, 10);
+          } else if (state.actTimer >= 1.5) {
+            state.restraintMode = 'NONE';
+            state.doomPowerTier = 1;
+            beatBanner.textContent = 'DOOM FAILSAFE SHATTERED · PREPARE TO NAVIGATE THE FRACTURED TIMELINE!';
+          }
+          if (state.actTimer >= 2.6) enterAct(ACTS.CHECKPOINT_2);
         } else if (state.act === ACTS.CHECKPOINT_2) {
-          if (!state.checkpointOpened && state.actTimer >= 1.6) {
+          if (!state.checkpointOpened && state.actTimer >= 2.6) {
             state.checkpointOpened = true;
             beatBanner.textContent = 'NAVIGATE THE FRACTURED MULTIVERSE TIMELINE';
             buildCheckpoint2UI();
             cp2Overlay.classList.add('is-open');
           }
         } else if (state.act === ACTS.FINAL_CONFRONTATION) {
-          if (state.actTimer < 3.1) {
-            state.targetCamX = -32;
-            state.targetCamY = -10;
-            state.targetCamScale = 1.12;
-            state.matrixStability = Math.max(0.12, 1 - state.actTimer / 3.1);
-            state.shake = 8.0;
-            beatBanner.textContent = 'COMBINED HERO TORRENT + THROWN RELICS OVERWHELM DOOM!';
-            if (Math.random() < dt * 24) {
-              spawnParticles(985, 395, Math.random() > 0.5 ? '#fbbf24' : '#38bdf8', 7, 420);
+          if (state.actTimer < 1.4) {
+            state.targetCamX = 28;
+            state.targetCamY = -6;
+            state.targetCamScale = 1.13;
+            state.matrixStability = 0.94;
+            state.shake = 4.5;
+            beatBanner.textContent = 'THOR CALLS THE HEAVENS · AVENGERS CHARGE OMEGA CONVERGENCE!';
+          } else if (state.actTimer < 3.5) {
+            if (state.actTimer - dt < 1.4) {
+              state.impactFlash = 0.30;
+              state.impactColor = '#fef3c7';
+              spawnThorThunderStrike(1006, 352, 1.15);
+              triggerDoomHit(335, 70, 1.02, 0.24);
             }
-          } else if (state.actTimer >= 3.1 && state.matrixStability > 0) {
+            state.targetCamX = -30;
+            state.targetCamY = -12;
+            state.targetCamScale = 1.09;
+            state.matrixStability = Math.max(0.10, 1 - (state.actTimer - 1.4) / 2.1);
+            state.shake = 12.0;
+            beatBanner.textContent = 'OMEGA TRI-VECTOR ASSAULT · BIFROST, DRAGON HELIX & GAMMA RUPTURE!';
+            if (Math.random() < dt * 11.5) {
+              spawnThorThunderStrike(1006 + (Math.random() - 0.5) * 26, 350 + (Math.random() - 0.5) * 18, 1.08);
+              triggerDoomHit(195, 42, 0.62, 0.14);
+            }
+            if (Math.random() < dt * 32) {
+              spawnParticles(1005, 425, Math.random() > 0.45 ? '#fbbf24' : '#6ee7b7', 8, 520, 440, true);
+            }
+          } else if (state.actTimer >= 3.5 && state.matrixStability > 0) {
             state.targetCamX = 0;
             state.targetCamY = 0;
-            state.targetCamScale = 1.04;
+            state.targetCamScale = 1.03;
             state.matrixStability = 0;
             state.doomKnockback = 1;
-            state.shake = 22;
-            spawnShockwave(985, 395, '#fbbf24', 760, 720);
-            spawnShockwave(985, 395, '#38bdf8', 600, 600);
-            spawnShockwave(985, 395, '#10d894', 460, 500);
-            spawnParticles(985, 395, '#fbbf24', 110, 480);
-            spawnParticles(985, 395, '#38bdf8', 85, 440);
-            beatBanner.textContent = 'DOOM’S MATRIX SHATTERED · MULTIVERSE RESTORED!';
+            state.impactFlash = 0.72;
+            state.impactColor = '#ecfdf5';
+            state.shake = 24;
+            spawnShockwave(1005, 420, '#fbbf24', 780, 740);
+            spawnShockwave(1005, 420, '#38bdf8', 620, 600);
+            spawnShockwave(1005, 420, '#10d894', 460, 480);
+            spawnParticles(1005, 420, '#fef08a', 140, 520, 320, true);
+            spawnParticles(1005, 420, '#6ee7b7', 95, 440, 260, true);
+            beatBanner.textContent = 'DOOM VAPORIZED · MULTIVERSE HEALED!';
           }
           if (state.doomKnockback > 0) {
-            state.doomAlpha = Math.max(0, state.doomAlpha - dt * 1.6);
+            state.doomAlpha = Math.max(0, state.doomAlpha - dt * 1.8);
           }
-          if (state.actTimer >= 5.2) enterAct(ACTS.VICTORY);
+          if (state.actTimer >= 5.6) enterAct(ACTS.VICTORY);
         }
 
-        // Particles, Shockwaves & Bolts
+        // Shattered Comet Rock Shards Physics
+        for (let i = state.debrisShards.length - 1; i >= 0; i--) {
+          const sh = state.debrisShards[i];
+          sh.life += dt;
+          sh.vy += 880 * dt;
+          sh.x += sh.vx * dt;
+          sh.y += sh.vy * dt;
+          sh.rot += sh.vrot * dt;
+          if (sh.y >= 574 && sh.vy > 0) {
+            sh.y = 574;
+            sh.vy *= -0.35;
+            sh.vx *= 0.68;
+          }
+          if (sh.life >= sh.maxLife) state.debrisShards.splice(i, 1);
+        }
+
+        // Particles, Shockwaves & Bolts (with gravity & stone-bridge bounce physics)
         for (let i = state.particles.length - 1; i >= 0; i--) {
           const p = state.particles[i];
           p.life += dt;
+          if (p.gravity) p.vy += p.gravity * dt;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
+          if (p.bounce && p.y >= 574) {
+            p.y = 574;
+            p.vy *= -0.42;
+            p.vx *= 0.78;
+          }
           if (p.life >= p.maxLife) state.particles.splice(i, 1);
         }
         for (let i = state.shockwaves.length - 1; i >= 0; i--) {
@@ -2156,6 +2452,10 @@
         for (let i = state.bolts.length - 1; i >= 0; i--) {
           state.bolts[i].life += dt;
           if (state.bolts[i].life >= state.bolts[i].maxLife) state.bolts.splice(i, 1);
+        }
+        for (let i = state.thorStrikes.length - 1; i >= 0; i--) {
+          state.thorStrikes[i].timer -= dt;
+          if (state.thorStrikes[i].timer <= 0) state.thorStrikes.splice(i, 1);
         }
       }
 
@@ -2239,24 +2539,26 @@
         yOff: ((i % 5) - 2) * 18
       }));
 
-      function drawVolumetricShaft(cx, topW, botW, height, colorRgba) {
+      // =======================================================================
+      // MOVIE-GRADE VOLUMETRIC & OPTICAL VFX ENGINE (BUILT FROM SCRATCH)
+      // =======================================================================
+      function renderCloudShaft(cx, topW, botW, height, r, g, b, alpha) {
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
-        // Soft horizontal + vertical feathered light column (zero hard polygon edges)
         const maxW = Math.max(topW, botW);
-        const hGrad = ctx.createLinearGradient(cx - maxW * 0.6, 0, cx + maxW * 0.6, 0);
-        hGrad.addColorStop(0, 'transparent');
-        hGrad.addColorStop(0.32, colorRgba.replace(/[\d.]+\)$/, '0.06)'));
-        hGrad.addColorStop(0.5, colorRgba);
-        hGrad.addColorStop(0.68, colorRgba.replace(/[\d.]+\)$/, '0.06)'));
-        hGrad.addColorStop(1, 'transparent');
+        const hGrad = ctx.createLinearGradient(cx - maxW * 0.55, 0, cx + maxW * 0.55, 0);
+        hGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        hGrad.addColorStop(0.28, `rgba(${r},${g},${b},${alpha * 0.25})`);
+        hGrad.addColorStop(0.50, `rgba(${r},${g},${b},${alpha})`);
+        hGrad.addColorStop(0.72, `rgba(${r},${g},${b},${alpha * 0.25})`);
+        hGrad.addColorStop(1, 'rgba(0,0,0,0)');
 
         ctx.fillStyle = hGrad;
         ctx.beginPath();
-        ctx.moveTo(cx - topW * 0.6, 0);
-        ctx.lineTo(cx + topW * 0.6, 0);
-        ctx.lineTo(cx + botW * 0.6, height);
-        ctx.lineTo(cx - botW * 0.6, height);
+        ctx.moveTo(cx - topW * 0.55, 0);
+        ctx.lineTo(cx + topW * 0.55, 0);
+        ctx.lineTo(cx + botW * 0.55, height);
+        ctx.lineTo(cx - botW * 0.55, height);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
@@ -2272,8 +2574,8 @@
         color: i % 3 === 0 ? SPRITES.emeraldGlow : SPRITES.goldGlow
       }));
 
-      // Recursive Midpoint-Displacement Fractal Lightning (Real Atmospheric Bolts)
-      function drawFractalLightning(x1, y1, x2, y2, disp, color, width = 2.2, branches = 2) {
+      // Multi-Octave Ionized Plasma Sky/Arc Lightning (Blinding Core + Dim Forks + Cloud Flash)
+      function renderIonizedLightning(x1, y1, x2, y2, disp, color, width = 1.6, branches = 2) {
         const pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
         let curDisp = disp;
         for (let iter = 0; iter < 4; iter++) {
@@ -2289,67 +2591,245 @@
 
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-
-        // Outer atmospheric scatter (thin realistic bolt)
+        ctx.lineCap = 'butt';
+        ctx.lineJoin = 'miter';
+        ctx.miterLimit = 5;
         ctx.beginPath();
         ctx.moveTo(pts[0].x, pts[0].y);
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+
         ctx.strokeStyle = color;
-        ctx.globalAlpha = 0.25;
-        ctx.lineWidth = Math.min(7, width * 2.2);
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = Math.min(9, width * 3.2);
         ctx.stroke();
 
-        // Mid glow
-        ctx.globalAlpha = 0.72;
-        ctx.lineWidth = Math.min(3.2, width * 1.0);
+        ctx.globalAlpha = 0.78;
+        ctx.lineWidth = Math.min(4.2, width * 1.4);
         ctx.stroke();
 
-        // Sub-pixel white-hot plasma filament
         ctx.strokeStyle = '#ffffff';
-        ctx.globalAlpha = 0.96;
-        ctx.lineWidth = Math.max(0.8, Math.min(1.8, width * 0.45));
+        ctx.globalAlpha = 0.99;
+        ctx.lineWidth = Math.max(0.9, Math.min(2.2, width * 0.65));
         ctx.stroke();
         ctx.restore();
 
-        // Forked secondary branches
         if (branches > 0 && pts.length > 6) {
           for (let b = 0; b < branches; b++) {
             const idx = 3 + Math.floor(Math.random() * (pts.length - 6));
             const origin = pts[idx];
-            const ang = Math.atan2(y2 - y1, x2 - x1) + (Math.random() - 0.5) * 1.4;
-            const bLen = Math.hypot(x2 - x1, y2 - y1) * (0.22 + Math.random() * 0.2);
-            drawFractalLightning(
+            const ang = Math.atan2(y2 - y1, x2 - x1) + (Math.random() - 0.5) * 1.35;
+            const bLen = Math.hypot(x2 - x1, y2 - y1) * (0.20 + Math.random() * 0.22);
+            renderIonizedLightning(
               origin.x, origin.y,
               origin.x + Math.cos(ang) * bLen, origin.y + Math.sin(ang) * bLen,
-              disp * 0.45, color, width * 0.65, 0
+              disp * 0.42, color, width * 0.55, 0
             );
           }
         }
       }
 
-      // Volumetric Billowing Abyssal Vortex behind Doom (Zero cartoon lines!)
+      // Upgraded Thor-Game Razor Celestial Thunder Engine (Landing Directly ON Doctor Doom)
+      function renderThorThunderStrikes(doomX, doomY, t) {
+        if (state.thorStrikes.length === 0) return;
+
+        // Track Doom's head position & hit-tilt recoil (-90px above torso center)
+        const dxOff = doomX - 1005 + Math.sin(state.doomHitRot) * 86;
+        const dyOff = doomY - 442;
+        const strokePath = (pts, endTrack = 0) => {
+          if (!pts || pts.length < 2) return;
+          ctx.beginPath();
+          const denom = Math.max(1, pts.length - 1);
+          for (let i = 0; i < pts.length; i++) {
+            const blend = endTrack === 1 ? 1 : (endTrack > 0 ? Math.pow(i / denom, 1.4) * endTrack : 0);
+            const px = pts[i].x + dxOff * blend;
+            const py = pts[i].y + dyOff * blend;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        };
+
+        ctx.save();
+        // Dark storm-front sky darkening flash for moody contrast around Thor's lightning
+        const peakPower = Math.max(...state.thorStrikes.map((s) => (s.timer / s.maxTimer) * s.power));
+        if (peakPower > 0.05) {
+          ctx.fillStyle = `rgba(4, 12, 34, ${Math.min(0.28, peakPower * 0.22)})`;
+          ctx.fillRect(0, 0, 1280, 720);
+        }
+
+        for (const strike of state.thorStrikes) {
+          const lifeFrac = Math.max(0, strike.timer / strike.maxTimer);
+          const flicker = 0.80 + 0.20 * Math.sin(t * 72 + strike.x);
+          const alpha = Math.min(1, lifeFrac * 1.25) * flicker;
+          const pwr = strike.power;
+          const sx = strike.x + dxOff;
+          const sy = strike.y + dyOff;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.lineCap = 'butt';
+          ctx.lineJoin = 'miter';
+          ctx.miterLimit = 5;
+
+          // 0. Wide Dark Storm Obsidian-Navy Outer Body Texture
+          ctx.strokeStyle = 'rgba(3, 10, 30, 0.88)';
+          ctx.shadowColor = '#041230';
+          ctx.shadowBlur = 32 * pwr;
+          ctx.lineWidth = 22.0 * pwr;
+          strokePath(strike.segments, 0.96);
+
+          // 1. Wide Deep Storm Cobalt-Sapphire Glow Aura (#0369a1)
+          ctx.strokeStyle = '#0369a1';
+          ctx.shadowColor = '#0284c7';
+          ctx.shadowBlur = 34 * pwr;
+          ctx.lineWidth = 15.5 * pwr;
+          strokePath(strike.segments, 0.96);
+
+          // 2. Wide Dark Electric Storm-Teal Glow Current (#06b6d4)
+          ctx.strokeStyle = '#06b6d4';
+          ctx.shadowColor = '#0891b2';
+          ctx.shadowBlur = 22 * pwr;
+          ctx.lineWidth = 8.4 * pwr;
+          strokePath(strike.segments, 0.96);
+
+          // 3. Sharp Ice-Steel Inner Conduit (#38bdf8)
+          ctx.strokeStyle = '#38bdf8';
+          ctx.shadowBlur = 12 * pwr;
+          ctx.lineWidth = 3.8 * pwr;
+          strokePath(strike.segments, 0.96);
+
+          // 4. Razor White-Steel Plasma Core (#e0f2fe)
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.shadowColor = '#7dd3fc';
+          ctx.shadowBlur = 8;
+          ctx.lineWidth = 1.9 * pwr;
+          strokePath(strike.segments, 0.96);
+
+          // 5. Mjolnir -> Doom Head/Shoulder Dark-Storm Conduit Snap Bolt (Wider Glow)
+          ctx.strokeStyle = 'rgba(4, 15, 42, 0.82)';
+          ctx.shadowBlur = 14;
+          ctx.lineWidth = 7.8 * pwr;
+          strokePath(strike.mjolnirArc, 0.96);
+          ctx.strokeStyle = '#0284c7';
+          ctx.shadowColor = '#0891b2';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 4.6 * pwr;
+          strokePath(strike.mjolnirArc, 0.96);
+          ctx.strokeStyle = '#bae6fd';
+          ctx.shadowBlur = 5;
+          ctx.lineWidth = 1.45 * pwr;
+          strokePath(strike.mjolnirArc, 0.96);
+
+          // 6. Grounding Discharge cascading from Doom's head down over cape/armor (Wider Glow)
+          ctx.strokeStyle = 'rgba(4, 15, 42, 0.80)';
+          ctx.shadowBlur = 14;
+          ctx.lineWidth = 8.0 * pwr;
+          strokePath(strike.groundArc, 1);
+          ctx.strokeStyle = '#0284c7';
+          ctx.shadowColor = '#06b6d4';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 4.8 * pwr;
+          strokePath(strike.groundArc, 1);
+          ctx.strokeStyle = '#bae6fd';
+          ctx.lineWidth = 1.45 * pwr;
+          strokePath(strike.groundArc, 1);
+
+          // 7. Reduced Razor-Sharp Dark-Storm Branches with Wider Halo
+          for (const branch of strike.branches) {
+            const bPts = [branch.from, ...branch.path];
+            ctx.strokeStyle = 'rgba(4, 14, 38, 0.78)';
+            ctx.shadowBlur = 10;
+            ctx.lineWidth = (branch.thin ? 3.8 : 6.2) * pwr;
+            strokePath(bPts, 0.38);
+
+            ctx.strokeStyle = '#0284c7';
+            ctx.shadowColor = '#0891b2';
+            ctx.shadowBlur = branch.thin ? 10 : 15;
+            ctx.lineWidth = (branch.thin ? 2.2 : 3.8) * pwr;
+            strokePath(bPts, 0.38);
+
+            ctx.strokeStyle = '#bae6fd';
+            ctx.shadowColor = '#7dd3fc';
+            ctx.shadowBlur = 5;
+            ctx.lineWidth = (branch.thin ? 0.8 : 1.25) * pwr;
+            strokePath(bPts, 0.38);
+          }
+
+          // 8. Crackling Dark-Blue/Cyan Conduction Arcs wrapping Doom's Hood & Shoulders
+          for (const arc of strike.surfaceArcs) {
+            ctx.strokeStyle = '#0369a1';
+            ctx.shadowColor = '#0891b2';
+            ctx.shadowBlur = 12;
+            ctx.lineWidth = 3.2 * pwr;
+            strokePath(arc, 1);
+            ctx.strokeStyle = '#bae6fd';
+            ctx.shadowBlur = 4;
+            ctx.lineWidth = 1.1 * pwr;
+            strokePath(arc, 1);
+          }
+
+          // 9. Dark Storm-Smoke + Wider Deep Electric Starburst directly ON Doom's Head
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.64;
+          ctx.drawImage(SPRITES.darkSmoke, sx - 90 * pwr, sy - 70 * pwr, 180 * pwr, 140 * pwr);
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = alpha * 0.72;
+          ctx.drawImage(SPRITES.cyanGlow, sx - 110 * pwr, sy - 110 * pwr, 220 * pwr, 220 * pwr);
+          ctx.translate(sx, sy);
+          for (let sp = 0; sp < 6; sp++) {
+            const ang = sp * (Math.PI / 3) + (strike.x * 0.03);
+            const len = (sp % 2 === 0 ? 34 : 20) * pwr * (0.65 + lifeFrac * 0.45);
+            ctx.strokeStyle = sp % 2 === 0 ? '#e0f2fe' : '#0891b2';
+            ctx.shadowColor = '#0284c7';
+            ctx.shadowBlur = 9;
+            ctx.lineWidth = sp % 2 === 0 ? 1.8 : 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-Math.cos(ang) * len, -Math.sin(ang) * len);
+            ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Deep Sapphire Shockwave Ring centered on Doom's Head Strike
+          const ringR = (1.0 - lifeFrac) * 70 * pwr + 14;
+          ctx.strokeStyle = '#0284c7';
+          ctx.shadowColor = '#0369a1';
+          ctx.shadowBlur = 11;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(sx, sy, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#bae6fd';
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          ctx.arc(sx, sy, ringR * 0.72, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // Volumetric Swirling Abyssal Storm around Doctor Doom
       function drawAbyssalVortex(cx, cy, t, stability, ascended) {
         if (stability <= 0) return;
         ctx.save();
         ctx.globalAlpha = Math.min(1, stability);
 
-        // 1. Deep dark atmospheric occlusion halo
-        const darkR = ascended ? 340 : 250;
+        const darkR = ascended ? 360 : 250;
         const darkGrad = ctx.createRadialGradient(cx, cy, 18, cx, cy, darkR);
-        darkGrad.addColorStop(0, 'rgba(1, 3, 4, 0.92)');
-        darkGrad.addColorStop(0.5, 'rgba(2, 8, 7, 0.72)');
+        darkGrad.addColorStop(0, 'rgba(1, 3, 5, 0.94)');
+        darkGrad.addColorStop(0.5, 'rgba(2, 8, 8, 0.72)');
         darkGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = darkGrad;
         ctx.beginPath();
         ctx.arc(cx, cy, darkR, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. Swirling volumetric dark smoke & emerald/violet subsurface clouds
         vortexClouds.forEach((vc, idx) => {
-          const a = vc.angle + t * vc.speed * (ascended ? 1.5 : 1.0);
-          const dist = vc.dist * (ascended ? 1.25 : 1.0) + Math.sin(t * 2 + idx) * 12;
+          const a = vc.angle + t * vc.speed * (ascended ? 1.55 : 1.0);
+          const dist = vc.dist * (ascended ? 1.28 : 1.0) + Math.sin(t * 2 + idx) * 12;
           const x = cx + Math.cos(a) * dist;
           const y = cy + Math.sin(a) * dist * 0.86;
           const sprite = vc.kind === 'violet' && ascended
@@ -2357,62 +2837,57 @@
             : vc.kind === 'emerald'
               ? SPRITES.emeraldMist
               : SPRITES.darkSmoke;
-          const sz = vc.size * (ascended ? 1.25 : 1.0);
-
+          const sz = vc.size * (ascended ? 1.28 : 1.0);
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(vc.rot + t * 0.35);
           if (vc.kind !== 'dark') ctx.globalCompositeOperation = 'screen';
-          ctx.globalAlpha = vc.kind === 'dark' ? 0.72 : (ascended ? 0.62 : 0.42);
+          ctx.globalAlpha = vc.kind === 'dark' ? 0.72 : (ascended ? 0.65 : 0.42);
           ctx.drawImage(sprite, -sz / 2, -sz / 2, sz, sz);
           ctx.restore();
         });
 
-        // 3. Subtle Eclipse Singularity Core (no sharp MS-Paint rings)
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         const glowSpr = ascended ? SPRITES.violetGlow : SPRITES.emeraldGlow;
-        const gSz = ascended ? 310 : 230;
+        const gSz = ascended ? 320 : 230;
         ctx.globalAlpha = ascended ? 0.78 : 0.52;
         ctx.drawImage(glowSpr, cx - gSz / 2, cy - gSz / 2, gSz, gSz);
         ctx.restore();
 
-        // 3b. Swirling dark-emerald shadow wisps & glowing embers orbiting Ascended Doom (zero geometric diamonds)
         if (ascended) {
           ctx.save();
           floatingMonoliths.forEach((m, idx) => {
             const a = m.angle + t * m.speed;
             const mx = cx + Math.cos(a) * m.dist;
             const my = cy + Math.sin(a) * m.dist * 0.56 + Math.sin(t * 2 + idx) * 10;
-            const sz = m.size * 3.8;
-            ctx.globalAlpha = 0.55;
+            const sz = m.size * 4.2;
+            ctx.globalAlpha = 0.56;
             ctx.drawImage(SPRITES.darkSmoke, mx - sz / 2, my - sz / 2, sz, sz);
             ctx.save();
             ctx.globalCompositeOperation = 'screen';
-            ctx.globalAlpha = 0.42;
+            ctx.globalAlpha = 0.44;
             ctx.drawImage(idx % 2 === 0 ? SPRITES.emeraldGlow : SPRITES.violetGlow, mx - sz * 0.4, my - sz * 0.4, sz * 0.8, sz * 0.8);
             ctx.restore();
           });
           ctx.restore();
         }
 
-        // 4. Real fractal lightning snapping from the vortex into the citadel stones
-        if (Math.random() < (ascended ? 0.45 : 0.18)) {
+        if (Math.random() < (ascended ? 0.48 : 0.18)) {
           const ang = Math.random() * Math.PI * 2;
-          const r1 = 55;
+          const r1 = 52;
           const r2 = ascended ? 235 : 165;
-          drawFractalLightning(
+          renderIonizedLightning(
             cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1,
             cx + Math.cos(ang + 0.2) * r2, cy + Math.sin(ang + 0.2) * r2,
-            34, ascended && Math.random() > 0.4 ? '#c084fc' : '#10d894', ascended ? 2.4 : 1.6, 1
+            32, ascended && Math.random() > 0.4 ? '#c084fc' : '#10d894', ascended ? 2.0 : 1.4, 1
           );
         }
-
         ctx.restore();
       }
 
-      // Ultra-Cinematic Feathered Gradient Plasma Beam (Zero blocky hard edges!)
-      function drawRealisticEnergyBeam(x1, y1, x2, y2, spriteGlow, boltColor, width, t) {
+      // Movie-Grade Multi-Layered Plasma Torrent with Mach-Diamond Compression Rings & Turbulence
+      function renderPlasmaTorrent(x1, y1, x2, y2, spriteGlow, boltColor, width, t, flowDir = 1) {
         const dx = x2 - x1;
         const dy = y2 - y1;
         const len = Math.hypot(dx, dy);
@@ -2424,22 +2899,90 @@
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
 
-        // 1. Feathered optical glow sheath (smooth perpendicular falloff, zero rectangular bar edges)
-        const halfSpread = width * 1.45;
+        const halfSpread = width * 1.55;
         const pGrad = ctx.createLinearGradient(
           x1 + nx * halfSpread, y1 + ny * halfSpread,
           x1 - nx * halfSpread, y1 - ny * halfSpread
         );
         pGrad.addColorStop(0, 'rgba(0,0,0,0)');
-        pGrad.addColorStop(0.24, boltColor + '22');
-        pGrad.addColorStop(0.42, boltColor + '99');
+        pGrad.addColorStop(0.22, boltColor + '26');
+        pGrad.addColorStop(0.41, boltColor + 'aa');
         pGrad.addColorStop(0.50, 'rgba(255,255,255,0.98)');
-        pGrad.addColorStop(0.58, boltColor + '99');
-        pGrad.addColorStop(0.76, boltColor + '22');
+        pGrad.addColorStop(0.59, boltColor + 'aa');
+        pGrad.addColorStop(0.78, boltColor + '26');
         pGrad.addColorStop(1, 'rgba(0,0,0,0)');
 
-        // Tapered energy silhouette (narrower at emitter, flaring toward impact)
         ctx.fillStyle = pGrad;
+        ctx.beginPath();
+        ctx.moveTo(x1 + nx * halfSpread * 0.42, y1 + ny * halfSpread * 0.42);
+        ctx.lineTo(x2 + nx * halfSpread, y2 + ny * halfSpread);
+        ctx.lineTo(x2 - nx * halfSpread, y2 - ny * halfSpread);
+        ctx.lineTo(x1 - nx * halfSpread * 0.42, y1 - ny * halfSpread * 0.42);
+        ctx.closePath();
+        ctx.fill();
+
+        const count = Math.max(12, Math.floor(len / 20));
+        for (let i = 0; i <= count; i++) {
+          const p = i / count;
+          const jitter = (Math.sin(p * 15 - t * 24 * flowDir) + Math.cos(p * 27 - t * 17)) * (width * 0.14);
+          const px = x1 + dx * p + nx * jitter;
+          const py = y1 + dy * p + ny * jitter;
+          const sz = width * (1.85 + Math.sin(p * 11 + t * 14) * 0.38);
+          ctx.globalAlpha = 0.24 + Math.sin(p * Math.PI) * 0.22;
+          ctx.drawImage(spriteGlow, px - sz / 2, py - sz / 2, sz, sz);
+        }
+
+        if (width >= 20) {
+          const rings = 5;
+          for (let r = 0; r < rings; r++) {
+            const rp = ((t * 1.9 * flowDir + r / rings) % 1 + 1) % 1;
+            const rx = x1 + dx * rp;
+            const ry = y1 + dy * rp;
+            ctx.save();
+            ctx.translate(rx, ry);
+            ctx.rotate(ang);
+            ctx.globalAlpha = Math.sin(rp * Math.PI) * 0.45;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, width * 0.28, width * (0.45 + rp * 0.35), 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        renderIonizedLightning(x1, y1, x2, y2, width * 0.48, boltColor, Math.max(1.0, width * 0.045), 0);
+        if (width >= 18) {
+          renderIonizedLightning(x1, y1, x2, y2, width * 0.62, '#ffffff', 1.15, 0);
+        }
+        ctx.restore();
+      }
+
+      // Doom's Obsidian Dark-Sorcery Torrent (Backlit Dark Smoke Core + Emerald/Violet Plasma)
+      function renderDoomShadowTorrent(x1, y1, x2, y2, width, t) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 4) return;
+        const ang = Math.atan2(dy, dx);
+        const nx = -Math.sin(ang);
+        const ny = Math.cos(ang);
+
+        const halfSpread = width * 1.45;
+        const eGrad = ctx.createLinearGradient(
+          x1 + nx * halfSpread, y1 + ny * halfSpread,
+          x1 - nx * halfSpread, y1 - ny * halfSpread
+        );
+        eGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        eGrad.addColorStop(0.20, 'rgba(126, 34, 206, 0.30)');
+        eGrad.addColorStop(0.37, 'rgba(16, 216, 148, 0.78)');
+        eGrad.addColorStop(0.50, 'rgba(2, 4, 6, 0.96)');
+        eGrad.addColorStop(0.63, 'rgba(16, 216, 148, 0.78)');
+        eGrad.addColorStop(0.80, 'rgba(126, 34, 206, 0.30)');
+        eGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+        ctx.save();
+        ctx.fillStyle = eGrad;
         ctx.beginPath();
         ctx.moveTo(x1 + nx * halfSpread * 0.45, y1 + ny * halfSpread * 0.45);
         ctx.lineTo(x2 + nx * halfSpread, y2 + ny * halfSpread);
@@ -2447,104 +2990,32 @@
         ctx.lineTo(x1 - nx * halfSpread * 0.45, y1 - ny * halfSpread * 0.45);
         ctx.closePath();
         ctx.fill();
-
-        // 2. Organic plasma turbulence droplets along the stream
-        const count = Math.max(12, Math.floor(len / 18));
-        for (let i = 0; i <= count; i++) {
-          const p = i / count;
-          const jitter = Math.sin(p * 16 - t * 22) * (width * 0.16);
-          const px = x1 + dx * p + nx * jitter;
-          const py = y1 + dy * p + ny * jitter;
-          const sz = width * (1.8 + Math.sin(p * 11 + t * 15) * 0.35);
-          ctx.globalAlpha = 0.22 + Math.sin(p * Math.PI) * 0.18;
-          ctx.drawImage(spriteGlow, px - sz / 2, py - sz / 2, sz, sz);
-        }
-
-        // 3. Thin high-energy plasma ribbons & fractal lightning filaments
-        drawFractalLightning(x1, y1, x2, y2, width * 0.45, boltColor, Math.max(1.0, width * 0.05), 0);
-        if (width >= 18) {
-          drawFractalLightning(x1, y1, x2, y2, width * 0.65, '#ffffff', 1.1, 0);
-        }
-
-        ctx.restore();
-      }
-
-      function drawDoomEldritchBeam(x1, y1, x2, y2, width, t) {
-        const dx = x2 - x1;
-        const dy = y2 - y1;
-        const len = Math.hypot(dx, dy);
-        if (len < 4) return;
-        const ang = Math.atan2(dy, dx);
-        const nx = -Math.sin(ang);
-        const ny = Math.cos(ang);
-
-        // 1. Feathered dark-emerald/violet eldritch gradient (zero flat pill edges)
-        const halfSpread = width * 1.35;
-        const eGrad = ctx.createLinearGradient(
-          x1 + nx * halfSpread, y1 + ny * halfSpread,
-          x1 - nx * halfSpread, y1 - ny * halfSpread
-        );
-        eGrad.addColorStop(0, 'rgba(0,0,0,0)');
-        eGrad.addColorStop(0.22, 'rgba(126, 34, 206, 0.28)');
-        eGrad.addColorStop(0.38, 'rgba(16, 216, 148, 0.72)');
-        eGrad.addColorStop(0.50, 'rgba(2, 4, 6, 0.96)');
-        eGrad.addColorStop(0.62, 'rgba(16, 216, 148, 0.72)');
-        eGrad.addColorStop(0.78, 'rgba(126, 34, 206, 0.28)');
-        eGrad.addColorStop(1, 'rgba(0,0,0,0)');
-
-        ctx.save();
-        ctx.fillStyle = eGrad;
-        ctx.beginPath();
-        ctx.moveTo(x1 + nx * halfSpread * 0.5, y1 + ny * halfSpread * 0.5);
-        ctx.lineTo(x2 + nx * halfSpread, y2 + ny * halfSpread);
-        ctx.lineTo(x2 - nx * halfSpread, y2 - ny * halfSpread);
-        ctx.lineTo(x1 - nx * halfSpread * 0.5, y1 - ny * halfSpread * 0.5);
-        ctx.closePath();
-        ctx.fill();
         ctx.restore();
 
-        // 2. Swirling dark smoke & emerald plasma puffs along the torrent
         const count = Math.max(12, Math.floor(len / 20));
         for (let i = 0; i <= count; i++) {
           const p = i / count;
-          const jitter = Math.cos(p * 14 - t * 18) * (width * 0.14);
+          const jitter = Math.cos(p * 14 - t * 20) * (width * 0.16);
           const px = x1 + dx * p + nx * jitter;
           const py = y1 + dy * p + ny * jitter;
-          const sz = width * 2.1;
+          const sz = width * 2.25;
           ctx.save();
-          ctx.globalAlpha = 0.34;
+          ctx.globalAlpha = 0.38;
           ctx.drawImage(SPRITES.darkSmoke, px - sz / 2, py - sz / 2, sz, sz);
           ctx.globalCompositeOperation = 'screen';
-          ctx.globalAlpha = 0.26;
-          ctx.drawImage(i % 2 === 0 ? SPRITES.emeraldGlow : SPRITES.violetGlow, px - sz * 0.75 / 2, py - sz * 0.75 / 2, sz * 0.75, sz * 0.75);
+          ctx.globalAlpha = 0.28;
+          ctx.drawImage(i % 2 === 0 ? SPRITES.emeraldGlow : SPRITES.violetGlow, px - sz * 0.38, py - sz * 0.38, sz * 0.76, sz * 0.76);
           ctx.restore();
         }
-
-        drawFractalLightning(x1, y1, x2, y2, width * 0.6, '#10d894', 1.4, 1);
-        drawFractalLightning(x1, y1, x2, y2, width * 0.8, '#c084fc', 1.1, 0);
+        renderIonizedLightning(x1, y1, x2, y2, width * 0.55, '#10d894', 1.4, 1);
+        renderIonizedLightning(x1, y1, x2, y2, width * 0.72, '#c084fc', 1.1, 0);
       }
 
-      function drawAnamorphicFlare(cx, cy, width, color, alpha = 0.85) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'screen';
-        ctx.globalAlpha = alpha;
-        const g = ctx.createLinearGradient(cx - width / 2, cy, cx + width / 2, cy);
-        g.addColorStop(0, 'transparent');
-        g.addColorStop(0.38, color);
-        g.addColorStop(0.5, '#ffffff');
-        g.addColorStop(0.62, color);
-        g.addColorStop(1, 'transparent');
-        ctx.fillStyle = g;
-        ctx.fillRect(cx - width / 2, cy - 2.5, width, 5);
-        ctx.restore();
-      }
-
-      function drawCurvedPlasmaStream(x1, y1, x2, y2, spriteGlow, boltColor, size, t, phaseOffset = 0) {
-        const midX = (x1 + x2) * 0.5;
-        const sway = Math.sin(t * 7.5 + phaseOffset) * 34;
-        const cx = midX;
-        const cy = (y1 + y2) * 0.5 + sway;
-        const steps = 26;
+      // Volumetric Mystic Plasma Stream (Pure glowing aurora wisps, zero thin string look)
+      function renderCurvedConduit(x1, y1, x2, y2, spriteGlow, boltColor, size, t, phaseOffset = 0, arcLift = 0) {
+        const cx = (x1 + x2) * 0.5;
+        const cy = (y1 + y2) * 0.5 + arcLift + Math.sin(t * 6.5 + phaseOffset) * 22;
+        const steps = 32;
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         for (let i = 0; i <= steps; i++) {
@@ -2552,66 +3023,650 @@
           const mt = 1 - p;
           const px = mt * mt * x1 + 2 * mt * p * cx + p * p * x2;
           const py = mt * mt * y1 + 2 * mt * p * cy + p * p * y2;
-          const sz = size * (1.2 + Math.sin(p * Math.PI) * 1.15);
-          ctx.globalAlpha = 0.24 + Math.sin(p * Math.PI) * 0.26;
+          const taper = Math.sin(p * Math.PI);
+          const sz = size * (0.85 + taper * 1.65);
+          ctx.globalAlpha = 0.16 + taper * 0.34;
           ctx.drawImage(spriteGlow, px - sz / 2, py - sz / 2, sz, sz);
         }
-        drawFractalLightning(x1, y1, x2, y2, 16, boltColor, 1.3, 0);
         ctx.restore();
       }
 
-      function drawHeroSignatureVFX(h, hx, hy, t) {
+      // Cinematic Anamorphic Streak + Bokeh Ghosts
+      function renderLensOptics(cx, cy, width, r, g, b, alpha = 0.9) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = alpha;
+        const grad = ctx.createLinearGradient(cx - width / 2, cy, cx + width / 2, cy);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(0.36, `rgba(${r},${g},${b},0.65)`);
+        grad.addColorStop(0.50, 'rgba(255,255,255,0.98)');
+        grad.addColorStop(0.64, `rgba(${r},${g},${b},0.65)`);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(cx - width / 2, cy - 2.2, width, 4.4);
+        [-0.35, 0.28, 0.55].forEach((f, idx) => {
+          const gx = 640 + (640 - cx) * f;
+          const gy = 360 + (360 - cy) * f;
+          ctx.globalAlpha = alpha * (0.14 - idx * 0.03);
+          ctx.drawImage(idx === 1 ? SPRITES.goldGlow : SPRITES.cyanGlow, gx - 26, gy - 26, 52, 52);
+        });
+        ctx.restore();
+      }
+
+      // Real-Shoot Interactive Studio Rim-Light Cache (Lit Silhouettes on Metal & Fabric)
+      const rimCache = {};
+      function getDoomRimSprite(colorKey, rgbStr) {
+        if (!doomImg.complete || doomImg.naturalWidth === 0) return null;
+        if (rimCache[colorKey]) return rimCache[colorKey];
+        const w = 260;
+        const h = 340;
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext('2d');
+        octx.drawImage(doomImg, 0, 0, w, h);
+        octx.globalCompositeOperation = 'source-in';
+        octx.fillStyle = rgbStr;
+        octx.fillRect(0, 0, w, h);
+        // Carve out the interior slightly offset right/down so ONLY left/top impact-facing edges glow!
+        octx.globalCompositeOperation = 'destination-out';
+        octx.drawImage(doomImg, 5, 3, w, h);
+        rimCache[colorKey] = off;
+        return off;
+      }
+
+      // Specular Wet-Stone Bridge Light Bounce Reflection
+      function renderGroundBounce(cx, cy, rx, ry, r, g, b, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.translate(cx, cy);
+        ctx.scale(1, ry / Math.max(1, rx));
+        const gGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+        gGrad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+        gGrad.addColorStop(0.55, `rgba(${r},${g},${b},${alpha * 0.38})`);
+        gGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Upper-Lane Emerald Gamma Rupture Surge (flows cleanly along custom upper trajectory from Hulk's raised fist)
+      function renderGroundFissure(x1, y1, x2, y2, color, glowSpr, t, prog = 1) {
+        const startX = x1;
+        const startY = y1;
+        const steps = 22;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const points = [];
+        for (let i = 0; i <= Math.floor(steps * prog); i++) {
+          const p = i / steps;
+          const px = startX + (x2 - startX) * p;
+          const jag = Math.sin(p * 41 + 0.7) * 5.5 + Math.cos(p * 89) * 3.5;
+          const py = startY + (y2 - startY) * p + jag;
+          points.push({ x: px, y: py });
+        }
+        if (points.length < 2) {
+          ctx.restore();
+          return;
+        }
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+
+        const fGrad = ctx.createLinearGradient(startX, startY, x2, y2);
+        fGrad.addColorStop(0, 'rgba(34, 197, 94, 0)');
+        fGrad.addColorStop(0.2, color);
+        fGrad.addColorStop(1, color);
+
+        ctx.strokeStyle = fGrad;
+        ctx.globalAlpha = 0.26;
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        const coreGrad = ctx.createLinearGradient(startX, startY, x2, y2);
+        coreGrad.addColorStop(0, 'rgba(254, 249, 195, 0)');
+        coreGrad.addColorStop(0.25, '#ecfdf5');
+        coreGrad.addColorStop(1, '#fef9c3');
+        ctx.strokeStyle = coreGrad;
+        ctx.globalAlpha = 0.86;
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+
+        const tip = points[points.length - 1];
+        ctx.globalAlpha = 0.65;
+        ctx.drawImage(glowSpr, tip.x - 56, tip.y - 34, 112, 68);
+        ctx.restore();
+      }
+
+      // High-Detail MCU Celestial-Forged Ten Ring (3D Torus Bevel, Engraved Glow Runes, Plasma Rim & Energy Chain)
+      function drawForgedTenRing(rx, ry, rot, scaleFactor = 1, alpha = 1, spinPhase = 0) {
+        const now = performance.now() * 0.001;
+        const spin = spinPhase || now * 7.5;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Ambient blazing celestial bloom around ring
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.drawImage(SPRITES.goldGlow, rx - 52 * scaleFactor, ry - 52 * scaleFactor, 104 * scaleFactor, 104 * scaleFactor);
+        ctx.restore();
+
+        ctx.translate(rx, ry);
+        ctx.rotate(rot);
+        ctx.scale(scaleFactor, scaleFactor);
+
+        const rX = 28;
+        const rY = 12.5;
+
+        // 1. 3D Toroidal Drop / Inner Wall Thickness Shadow
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 10.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 1.5, rX, rY, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 2. Forged Uru-Gold Metallic Rim with Specular Metallic Highlights
+        const metalGrad = ctx.createLinearGradient(-rX, -rY, rX, rY);
+        metalGrad.addColorStop(0, '#fef08a');
+        metalGrad.addColorStop(0.22, '#f59e0b');
+        metalGrad.addColorStop(0.48, '#78350f');
+        metalGrad.addColorStop(0.72, '#fbbf24');
+        metalGrad.addColorStop(1, '#fffbeb');
+        ctx.strokeStyle = metalGrad;
+        ctx.lineWidth = 7.4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rX, rY, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 3. Outer Dark Bevel Crease & Bright Top Specular Ridge
+        ctx.strokeStyle = 'rgba(254, 249, 195, 0.92)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(0, -1.2, rX + 2.4, rY + 1.2, 0, Math.PI * 0.95, Math.PI * 1.95);
+        ctx.stroke();
+
+        // 4. Luminous Carved Celestial Hun-Gar Runic Markings Etched Along Ring Band
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let g = 0; g < 8; g++) {
+          const ga = (g / 8) * Math.PI * 2 + spin;
+          const gx = Math.cos(ga) * rX;
+          const gy = Math.sin(ga) * rY;
+          const frontScale = 0.65 + 0.35 * Math.sin(ga);
+          ctx.globalAlpha = alpha * (0.45 + 0.55 * frontScale);
+          // Engraved rune dash/diamond node
+          ctx.fillStyle = g % 2 === 0 ? '#fef9c3' : '#7dd3fc';
+          ctx.beginPath();
+          ctx.moveTo(gx, gy - 2.3 * frontScale);
+          ctx.lineTo(gx + 2.8 * frontScale, gy);
+          ctx.lineTo(gx, gy + 2.3 * frontScale);
+          ctx.lineTo(gx - 2.8 * frontScale, gy);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 5. Incandescent Inner Plasma Rim & Crackling Sonic Aura
+        ctx.globalAlpha = alpha * 0.92;
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.98)';
+        ctx.lineWidth = 1.9;
+        ctx.setLineDash([7, 4, 2, 4]);
+        ctx.lineDashOffset = -spin * 18;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rX - 2.6, rY - 1.6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.68)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rX + 4.5, rY + 2.4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // High-Detail MCU Doctor Strange Sling Portal (Deep Sacred Geometry Mandala Inside + Counter-Rotating Eldritch Rim + Corrugated Fire)
+      function drawSlingPortal(px, py, rx, ry, speed, alpha = 1) {
+        const now = performance.now() * 0.001;
+        const safeRx = Math.max(4, rx);
+        const safeRy = Math.max(4, ry);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // 1. Clipped Mirror-Dimension Aperture Interior (Dark Dimensional Void + Intricate Rotating Eldritch Sacred Geometry)
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(px, py, safeRx * 0.93, safeRy * 0.93, 0, 0, Math.PI * 2);
+        ctx.clip();
+
+        const voidGrad = ctx.createRadialGradient(px, py, safeRx * 0.06, px, py, safeRy);
+        voidGrad.addColorStop(0, 'rgba(14, 6, 26, 0.92)');
+        voidGrad.addColorStop(0.5, 'rgba(26, 10, 12, 0.84)');
+        voidGrad.addColorStop(0.84, 'rgba(154, 52, 18, 0.58)');
+        voidGrad.addColorStop(1, 'rgba(251, 146, 60, 0.30)');
+        ctx.fillStyle = voidGrad;
+        ctx.fillRect(px - safeRx, py - safeRy, safeRx * 2, safeRy * 2);
+
+        // Refracted Mirror-Dimension prism planes glinting inside portal
+        ctx.globalCompositeOperation = 'screen';
+        for (let f = 0; f < 8; f++) {
+          const fa = (f / 8) * Math.PI * 2 + now * speed * 0.14;
+          const fx = px + Math.cos(fa) * safeRx * 0.45;
+          const fy = py + Math.sin(fa) * safeRy * 0.45;
+          ctx.fillStyle = f % 2 === 0 ? 'rgba(251, 146, 60, 0.16)' : 'rgba(56, 189, 248, 0.11)';
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(fx + Math.cos(fa + 0.45) * safeRx * 0.58, fy + Math.sin(fa + 0.45) * safeRy * 0.58);
+          ctx.lineTo(fx + Math.cos(fa - 0.45) * safeRx * 0.58, fy + Math.sin(fa - 0.45) * safeRy * 0.58);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Translucent Sacred Kamar-Taj Mandala Geometric Core inside the Dimension Window
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.scale(Math.min(0.68, safeRx / safeRy), 1);
+        const portalWheelR = safeRy * 0.78;
+        ctx.rotate(-now * speed * 0.22);
+        // Interlocking Counter-Rotated Sacred Squares inside aperture
+        for (let sq = 0; sq < 2; sq++) {
+          ctx.save();
+          ctx.rotate(sq * Math.PI * 0.25);
+          const halfS = portalWheelR * 0.58;
+          ctx.strokeStyle = sq === 0 ? 'rgba(251, 191, 36, 0.42)' : 'rgba(251, 146, 60, 0.36)';
+          ctx.lineWidth = 1.3;
+          ctx.strokeRect(-halfS, -halfS, halfS * 2, halfS * 2);
+          ctx.restore();
+        }
+        // Inner 6-point Eldritch Star Triangles + Eye Core Ring
+        for (let tri = 0; tri < 2; tri++) {
+          ctx.save();
+          ctx.rotate(tri * Math.PI + now * speed * 0.15);
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.34)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          for (let v = 0; v < 3; v++) {
+            const va = (v / 3) * Math.PI * 2 - Math.PI * 0.5;
+            const tx = Math.cos(va) * portalWheelR * 0.72;
+            const ty = Math.sin(va) * portalWheelR * 0.72;
+            if (v === 0) ctx.moveTo(tx, ty);
+            else ctx.lineTo(tx, ty);
+          }
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Inner Arcane Rune Ring inside Dimension Aperture
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.42)';
+        ctx.setLineDash([7, 4, 2, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, portalWheelR * 0.42, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        ctx.drawImage(SPRITES.fireGlow, px - safeRx * 0.78, py - safeRy * 0.62, safeRx * 1.56, safeRy * 1.24);
+        ctx.restore();
+
+        ctx.globalCompositeOperation = 'screen';
+        renderGroundBounce(px, 568, safeRx * 2.5, 26, 249, 115, 22, 0.40 * alpha);
+        ctx.translate(px, py);
+        ctx.drawImage(SPRITES.fireGlow, -safeRx * 1.75, -safeRy * 1.4, safeRx * 3.5, safeRy * 2.8);
+
+        // 2. Intricate Counter-Rotating Kamar-Taj Eldritch Scripture, Gear Ticks & 8 Glyph Nodes on Rim
+        ctx.save();
+        ctx.scale(Math.min(0.68, safeRx / safeRy), 1);
+        const rimR = safeRy * 0.94;
+        // Outer dashed arcane script ring
+        ctx.save();
+        ctx.rotate(now * speed * 0.32);
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.68)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([12, 5, 3, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, rimR * 0.91, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        for (let t = 0; t < 24; t++) {
+          const ta = (t / 24) * Math.PI * 2;
+          const rStart = rimR * (t % 3 === 0 ? 0.79 : 0.84);
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ta) * rStart, Math.sin(ta) * rStart);
+          ctx.lineTo(Math.cos(ta) * rimR * 0.93, Math.sin(ta) * rimR * 0.93);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Inner counter-rotating Elder Rune Seal Wheel + 8 glowing cardinal diamond seal nodes
+        ctx.save();
+        ctx.rotate(-now * speed * 0.42);
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.64)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, rimR * 0.77, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = `bold ${Math.round(Math.max(10, rimR * 0.135))}px Consolas, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.78)';
+        const pRunes = ['ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ'];
+        pRunes.forEach((g, gi) => {
+          const ga = (gi / pRunes.length) * Math.PI * 2;
+          const gx = Math.cos(ga) * rimR * 0.84;
+          const gy = Math.sin(ga) * rimR * 0.84;
+          ctx.fillText(g, gx, gy);
+        });
+        ctx.restore();
+        ctx.restore();
+
+        // 3. Corrugated Organic Fire-Plasma Ring Aperture (flickering molten rim)
+        const rimPts = 56;
+        const traceCorrugated = (rScale, ampX, ampY, freq, spdMult) => {
+          ctx.beginPath();
+          for (let i = 0; i <= rimPts; i++) {
+            const a = (i / rimPts) * Math.PI * 2;
+            const wave = Math.sin(a * freq + now * speed * spdMult) * 0.6 + Math.cos(a * (freq - 3) - now * 9) * 0.4;
+            const vx = Math.cos(a) * (safeRx * rScale + wave * ampX);
+            const vy = Math.sin(a) * (safeRy * rScale + wave * ampY);
+            if (i === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+        };
+
+        ctx.strokeStyle = 'rgba(234, 88, 12, 0.56)';
+        ctx.lineWidth = 13;
+        traceCorrugated(1.0, 2.8, 4.2, 11, 2.2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.94)';
+        ctx.lineWidth = 4.8;
+        traceCorrugated(0.985, 1.8, 2.6, 15, -2.6);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(254, 249, 195, 0.98)';
+        ctx.lineWidth = 1.8;
+        traceCorrugated(0.97, 1.0, 1.6, 19, 3.4);
+        ctx.stroke();
+
+        // 4. 72 Multi-Speed Curving Centrifugal Molten Spark Tails & Detached Embers
+        ctx.lineCap = 'round';
+        const dir = speed >= 0 ? 1 : -1;
+        for (let sp = 0; sp < 72; sp++) {
+          const ang = (sp / 72) * Math.PI * 2 + now * speed * (0.85 + (sp % 3) * 0.18);
+          const radialOut = (sp % 5 === 0 ? 1.07 : 0.98) + Math.sin(sp * 3.9 + now * 13) * 0.04;
+          const ex = Math.cos(ang) * safeRx * radialOut;
+          const ey = Math.sin(ang) * safeRy * radialOut;
+          const tailLen = 10 + (sp % 6) * 7.0;
+          const outPush = 4 + (sp % 4) * 3.8;
+          const midX = ex - Math.sin(ang) * tailLen * 0.52 * dir + Math.cos(ang) * outPush * 0.45;
+          const midY = ey + Math.cos(ang) * tailLen * 0.46 * dir + Math.sin(ang) * outPush * 0.45;
+          const tx = ex - Math.sin(ang) * tailLen * dir + Math.cos(ang) * outPush;
+          const ty = ey + Math.cos(ang) * (tailLen * 0.9) * dir + Math.sin(ang) * outPush;
+          const spGrad = ctx.createLinearGradient(ex, ey, tx, ty);
+          spGrad.addColorStop(0, sp % 2 === 0 ? 'rgba(255, 251, 235, 0.98)' : 'rgba(254, 240, 138, 0.95)');
+          spGrad.addColorStop(0.45, 'rgba(249, 115, 22, 0.80)');
+          spGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+          ctx.strokeStyle = spGrad;
+          ctx.lineWidth = sp % 4 === 0 ? 2.4 : 1.25;
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.quadraticCurveTo(midX, midY, tx, ty);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Intricate Kamar-Taj & Asgardian Sacred Filigree Mandala (Ticked Dial, Broken Scripture, Dual Triangles, Futhark Runes)
+      function drawEldritchMandala(cx, cy, radius, tiltX, t, primaryCol, secondaryCol, includeFuthark = false) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.translate(cx, cy);
+        ctx.scale(tiltX, 1.0);
+
+        ctx.globalAlpha = 0.65;
+        ctx.drawImage(SPRITES.goldGlow, -radius * 1.15, -radius * 1.15, radius * 2.3, radius * 2.3);
+
+        // 1. Outer Dashed Arcane Scripture Ring
+        ctx.save();
+        ctx.rotate(t * 0.65);
+        ctx.strokeStyle = primaryCol;
+        ctx.lineWidth = Math.max(1.4, radius * 0.022);
+        ctx.setLineDash([radius * 0.16, radius * 0.06, radius * 0.04, radius * 0.06]);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 2. Delicate 24-Tick Celestial Gear Ring
+        ctx.setLineDash([]);
+        ctx.lineWidth = Math.max(0.9, radius * 0.012);
+        ctx.strokeStyle = secondaryCol;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.88, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let k = 0; k < 24; k++) {
+          const ka = (k / 24) * Math.PI * 2;
+          const rIn = radius * (k % 3 === 0 ? 0.78 : 0.83);
+          const rOut = radius * 0.94;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ka) * rIn, Math.sin(ka) * rIn);
+          ctx.lineTo(Math.cos(ka) * rOut, Math.sin(ka) * rOut);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. Counter-Rotating Dual Sacred Triangles (6-Pointed Eldritch Star Hexagram)
+        ctx.save();
+        ctx.rotate(-t * 0.95);
+        const starR = radius * 0.74;
+        for (let tri = 0; tri < 2; tri++) {
+          ctx.save();
+          if (tri === 1) ctx.rotate(Math.PI);
+          ctx.strokeStyle = tri === 0 ? primaryCol : secondaryCol;
+          ctx.lineWidth = Math.max(1.1, radius * 0.016);
+          ctx.beginPath();
+          for (let v = 0; v < 3; v++) {
+            const va = (v / 3) * Math.PI * 2 - Math.PI * 0.5;
+            const px = Math.cos(va) * starR;
+            const py = Math.sin(va) * starR;
+            if (v === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.strokeStyle = primaryCol;
+        ctx.lineWidth = Math.max(1.0, radius * 0.014);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.42, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Optional Glowing Elder Futhark Asgardian Rune Halo
+        if (includeFuthark && radius >= 65) {
+          ctx.save();
+          ctx.rotate(-t * 0.5);
+          ctx.font = `bold ${Math.round(Math.max(14, radius * 0.145))}px Consolas, monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fef08a';
+          const runes = ['ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ'];
+          runes.forEach((g, idx) => {
+            const ga = (idx / runes.length) * Math.PI * 2;
+            ctx.fillText(g, Math.cos(ga) * radius * 0.61, Math.sin(ga) * radius * 0.61);
+          });
+          ctx.restore();
+        }
+
+        // 5. Shimmering Rim Sparks
+        for (let s = 0; s < 16; s++) {
+          const sa = (s / 16) * Math.PI * 2 + t * 1.6;
+          const sx = Math.cos(sa) * radius;
+          const sy = Math.sin(sa) * radius;
+          const sz = Math.max(10, radius * 0.14);
+          ctx.globalAlpha = 0.35 + 0.3 * Math.sin(t * 5 + s);
+          ctx.drawImage(s % 2 === 0 ? SPRITES.goldGlow : SPRITES.emeraldGlow, sx - sz / 2, sy - sz / 2, sz, sz);
+        }
+        ctx.restore();
+      }
+
+      // Shimmering Vertical Northern-Lights Aurora Veil Columns (Diaphanous Silk Magic — Zero Pie Slices/Stripes!)
+      function drawAuroraCurtainColumn(cx, baseY, height, width, r, g, b, alpha, phase, t) {
+        const sway = Math.sin(t * 2.2 + phase) * 14;
+        const topX = cx + sway;
+        const vGrad = ctx.createLinearGradient(cx, baseY - height, cx, baseY);
+        vGrad.addColorStop(0, `rgba(${r},${g},${b},0)`);
+        vGrad.addColorStop(0.28, `rgba(${r},${g},${b},${alpha * 0.45})`);
+        vGrad.addColorStop(0.72, `rgba(${r},${g},${b},${alpha})`);
+        vGrad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.strokeStyle = vGrad;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, baseY);
+        ctx.quadraticCurveTo(cx - sway * 0.65, baseY - height * 0.5, topX, baseY - height);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Accurate Per-Hero Anatomical Signature VFX (Tied to Exact Hands/Weapons)
+      function renderHeroSignatures(h, hx, hy, t) {
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         if (h.name === 'Thor') {
-          ctx.globalAlpha = 0.78;
-          ctx.drawImage(SPRITES.cyanGlow, hx + 8, hy - 58, 74, 74);
-          if (Math.random() < 0.35) {
-            drawFractalLightning(hx + 44, hy - 22, hx + 44 + (Math.random() - 0.5) * 44, hy - 86, 16, '#38bdf8', 1.4, 0);
+          const mx = hx + 74;
+          const my = hy - 26;
+          ctx.globalAlpha = 0.90;
+          ctx.drawImage(SPRITES.cyanGlow, mx - 44, my - 44, 88, 88);
+          if (Math.random() < 0.55) {
+            renderIonizedLightning(mx, my, mx + (Math.random() - 0.5) * 52, my - 72, 16, '#7dd3fc', 1.4, 1);
           }
         } else if (h.name === 'Doctor Strange') {
-          const mx = hx + 28;
-          const my = hy - 18;
-          ctx.globalAlpha = 0.65;
-          ctx.drawImage(SPRITES.goldGlow, mx - 34, my - 34, 68, 68);
-          ctx.save();
-          ctx.translate(mx, my);
-          ctx.rotate(t * 1.8);
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(0, 0, 22, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeRect(-14, -14, 28, 28);
-          ctx.rotate(Math.PI / 4);
-          ctx.strokeRect(-14, -14, 28, 28);
-          ctx.restore();
+          const mx = hx + 42;
+          const my = hy - 11;
+          drawEldritchMandala(mx, my, 29, 1.0, t * 1.4, 'rgba(251, 191, 36, 0.92)', 'rgba(254, 243, 199, 0.72)', false);
         } else if (h.name === 'Shang-Chi') {
+          const fx = hx + 82;
+          const fy = hy - 35;
+          ctx.globalAlpha = 0.80;
+          ctx.drawImage(SPRITES.goldGlow, fx - 38, fy - 38, 76, 76);
           for (let r = 0; r < 5; r++) {
-            const a = t * 3.2 + (r / 5) * Math.PI * 2;
-            const rx = hx + 26 + Math.cos(a) * 24;
-            const ry = hy - 18 + Math.sin(a) * 9;
-            ctx.globalAlpha = 0.65;
-            ctx.drawImage(SPRITES.goldGlow, rx - 15, ry - 15, 30, 30);
+            const a = t * 4.2 + (r / 5) * Math.PI * 2;
+            const rx = fx + Math.cos(a) * 20;
+            const ry = fy + Math.sin(a) * 9;
+            ctx.globalAlpha = 0.72;
+            ctx.drawImage(SPRITES.goldGlow, rx - 14, ry - 14, 28, 28);
           }
         } else if (h.name === 'Loki') {
-          ctx.globalAlpha = 0.52;
-          ctx.drawImage(SPRITES.emeraldMist, hx - 12, hy - 44, 78, 78);
-          ctx.drawImage(SPRITES.emeraldGlow, hx + 6, hy - 26, 48, 48);
+          // Loki's Mind-Stone Scepter Crystal glow synced cleanly to 1.2x enlarged sprite (438, 411)
+          const sx = hx - 38;
+          const sy = hy - 85;
+          ctx.globalAlpha = 0.82;
+          ctx.drawImage(SPRITES.cyanGlow, sx - 36, sy - 36, 72, 72);
+          ctx.drawImage(SPRITES.emeraldGlow, sx - 28, sy - 28, 56, 56);
         } else if (h.name === 'Hulk') {
-          ctx.globalAlpha = 0.42;
-          ctx.drawImage(SPRITES.emeraldMist, hx - 35, hy - 35, 110, 110);
-        } else if (h.name === 'Captain America') {
           ctx.globalAlpha = 0.45;
-          ctx.drawImage(SPRITES.cyanGlow, hx - 18, hy - 18, 62, 62);
-        } else if (h.name === 'Ant-Man') {
-          ctx.globalAlpha = 0.55;
-          ctx.drawImage(SPRITES.fireGlow, hx - 16, hy - 32, 46, 46);
-        } else if (h.name === 'Spider-Man') {
-          ctx.globalAlpha = 0.55;
-          ctx.drawImage(SPRITES.fireGlow, hx + 8, hy - 22, 40, 40);
+          ctx.drawImage(SPRITES.emeraldMist, hx - 60, hy - 55, 165, 165);
+          renderGroundBounce(hx + 10, hy + 165, 110, 20, 34, 197, 94, 0.28 + 0.12 * Math.sin(t * 4.5));
+        } else if (h.name === 'Captain America') {
+          ctx.globalAlpha = 0.48;
+          ctx.drawImage(SPRITES.cyanGlow, hx + 10, hy + 10, 62, 62);
         }
         ctx.restore();
+      }
+
+      // Photorealistic 3D-Foreshortened Vibranium Shield & Metallic Ten Rings (Single Throw & Catch) + Thor Sky Thunder
+      function renderOnceOnlyRelicsAndThunder(t, at) {
+        if (at >= 0.25 && at <= 2.35) {
+          const p = (at - 0.25) / 2.1;
+          const arc = Math.sin(p * Math.PI);
+          const sx = 368 + arc * 598;
+          const sy = 532 - arc * 132 - Math.sin(p * Math.PI * 2) * 34;
+          const tilt = 0.46 + arc * 0.22;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = 0.34;
+          ctx.drawImage(SPRITES.cyanGlow, sx - 55, sy - 55, 110, 110);
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(t * 22);
+          ctx.scale(1, tilt);
+          const sg = ctx.createRadialGradient(-8, -8, 2, 0, 0, 36);
+          sg.addColorStop(0, '#ffffff');
+          sg.addColorStop(0.28, '#1d4ed8');
+          sg.addColorStop(0.46, '#ef4444');
+          sg.addColorStop(0.68, '#f1f5f9');
+          sg.addColorStop(0.86, '#dc2626');
+          sg.addColorStop(1, '#7f1d1d');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(0, 0, 35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+
+          if (arc > 0.9) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.drawImage(SPRITES.cyanGlow, sx - 105, sy - 105, 210, 210);
+            ctx.restore();
+            renderLensOptics(sx, sy, 360, 96, 165, 250, 0.95);
+          }
+        }
+
+        for (let r = 0; r < 5; r++) {
+          const rp = (at - 0.35 - r * 0.14) / 1.75;
+          if (rp < 0 || rp > 1) continue;
+          const rArc = Math.sin(rp * Math.PI);
+          const rx = 316 + rArc * 650;
+          const ry = 496 - rArc * 112 + Math.sin(rp * Math.PI * 2 + r) * 28;
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.drawImage(SPRITES.goldGlow, rx - 38, ry - 38, 76, 76);
+          ctx.translate(rx, ry);
+          ctx.rotate(0.35 + rp * 6.5);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 6.0;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 26, 12, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#fef3c7';
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+
+          if (rArc > 0.92) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.drawImage(SPRITES.goldGlow, rx - 65, ry - 65, 130, 130);
+            ctx.restore();
+          }
+        }
+
+        if (Math.sin(t * 8.5) > 0.08) {
+          renderCloudShaft(985, 135, 215, 455, 56, 189, 248, 0.24);
+          renderIonizedLightning(462, 424, 985, 405, 24, '#38bdf8', 2.0, 1);
+          renderIonizedLightning(985 + Math.sin(t * 19) * 32, 0, 985, 405, 30, '#bae6fd', 2.4, 2);
+        }
       }
 
       function render() {
@@ -2633,16 +3688,15 @@
           ctx.fillRect(0, 0, 1280, 720);
         }
 
-        // Subtle atmospheric contrast vignette
         const vig = ctx.createRadialGradient(640, 360, 260, 640, 360, 820);
         vig.addColorStop(0, 'rgba(3, 7, 12, 0.14)');
-        vig.addColorStop(1, 'rgba(1, 3, 6, 0.62)');
+        vig.addColorStop(1, 'rgba(1, 3, 6, 0.64)');
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, 1280, 720);
 
-        // 3. Doctor Doom's Abyssal Vortex & Pre-Bug Eclipse
-        const doomX = 1005 + state.doomKnockback * 190;
-        const doomY = 420 + state.doomYOffset;
+        // 2. Doctor Doom's Abyssal Vortex & Pre-Bug Eclipse (including reactive stagger offsets)
+        const doomX = 1005 + state.doomKnockback * 190 + state.doomHitX;
+        const doomY = 442 + state.doomYOffset + state.doomHitY;
         const isAscended = state.doomPowerTier === 2;
 
         if (isAscended) {
@@ -2654,54 +3708,135 @@
           ctx.fillStyle = eclipseShade;
           ctx.fillRect(0, 0, 1280, 720);
           ctx.restore();
-          drawVolumetricShaft(doomX, 70, 290, 560, 'rgba(16, 216, 148, 0.24)');
-          drawVolumetricShaft(doomX - 60, 40, 190, 520, 'rgba(168, 85, 247, 0.20)');
+          renderCloudShaft(doomX, 260, 480, 580, 16, 216, 148, 0.22);
+          renderCloudShaft(doomX - 55, 170, 390, 540, 168, 85, 247, 0.18);
         }
 
         drawAbyssalVortex(doomX, doomY - 12, now, state.matrixStability, isAscended);
 
-        // 4. Heroes Grounded on Stone Citadel (with dynamic attack motion)
+        // 3. Heroes Stationary on Stone Citadel (Soft feathered contact shadows)
         HERO_ROSTER.forEach((h) => {
           if (!h.img.complete || h.img.naturalWidth === 0) return;
-          const bob = Math.sin(now * 2.1 + h.phase) * 1.8;
-          const hx = h.x + h.offX;
-          const hy = h.y + h.offY;
-          const sc = h.scale * h.scaleMult;
-          const w = h.img.naturalWidth * sc;
-          const ht = h.img.naturalHeight * sc;
+          const bob = Math.sin(now * 2.0 + h.phase) * 1.4;
+          const hx = h.x;
+          const hy = h.y;
+          const w = h.img.naturalWidth * h.scale;
+          const ht = h.img.naturalHeight * h.scale;
 
+          // Soft feathered radial ground contact shadow (never floating ovals when hovering)
           ctx.save();
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+          ctx.translate(hx, h.grounded ? h.y + ht * 0.46 : 562);
+          ctx.scale(1, 0.28);
+          if (!h.grounded) ctx.globalAlpha = 0.45;
+          const shGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, w * 0.48);
+          shGrad.addColorStop(0, 'rgba(0, 0, 0, 0.68)');
+          shGrad.addColorStop(0.55, 'rgba(0, 0, 0, 0.34)');
+          shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = shGrad;
           ctx.beginPath();
-          ctx.ellipse(hx, h.y + ht * 0.46, w * 0.36, 11, 0, 0, Math.PI * 2);
+          ctx.arc(0, 0, w * 0.48, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
 
           ctx.save();
           ctx.translate(hx, hy + bob);
-          ctx.rotate(h.rot);
           if (h.flipX) ctx.scale(-1, 1);
           ctx.drawImage(h.img, -w / 2, -ht / 2, w, ht);
           ctx.restore();
-          drawHeroSignatureVFX(h, hx, hy + bob, now);
+          renderHeroSignatures(h, hx, hy + bob, now);
         });
 
-        // 5. Doctor Doom on Right Side (vanishes cleanly when defeated)
+        // 3.5. Strange's Rear Mirror-Dimension Portal in CLASH_1 drawn BEHIND Doctor Doom
+        if (state.act === ACTS.CLASH_1 && state.actTimer < 2.0) {
+          const pOpen = Math.max(0.15, Math.min(1, state.actTimer / 0.30));
+          drawSlingPortal(1136, 408, 60 * pOpen, 118 * pOpen, -6.8, 0.98);
+        }
+
+        // 4. Doctor Doom on Right Side + Interactive Studio Rim Lighting + Disintegration Ash
         if (state.doomAlpha > 0.01 && doomImg.complete && doomImg.naturalWidth > 0) {
-          const doomScale = isAscended ? 0.45 : 0.40;
+          const doomScale = isAscended ? 0.345 : 0.30;
           const dw = doomImg.naturalWidth * doomScale;
           const dh = doomImg.naturalHeight * doomScale;
+          const doomBob = Math.sin(now * 1.8) * (isAscended ? 4 : 1.5);
           ctx.save();
           ctx.globalAlpha = state.doomAlpha;
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+
+          // Soft radial floor contact shadow + emerald magic spill onto flagstones
+          ctx.save();
+          ctx.translate(doomX, doomY + dh * 0.46);
+          ctx.scale(1, 0.32);
+          const dShGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, dw * 0.46);
+          dShGrad.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
+          dShGrad.addColorStop(0.6, 'rgba(0, 0, 0, 0.32)');
+          dShGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = dShGrad;
           ctx.beginPath();
-          ctx.ellipse(doomX, 555, dw * 0.34, 14, 0, 0, Math.PI * 2);
+          ctx.arc(0, 0, dw * 0.46, 0, Math.PI * 2);
           ctx.fill();
-          ctx.drawImage(doomImg, doomX - dw / 2, doomY - dh / 2, dw, dh);
+          ctx.restore();
+
+          renderGroundBounce(doomX, 568, 125, 22, isAscended ? 192 : 16, isAscended ? 132 : 216, isAscended ? 252 : 148, 0.24 * state.doomAlpha);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = state.doomAlpha * (isAscended ? 0.55 : 0.34);
+          ctx.drawImage(SPRITES.emeraldMist, doomX - 115, doomY - 125 + doomBob, 230, 230);
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(doomX, doomY + doomBob);
+          ctx.rotate(state.doomHitRot);
+          ctx.scale(-1, 1);
+          ctx.drawImage(doomImg, -dw / 2, -dh / 2, dw, dh);
+
+          // Studio interactive rim-light pass tied dynamically to active hero VFX hitting Doom
+          let rimKey = 'emerald';
+          let rimRgb = 'rgba(110, 231, 183, 0.95)';
+          let rimAlpha = isAscended ? 0.45 : 0.25;
+          if (state.thorStrikes.length > 0) {
+            rimKey = 'thorcyan';
+            rimRgb = 'rgba(0, 240, 255, 0.99)';
+            rimAlpha = 0.98;
+          } else if (state.act === ACTS.CLASH_1) {
+            if (state.actTimer < 2.0) {
+              rimKey = 'gold';
+              rimRgb = 'rgba(253, 224, 71, 0.96)';
+              rimAlpha = 0.84;
+            } else if (state.actTimer < 3.8) {
+              rimKey = 'cyan';
+              rimRgb = 'rgba(0, 240, 255, 0.99)';
+              rimAlpha = 0.96;
+            } else {
+              rimKey = 'emerald';
+              rimRgb = 'rgba(110, 231, 183, 0.95)';
+              rimAlpha = 0.65;
+            }
+          } else if (state.restraintMode === 'PRISM') {
+            rimKey = 'gold';
+            rimRgb = 'rgba(251, 191, 36, 0.92)';
+            rimAlpha = 0.62;
+          } else if (state.act === ACTS.FINAL_CONFRONTATION && state.actTimer >= 1.4) {
+            rimKey = Math.sin(now * 28) > 0 ? 'gold' : 'cyan';
+            rimRgb = rimKey === 'gold' ? 'rgba(254, 240, 138, 0.98)' : 'rgba(186, 230, 253, 0.98)';
+            rimAlpha = 0.96;
+          }
+          const rimSprite = getDoomRimSprite(rimKey, rimRgb);
+          if (rimSprite) {
+            ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = state.doomAlpha * rimAlpha;
+            ctx.drawImage(rimSprite, -dw / 2, -dh / 2, dw, dh);
+          }
+          ctx.restore();
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = state.doomAlpha * (isAscended ? 0.85 : 0.52);
+          ctx.drawImage(SPRITES.emeraldGlow, doomX - 38, doomY - dh * 0.36 + doomBob, 42, 42);
+          ctx.restore();
           ctx.restore();
         }
 
-        // 6. Rolling Ground Fog in front of boots (depth integration!)
+        // 5. Rolling Ground Fog in front of boots (depth integration)
         ctx.save();
         groundFog.forEach((gf) => {
           gf.x += gf.vx * 0.016;
@@ -2711,205 +3846,583 @@
         });
         ctx.restore();
 
-        // 7. Restraint Chains / Sanctum Arcane Containment Sphere (Zero triangle lines!)
-        if (state.restraintMode === 'CHAINS') {
+        // 6. Restraint: PURE MAGICAL CONTROL — LOKI SEIDR TELEKINETIC LOCK & AURORA SURGE (No Arches, No Wireframe Scaffolds)
+        if (state.restraintMode === 'ROOTS') {
+          const rProg = state.act === ACTS.CHECKPOINT_1 ? 1 : Math.min(1, (state.actTimer - 3.8) / 0.85);
+          const lx = 438;
+          const ly = 411;
+          const impactX = doomX - 18;
+          const impactY = 428;
+
           ctx.save();
           ctx.globalCompositeOperation = 'screen';
-          [[-35, -30], [0, 10], [30, 48]].forEach(([ox, oy], idx) => {
-            drawCurvedPlasmaStream(295, 428, doomX + ox * 0.4, doomY + oy, SPRITES.goldGlow, '#fbbf24', 14, now, idx * 1.3);
-          });
-          ctx.translate(doomX, doomY - 10);
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
-          ctx.lineWidth = 2.6;
-          for (let c = 0; c < 2; c++) {
-            ctx.beginPath();
-            ctx.ellipse(0, c === 0 ? -18 : 28, 72, 22, c === 0 ? -0.25 : 0.22, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-          ctx.restore();
-        } else if (state.restraintMode === 'DOME') {
-          ctx.save();
-          ctx.globalCompositeOperation = 'screen';
-          // Translucent glowing Spherical Containment Membrane
-          const domeR = 148;
-          const dGrad = ctx.createRadialGradient(doomX, doomY, domeR * 0.25, doomX, doomY, domeR);
-          dGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-          dGrad.addColorStop(0.68, 'rgba(56, 189, 248, 0.14)');
-          dGrad.addColorStop(0.88, 'rgba(16, 216, 148, 0.42)');
-          dGrad.addColorStop(0.96, 'rgba(251, 191, 36, 0.72)');
-          dGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = dGrad;
-          ctx.beginPath();
-          ctx.arc(doomX, doomY, domeR, 0, Math.PI * 2);
-          ctx.fill();
 
-          // Orbiting 3D-perspective Golden Sanctum & Emerald Seidr Binding Rings (no triangle chords)
-          ctx.translate(doomX, doomY);
-          for (let r = 0; r < 2; r++) {
-            ctx.save();
-            ctx.rotate(r === 0 ? now * 0.7 : -now * 0.55);
-            ctx.strokeStyle = r === 0 ? 'rgba(251, 191, 36, 0.85)' : 'rgba(56, 189, 248, 0.82)';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 134, 46, r === 0 ? 0.32 : -0.38, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-          }
-          ctx.restore();
-        }
+          // A. Soft Volumetric Emerald-Gold Aurora Aura & Citadel Ground Reflection beneath Doom (pure light/mist, zero hard lines)
+          ctx.globalAlpha = 0.56 * rProg;
+          renderCloudShaft(doomX, 140, 220, 430, 16, 216, 148, 0.34 * rProg);
+          renderCloudShaft(doomX, 170, 145, 390, 253, 224, 71, 0.16 * rProg);
+          renderGroundBounce(doomX, 570, 250, 44, 16, 216, 148, 0.68 * rProg);
+          ctx.drawImage(SPRITES.emeraldMist, doomX - 145, 290, 290, 295);
 
-        // 8. Continuous Clash Beams + Larger Once-Only Thrown Shield & Shang-Chi Rings + Thor Thunder
-        function drawThrownObjects(t, at) {
-          // 1. Captain America's large Vibranium Shield: single throw-and-catch arc (0.2s -> 2.3s)
-          if (at >= 0.2 && at <= 2.3) {
-            const p = (at - 0.2) / 2.1;
-            const arc = Math.sin(p * Math.PI);
-            const sx = 365 + arc * 600;
-            const sy = 505 - arc * 125 - Math.sin(p * Math.PI * 2) * 32;
-            ctx.save();
-            ctx.translate(sx, sy);
-            ctx.rotate(t * 22);
-            // Outer vibranium rim & concentric star bands (radius 34px)
-            const sg = ctx.createRadialGradient(0, 0, 3, 0, 0, 35);
-            sg.addColorStop(0, '#ffffff');
-            sg.addColorStop(0.28, '#2563eb');
-            sg.addColorStop(0.45, '#ef4444');
-            sg.addColorStop(0.66, '#e2e8f0');
-            sg.addColorStop(0.84, '#dc2626');
-            sg.addColorStop(1, '#991b1b');
-            ctx.fillStyle = sg;
-            ctx.beginPath();
-            ctx.arc(0, 0, 34, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.restore();
-
-            if (arc > 0.9) {
+          // Luminous Seidr Silhouette Rim-Lock clinging directly onto Doom's armor & cape
+          if (state.doomAlpha > 0.01 && doomImg.complete && doomImg.naturalWidth > 0) {
+            const isAsc = state.doomPowerTier === 2;
+            const dScale = isAsc ? 0.345 : 0.30;
+            const dw = doomImg.naturalWidth * dScale;
+            const dh = doomImg.naturalHeight * dScale;
+            const dBob = Math.sin(now * 1.8) * (isAsc ? 4 : 1.5);
+            const lokiRim = getDoomRimSprite('lokiseidr', 'rgba(52, 211, 153, 0.99)');
+            const goldRim = getDoomRimSprite('lokigold', 'rgba(253, 224, 71, 0.96)');
+            if (lokiRim && goldRim) {
               ctx.save();
-              ctx.globalCompositeOperation = 'screen';
-              ctx.drawImage(SPRITES.cyanGlow, sx - 90, sy - 90, 180, 180);
+              ctx.translate(doomX, doomY + dBob);
+              ctx.rotate(state.doomHitRot);
+              ctx.scale(-1, 1);
+              ctx.globalAlpha = (0.72 + 0.18 * Math.sin(now * 9)) * rProg;
+              ctx.drawImage(lokiRim, -dw / 2, -dh / 2, dw, dh);
+              ctx.globalAlpha = (0.42 + 0.15 * Math.cos(now * 7)) * rProg;
+              ctx.drawImage(goldRim, -dw / 2, -dh / 2, dw, dh);
               ctx.restore();
-              drawAnamorphicFlare(sx, sy, 320, 'rgba(96, 165, 250, 0.9)', 0.92);
             }
           }
 
-          // 2. Shang-Chi's larger Golden Ten Rings: staggered single throw-and-catch volley (0.3s -> 2.65s)
-          for (let r = 0; r < 5; r++) {
-            const rp = (at - 0.3 - r * 0.14) / 1.75;
-            if (rp < 0 || rp > 1) continue;
-            const rArc = Math.sin(rp * Math.PI);
-            const rx = 265 + rArc * 695;
-            const ry = 505 - rArc * 135 + Math.sin(rp * Math.PI * 2 + r) * 26;
+          // Rising diaphanous Emerald-Gold Seidr Flames drifting upward around Doom's anchored stance
+          for (let c = -3; c <= 3; c++) {
+            drawAuroraCurtainColumn(
+              doomX + c * 22, 568, (185 + (3 - Math.abs(c)) * 38) * rProg, 26,
+              c % 2 === 0 ? 16 : 253, c % 2 === 0 ? 216 : 224, c % 2 === 0 ? 148 : 71,
+              (0.18 + (3 - Math.abs(c)) * 0.04) * rProg, c * 0.85, now
+            );
+          }
+
+          // B. Loki Scepter Mind-Stone Cast -> Intense Swirling Emerald-Gold Seidr Power Beam into Doom
+          ctx.globalAlpha = 0.95 * rProg;
+          ctx.drawImage(SPRITES.cyanGlow, lx - 54, ly - 54, 108, 108);
+          ctx.drawImage(SPRITES.emeraldGlow, lx - 48, ly - 48, 96, 96);
+          ctx.drawImage(SPRITES.goldGlow, lx - 32, ly - 32, 64, 64);
+          renderLensOptics(lx, ly, 240 * rProg, 16, 216, 148, 0.78 * rProg);
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.scale(0.42, 1);
+          drawEldritchMandala(0, 0, 50 * rProg, 0.92, now * 2.4, 'rgba(16, 216, 148, 0.94)', 'rgba(253, 224, 71, 0.92)', true);
+          ctx.restore();
+
+          // Roaring Plasma Torrent + Braided Pure Gold/Emerald Energy Ribbons flowing straight into Doom's chest
+          renderPlasmaTorrent(lx, ly, impactX, impactY, SPRITES.emeraldGlow, '#10d894', 19 * rProg, now, 1);
+          const streamSteps = 40;
+          [0, Math.PI].forEach((ph, idx) => {
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            for (let s = 0; s <= streamSteps; s++) {
+              const u = s / streamSteps;
+              if (u > rProg) break;
+              const env = Math.sin(u * Math.PI);
+              const px = lx + (impactX - lx) * u;
+              const py = ly + (impactY - ly) * u + Math.sin(u * 12 - now * 11 + ph) * 16 * env;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = idx === 0 ? 'rgba(52, 211, 153, 0.65)' : 'rgba(253, 224, 71, 0.62)';
+            ctx.lineWidth = 4.5 * rProg;
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(236, 253, 245, 0.92)';
+            ctx.lineWidth = 1.4 * rProg;
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          // Intense Seidr Strike Halo where the beam locks onto Doom's chest
+          ctx.drawImage(SPRITES.emeraldGlow, impactX - 65 * rProg, impactY - 65 * rProg, 130 * rProg, 130 * rProg);
+          ctx.drawImage(SPRITES.goldGlow, impactX - 42 * rProg, impactY - 42 * rProg, 84 * rProg, 84 * rProg);
+          renderLensOptics(impactX, impactY, 340 * rProg, 16, 216, 148, 0.80 * rProg);
+
+          // C. Pure Energy Binding Halos & Ground Seal (soft magic energy rings — NO dome, NO arch, NO struts)
+          // 1. Stone-Floor Gravity Rune Seal under Doom
+          ctx.save();
+          ctx.globalAlpha = 0.78 * rProg;
+          ctx.translate(doomX - 6, 568);
+          ctx.scale(1, 0.25);
+          drawEldritchMandala(0, 0, 142 * rProg, 1.0, now * 0.95, 'rgba(16, 216, 148, 0.94)', 'rgba(253, 224, 71, 0.92)', true);
+          ctx.restore();
+
+          // 2. Magical Force-Field Rings compressing softly around Doom's Torso/Arms & Ankles
+          [
+            { ry: 428, rx: 94, speed: 1.5, col1: 'rgba(16, 216, 148, 0.88)', col2: 'rgba(253, 224, 71, 0.92)', tilt: -0.05 },
+            { ry: 518, rx: 72, speed: -1.8, col1: 'rgba(253, 224, 71, 0.85)', col2: 'rgba(52, 211, 153, 0.88)', tilt: 0.04 }
+          ].forEach((b) => {
+            ctx.save();
+            ctx.globalAlpha = 0.82 * rProg;
+            ctx.translate(doomX - 6, b.ry);
+            ctx.rotate(b.tilt);
+            ctx.scale(1, 0.27);
+            drawEldritchMandala(0, 0, b.rx * rProg, 1.0, now * b.speed, b.col1, b.col2, false);
+            ctx.restore();
+          });
+
+          // D. Swirling Controlled Seidr Sparks & Magical Energy Wisps Orbiting Doom
+          for (let m = 0; m < 18; m++) {
+            const ang = now * (m % 2 === 0 ? 2.1 : -1.7) + (m / 18) * Math.PI * 2;
+            const orbitRx = (62 + (m % 4) * 16) * rProg;
+            const bobY = 365 + (m % 6) * 34 + Math.sin(now * 3.2 + m) * 12;
+            const mx = (doomX - 6) + Math.cos(ang) * orbitRx;
+            const my = bobY + Math.sin(ang) * 14;
+            const sz = 14 + (m % 3) * 6;
+            ctx.save();
+            ctx.globalAlpha = (0.45 + 0.45 * Math.sin(ang)) * rProg;
+            ctx.drawImage(m % 3 === 0 ? SPRITES.goldGlow : SPRITES.emeraldGlow, mx - sz / 2, my - sz / 2, sz, sz);
+            ctx.restore();
+          }
+
+          ctx.restore();
+        } else if (state.restraintMode === 'PRISM') {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          // Pure Multi-Dimensional Mirror-Dimension Kaleidoscope Sanctum & Aurora Cage
+          renderGroundBounce(doomX, 570, 210, 38, 251, 191, 36, 0.45);
+          for (let a = 0; a < 9; a++) {
+            const colX = doomX - 108 + a * 27;
+            drawAuroraCurtainColumn(
+              colX, 568, 325, 24,
+              a % 2 === 0 ? 16 : 168, a % 2 === 0 ? 216 : 85, a % 2 === 0 ? 148 : 247,
+              0.20, a * 1.1, now
+            );
+          }
+
+          // Twinned Intersecting 3D-Tilted Eldritch Star Mandalas wrapping Doom in Arcane Lock
+          ctx.save();
+          ctx.translate(doomX, doomY);
+          ctx.globalAlpha = 0.34;
+          ctx.drawImage(SPRITES.emeraldMist, -165, -155, 330, 310);
+          ctx.drawImage(SPRITES.violetMist, -145, -145, 290, 290);
+
+          ctx.save();
+          ctx.rotate(-0.36);
+          ctx.scale(0.54, 1.0);
+          drawEldritchMandala(0, 0, 184, 1.0, now * 0.8, 'rgba(251, 191, 36, 0.92)', 'rgba(125, 211, 252, 0.84)', true);
+          ctx.restore();
+
+          ctx.save();
+          ctx.rotate(0.44);
+          ctx.scale(0.54, 1.0);
+          drawEldritchMandala(0, 0, 174, 1.0, -now * 1.05, 'rgba(52, 211, 153, 0.92)', 'rgba(253, 224, 71, 0.86)', false);
+          ctx.restore();
+
+          if (Math.random() < 0.38) {
+            const a = Math.random() * Math.PI * 2;
+            renderIonizedLightning(Math.cos(a) * 145, Math.sin(a) * 145, Math.cos(a + 1.4) * 145, Math.sin(a + 1.4) * 145, 20, '#fde68a', 1.2, 0);
+          }
+          ctx.restore();
+          ctx.restore();
+        }
+
+        // Volumetric blast smoke plumes & velocity-streaked molten sparks during POST_BUG_SURGE
+        state.mirrorShards.forEach((sh) => {
+          const al = Math.max(0, 1 - sh.life / sh.maxLife);
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          // Soft dark-ember plume wake
+          const puffSz = sh.sz * 2.6;
+          ctx.globalAlpha = al * 0.34;
+          ctx.drawImage(SPRITES.darkSmoke, sh.x - puffSz / 2, sh.y - puffSz / 2, puffSz, puffSz);
+
+          // Volumetric spark halo
+          const glowSz = sh.sz * 2.1;
+          ctx.globalAlpha = al * 0.72;
+          ctx.drawImage(Math.floor(sh.sz) % 2 === 0 ? SPRITES.goldGlow : SPRITES.emeraldGlow, sh.x - glowSz / 2, sh.y - glowSz / 2, glowSz, glowSz);
+
+          // Velocity-aligned incandescent motion-blur streak
+          ctx.translate(sh.x, sh.y);
+          ctx.rotate(sh.rot);
+          const streakLen = Math.max(10, sh.sz * 1.45);
+          const sGrad = ctx.createLinearGradient(-streakLen, 0, streakLen, 0);
+          sGrad.addColorStop(0, 'rgba(251, 191, 36, 0)');
+          sGrad.addColorStop(0.55, 'rgba(254, 240, 138, 0.92)');
+          sGrad.addColorStop(1, 'rgba(110, 231, 183, 0)');
+          ctx.globalAlpha = al * 0.9;
+          ctx.strokeStyle = sGrad;
+          ctx.lineWidth = 2.1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-streakLen, 0);
+          ctx.lineTo(streakLen, 0);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 7. Real-Shoot Movie-Grade Combat Stages
+        if (state.act === ACTS.OPENING) {
+          // Obsidian-emerald dimensional breach crackling behind Doom with bridge-stone light reflection
+          renderCloudShaft(doomX + 24, 34, 128, 535, 16, 216, 148, 0.28);
+          renderGroundBounce(doomX + 20, 568, 165, 24, 16, 216, 148, 0.34);
+          renderIonizedLightning(doomX + 24, 140, doomX + 18, 540, 28, '#10d894', 2.2, 2);
+        } else if (state.act === ACTS.CLASH_1) {
+          const at = state.actTimer;
+          if (at < 2.0) {
+            // Beat 1: Detailed Kamar-Taj Entry Portal + Ten Rings Whip-Chain emerging from Rear Portal Behind Doom!
+            const pOpen = Math.max(0.15, Math.min(1, at / 0.30));
+            renderCurvedConduit(290, 305, 558, 496, SPRITES.goldGlow, '#fbbf24', 8 * pOpen, now, 0.6, -42);
+            drawSlingPortal(558, 496, 46 * pOpen, 88 * pOpen, 6.4, 0.98);
+
+            // ALL 10 Engraved Ten Rings whipping in a linked golden-cyan energy chain: Shang-Chi -> Entry Portal -> Rear Portal -> Doom!
+            const ringPtsLeft = [];
+            const ringPtsRight = [];
+            for (let r = 0; r < 10; r++) {
+              const rawP = (at - r * 0.11) / 0.88;
+              if (rawP <= 0 || rawP >= 1) continue;
+              if (rawP < 0.34) {
+                const subP = rawP / 0.34;
+                const rx = 400 + subP * 158;
+                const ry = 493 + subP * 3 + Math.sin(rawP * 14 + r) * 10;
+                ringPtsLeft.push({ rx, ry, r, subP });
+              } else {
+                const subP = (rawP - 0.34) / 0.66;
+                const rx = 1136 - subP * 136;
+                const ry = 408 + Math.sin(subP * Math.PI * 2 + r * 0.85) * 34;
+                ringPtsRight.push({ rx, ry, r, subP });
+              }
+            }
+
+            // Blazing whip-chain energy conduit & crackling plasma connecting flying rings
             ctx.save();
             ctx.globalCompositeOperation = 'screen';
-            ctx.drawImage(SPRITES.goldGlow, rx - 34, ry - 34, 68, 68);
-            ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 4.6;
-            ctx.beginPath();
-            ctx.ellipse(rx, ry, 25, 11.5, 0.35 + rp * 6, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.strokeStyle = '#fef3c7';
-            ctx.lineWidth = 1.8;
-            ctx.stroke();
+            [ringPtsLeft, ringPtsRight].forEach((chain) => {
+              if (chain.length < 2) return;
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+              ctx.lineWidth = 10;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              chain.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.rx, pt.ry) : ctx.lineTo(pt.rx, pt.ry)));
+              ctx.stroke();
+
+              ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
+              ctx.lineWidth = 2.6;
+              ctx.stroke();
+
+              for (let idx = 0; idx < chain.length - 1; idx++) {
+                renderIonizedLightning(chain[idx].rx, chain[idx].ry, chain[idx + 1].rx, chain[idx + 1].ry, 9, '#fef08a', 1.1, 0);
+              }
+            });
             ctx.restore();
 
-            if (rArc > 0.92) {
+            ringPtsLeft.forEach(({ rx, ry, r, subP }) => {
+              drawForgedTenRing(rx, ry, -0.25 + subP * 3.0, 0.86, 0.98, now * 9 + r);
+            });
+            ringPtsRight.forEach(({ rx, ry, r, subP }) => {
+              // Sonic golden-cyan shock halo around impacting rings
               ctx.save();
               ctx.globalCompositeOperation = 'screen';
-              ctx.drawImage(SPRITES.goldGlow, rx - 55, ry - 55, 110, 110);
+              ctx.globalAlpha = 0.44 * (1 - subP * 0.4);
+              ctx.strokeStyle = '#7dd3fc';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.ellipse(rx + 5, ry, 14, 26, 0, 0, Math.PI * 2);
+              ctx.stroke();
               ctx.restore();
+              drawForgedTenRing(rx, ry, 0.35 + subP * 6.0, 0.94, 1.0, -now * 10 + r);
+              if (subP > 0.72) {
+                renderLensOptics(doomX - 10, ry, 340, 251, 191, 36, 0.78);
+              }
+            });
+          } else if (at < 3.8) {
+            // Beat 2: Darker Storm Bifrost Sky-Column + Gritty Thor Thunder Landing ON Doom's Head + Cap Shield
+            renderCloudShaft(doomX, 155, 175, 430, 7, 89, 133, 0.34);
+            renderCloudShaft(doomX, 45, 70, 510, 56, 189, 248, 0.26);
+
+            renderGroundBounce(doomX, 570, 240, 42, 14, 116, 144, 0.54);
+            ctx.save();
+            ctx.globalAlpha = 0.46;
+            ctx.drawImage(SPRITES.darkSmoke, doomX - 180, 505, 360, 92);
+            ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = 0.46;
+            ctx.drawImage(SPRITES.cyanGlow, doomX - 165, 485, 330, 118);
+            ctx.restore();
+            renderLensOptics(doomX, 435, 320, 14, 116, 144, 0.48);
+
+            // Cap's High-Velocity Whip-Snap Vibranium Shield Strike & Catch (298,456 -> Doom -> 298,456)
+            const sp = (at - 2.0) / 1.7;
+            if (sp >= 0 && sp <= 1) {
+              const outRatio = 0.44;
+              const isOutbound = sp <= outRatio;
+              const pSeg = isOutbound ? sp / outRatio : (sp - outRatio) / (1 - outRatio);
+
+              const targetX = doomX - 18;
+              const targetY = 432;
+              const shieldPos = (u, outbound) => {
+                if (outbound) {
+                  const e = 1 - Math.pow(1 - u, 2.4);
+                  return {
+                    x: 298 + (targetX - 298) * e,
+                    y: 456 + (targetY - 456) * e + Math.sin(u * Math.PI) * 34
+                  };
+                }
+                const e = u * u * (3 - 2 * u);
+                return {
+                  x: targetX + (298 - targetX) * e,
+                  y: targetY + (456 - targetY) * e - Math.sin(u * Math.PI) * 98
+                };
+              };
+
+              // Blazing Sonic Cyan-Silver Air-Wake Ribbon behind spinning shield
+              ctx.save();
+              ctx.globalCompositeOperation = 'screen';
+              ctx.lineCap = 'round';
+              const slipSteps = 16;
+              for (let k = slipSteps; k >= 1; k--) {
+                const uPrev = Math.max(0, pSeg - k * 0.030);
+                const pt = shieldPos(uPrev, isOutbound);
+                const fade = 1 - k / slipSteps;
+                ctx.globalAlpha = 0.42 * fade;
+                ctx.drawImage(SPRITES.cyanGlow, pt.x - 42 * fade, pt.y - 26 * fade, 84 * fade, 52 * fade);
+              }
+              ctx.restore();
+
+              const curPt = shieldPos(pSeg, isOutbound);
+              const tiltScale = isOutbound ? 0.50 : 0.45 + Math.sin(pSeg * Math.PI) * 0.25;
+
+              ctx.save();
+              ctx.translate(curPt.x, curPt.y);
+              ctx.scale(1, tiltScale);
+              ctx.rotate(now * 32);
+              if (capShieldImg.complete && capShieldImg.naturalWidth > 0) {
+                ctx.drawImage(capShieldImg, -46, -46, 92, 92);
+              }
+              ctx.restore();
+
+              // Triple Concentric Vibranium Kinetic Shockwave Impact Ring
+              if ((isOutbound && pSeg > 0.78) || (!isOutbound && pSeg < 0.20)) {
+                const ringR = 54 + (isOutbound ? (pSeg - 0.78) * 310 : pSeg * 320);
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                ctx.drawImage(SPRITES.cyanGlow, targetX - 135, targetY - 135, 270, 270);
+                ctx.strokeStyle = 'rgba(224, 242, 254, 0.96)';
+                ctx.lineWidth = 4.6;
+                ctx.beginPath();
+                ctx.arc(targetX, targetY, ringR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(targetX, targetY, ringR * 1.28, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+                renderLensOptics(targetX, targetY, 540, 96, 165, 250, 0.98);
+              }
+              if (!isOutbound && pSeg > 0.88) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                ctx.drawImage(SPRITES.cyanGlow, 298 - 64, 456 - 64, 128, 128);
+                ctx.restore();
+              }
             }
           }
+        } else if (state.act === ACTS.CLASH_2) {
+          if (state.actTimer < 2.8) {
+            // Beat 1: Torn Obsidian/Emerald Sky Singularity Rift raining ACTUAL Cap-Game Lava Rock Comets onto Strange + Loki Combined Dome
+            ctx.save();
+            ctx.globalAlpha = 0.68;
+            ctx.drawImage(SPRITES.darkSmoke, 620, -45, 360, 130);
+            ctx.globalCompositeOperation = 'screen';
+            ctx.drawImage(SPRITES.violetMist, 665, -20, 260, 95);
+            ctx.drawImage(SPRITES.emeraldGlow, 710, -15, 175, 75);
+            ctx.restore();
+            if (Math.random() < 0.45) {
+              renderIonizedLightning(700 + Math.random() * 60, 8, 860 + Math.random() * 90, 48, 22, '#c084fc', 1.6, 1);
+            }
 
-          // 3. Thor's Thunder & Sky Lightning Pillars hitting Doom
-          if (Math.sin(t * 9) > 0.15) {
-            drawVolumetricShaft(985, 0, 140, 440, 'rgba(56, 189, 248, 0.22)');
-            drawFractalLightning(410, 420, 985, 395, 28, '#38bdf8', 2.8, 1);
-            drawFractalLightning(985 + Math.sin(t * 17) * 35, 0, 985, 405, 32, '#7dd3fc', 3.2, 2);
+            // Falling High-Res Magma Rock Comets (debris-obstacle.png) + Reentry Fire Wake
+            state.meteors.forEach((m) => {
+              const tailX = m.x - m.vx * 0.16;
+              const tailY = m.y - m.vy * 0.16;
+              ctx.save();
+              ctx.globalAlpha = 0.48;
+              ctx.drawImage(SPRITES.darkSmoke, tailX - 34, tailY - 34, 68, 68);
+              ctx.globalCompositeOperation = 'screen';
+              const cGrad = ctx.createLinearGradient(tailX, tailY, m.x, m.y);
+              cGrad.addColorStop(0, 'rgba(249, 115, 22, 0)');
+              cGrad.addColorStop(0.5, 'rgba(251, 146, 60, 0.72)');
+              cGrad.addColorStop(1, 'rgba(110, 231, 183, 0.92)');
+              ctx.strokeStyle = cGrad;
+              ctx.lineWidth = 22;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(tailX, tailY);
+              ctx.lineTo(m.x, m.y);
+              ctx.stroke();
+              ctx.drawImage(SPRITES.fireGlow, m.x - 42, m.y - 42, 84, 84);
+              ctx.restore();
+
+              if (debrisImg.complete && debrisImg.naturalWidth > 0) {
+                const dw = debrisImg.naturalWidth * m.scale;
+                const dh = debrisImg.naturalHeight * m.scale;
+                ctx.save();
+                ctx.translate(m.x, m.y);
+                ctx.rotate(m.rot);
+                ctx.drawImage(debrisImg, -dw / 2, -dh / 2, dw, dh);
+                ctx.restore();
+              }
+            });
+
+            // Shattered Comet Debris Rock Chunks bouncing across stone bridge floor
+            if (debrisImg.complete && debrisImg.naturalWidth > 0) {
+              state.debrisShards.forEach((sh) => {
+                const al = Math.max(0, 1 - sh.life / sh.maxLife);
+                ctx.save();
+                ctx.globalAlpha = al;
+                ctx.translate(sh.x, sh.y);
+                ctx.rotate(sh.rot);
+                ctx.drawImage(debrisImg, sh.srcX, sh.srcY, sh.srcW, sh.srcH, -sh.size * 0.7, -sh.size * 0.7, sh.size * 1.4, sh.size * 1.4);
+                ctx.restore();
+              });
+            }
+
+            // EPIC MAGICAL COMBINED DOCTOR STRANGE + LOKI MYSTIC AURORA & FILIGREE SANCTUARY SHIELD
+            const wardX = 582;
+            const wardY = 420;
+            renderGroundBounce(520, 576, 265, 42, 16, 216, 148, 0.38);
+
+            // A. Diaphanous Shimmering Aurora Borealis Veil Columns curving along the Hero Deflection Arc
+            for (let c = 0; c < 14; c++) {
+              const p = c / 13;
+              const ang = -0.82 + p * 1.38;
+              const ax = 225 + Math.cos(ang) * 355;
+              const ay = 568 - Math.sin((1 - Math.abs(p - 0.5) * 2) * 0.45) * 22;
+              const colH = 260 + Math.sin(p * Math.PI) * 145;
+              const isGold = c % 3 === 1;
+              drawAuroraCurtainColumn(
+                ax, ay, colH, 32,
+                isGold ? 251 : 16, isGold ? 191 : 216, isGold ? 36 : 148,
+                0.19 + Math.sin(p * Math.PI) * 0.14, c * 0.65, now
+              );
+            }
+
+            // B. Glittering Suspended Arcane Stardust Motes swirling along the curved deflection shell
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            for (let m = 0; m < 44; m++) {
+              const mp = (m / 43);
+              const ang = -0.78 + mp * 1.34 + Math.sin(now * 1.4 + m) * 0.04;
+              const rJit = 342 + Math.sin(now * 2.6 + m * 1.7) * 26;
+              const mx = 225 + Math.cos(ang) * rJit;
+              const my = 425 + Math.sin(ang) * rJit * 0.78 - ((now * 28 + m * 19) % 45);
+              const mSz = 10 + (m % 4) * 5;
+              ctx.globalAlpha = 0.25 + 0.55 * Math.abs(Math.sin(now * 3.5 + m));
+              ctx.drawImage(m % 2 === 0 ? SPRITES.goldGlow : SPRITES.emeraldGlow, mx - mSz / 2, my - mSz / 2, mSz, mSz);
+            }
+            ctx.restore();
+
+            // C. Volumetric Mystic Plumes from Strange & Loki converging onto the Apex Filigree Mandala
+            renderCurvedConduit(290, 305, wardX, wardY, SPRITES.goldGlow, '#fbbf24', 22, now, 0.3, -108);
+            renderCurvedConduit(438, 411, wardX - 10, wardY + 12, SPRITES.emeraldGlow, '#10d894', 20, now, 1.8, 12);
+
+            // D. Monumental 3D-Foreshortened Interlocking Kamar-Taj & Asgardian Sacred Filigree Mandalas
+            drawEldritchMandala(wardX, wardY, 205, 0.44, now * 0.85, 'rgba(251, 191, 36, 0.96)', 'rgba(52, 211, 153, 0.90)', true);
+            drawEldritchMandala(wardX - 12, wardY, 138, 0.44, -now * 1.25, 'rgba(110, 231, 183, 0.92)', 'rgba(254, 243, 199, 0.88)', false);
+            renderLensOptics(wardX, wardY, 460, 251, 191, 36, 0.78);
+          } else {
+            // Beat 2: Pym Quantum Compression Bands sealing Mirror Prism
+            const cProg = Math.min(1, (state.actTimer - 2.8) / 0.85);
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = 0.45 * cProg;
+            ctx.strokeStyle = 'rgba(249, 115, 22, 0.72)';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(doomX, doomY, 152 - cProg * 28, 34, 0.12, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(doomX, doomY, 152 - cProg * 28, 34, -0.14, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else if (state.act === ACTS.FINAL_CONFRONTATION) {
+          const at = state.actTimer;
+          if (at < 1.4) {
+            // Beat 1: Tri-Vector Charge (Thor Sky Lightning + Rear Sanctum Gate rendered behind Doom)
+            renderCloudShaft(468, 40, 130, 440, 56, 189, 248, 0.32);
+            renderIonizedLightning(468, 0, 468, 420, 26, '#bae6fd', 2.6, 2);
+          } else if (at < 3.5) {
+            // Beat 2: Multi-Vector Omega Assault!
+            // 1. Dark-Storm Bifrost Sky Pillar onto Doom
+            renderCloudShaft(doomX, 145, 195, 445, 7, 89, 133, 0.34);
+            renderCloudShaft(doomX, 50, 72, 515, 56, 189, 248, 0.28);
+            renderGroundBounce(doomX, 570, 250, 44, 14, 116, 144, 0.56);
+
+            // 2. Hero Convergence Feeds -> Vanguard Focal Point (535, 452) -> Dual-Strand Dragon-Helix Cannon
+            const focalX = 535;
+            const focalY = 452;
+            renderCurvedConduit(290, 305, focalX, focalY, SPRITES.goldGlow, '#fbbf24', 20, now, 0.2, -120);
+            renderCurvedConduit(400, 493, focalX, focalY, SPRITES.goldGlow, '#f59e0b', 20, now, 1.4, -18);
+            renderCurvedConduit(438, 411, focalX, focalY, SPRITES.emeraldGlow, '#10d894', 18, now, 2.5, -14);
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.drawImage(SPRITES.goldGlow, focalX - 58, focalY - 58, 116, 116);
+            ctx.drawImage(SPRITES.emeraldGlow, focalX - 42, focalY - 42, 84, 84);
+            ctx.restore();
+
+            const hSteps = 64;
+            const endX = doomX - 16;
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            const drawHelixStrand = (phaseShift, outerColor, midColor, coreColor, glowSprite) => {
+              ctx.beginPath();
+              for (let s = 0; s <= hSteps; s++) {
+                const p = s / hSteps;
+                const hx = focalX + (endX - focalX) * p;
+                const amp = (14 + p * 32) * Math.sin(p * Math.PI * 0.85 + 0.15);
+                const hy = focalY + Math.sin(p * 13.5 - now * 16 + phaseShift) * amp;
+                if (s === 0) ctx.moveTo(hx, hy);
+                else ctx.lineTo(hx, hy);
+              }
+              ctx.globalAlpha = 0.26;
+              ctx.strokeStyle = outerColor;
+              ctx.lineWidth = 26;
+              ctx.stroke();
+
+              ctx.globalAlpha = 0.72;
+              ctx.strokeStyle = midColor;
+              ctx.lineWidth = 9.0;
+              ctx.stroke();
+
+              ctx.globalAlpha = 0.98;
+              ctx.strokeStyle = coreColor;
+              ctx.lineWidth = 2.6;
+              ctx.stroke();
+
+              for (let s = 0; s <= hSteps; s += 5) {
+                const p = s / hSteps;
+                const hx = focalX + (endX - focalX) * p;
+                const amp = (14 + p * 32) * Math.sin(p * Math.PI * 0.85 + 0.15);
+                const hy = focalY + Math.sin(p * 13.5 - now * 16 + phaseShift) * amp;
+                const gSz = 48 + p * 36;
+                ctx.globalAlpha = 0.20;
+                ctx.drawImage(glowSprite, hx - gSz / 2, hy - gSz / 2, gSz, gSz);
+              }
+            };
+
+            drawHelixStrand(0, '#f59e0b', '#fbbf24', '#fef9c3', SPRITES.goldGlow);
+            drawHelixStrand(Math.PI, '#10b981', '#34d399', '#ecfdf5', SPRITES.emeraldGlow);
+            ctx.restore();
+            renderIonizedLightning(focalX, focalY, endX, 438, 18, '#fef08a', 1.3, 2);
+            renderLensOptics(doomX, 432, 820, 251, 191, 36, 0.98);
+
+            // 3. Stone Citadel Reflected Convergence Glow beneath Doom
+            renderGroundBounce(doomX, 574, 240, 38, 16, 216, 148, 0.56);
           }
         }
 
-        if (state.act === ACTS.CLASH_1) {
-          // Mandatory Continuous Clash Beam + Energy Convergence + Thrown Objects
-          drawCurvedPlasmaStream(295, 428, 455, 405, SPRITES.goldGlow, '#f59e0b', 18, now, 0.2);
-          drawCurvedPlasmaStream(405, 420, 455, 405, SPRITES.cyanGlow, '#38bdf8', 22, now, 1.0);
-          drawCurvedPlasmaStream(205, 425, 455, 405, SPRITES.emeraldGlow, '#10d894', 18, now, 2.1);
-
-          drawRealisticEnergyBeam(455, 405, state.clashMidX, 405, SPRITES.cyanGlow, '#38bdf8', 38, now);
-          drawRealisticEnergyBeam(455, 405, state.clashMidX, 405, SPRITES.goldGlow, '#fbbf24', 20, now + 0.35);
-          drawDoomEldritchBeam(955, 395, state.clashMidX, 405, 38, now);
-
-          drawThrownObjects(now, state.actTimer, 1);
-
-          // Grand Clash Light Shaft + Ground Illumination + Supernova Sphere
-          drawVolumetricShaft(state.clashMidX, 24, 220, 560, 'rgba(56, 189, 248, 0.22)');
-          ctx.save();
-          ctx.globalCompositeOperation = 'screen';
-          const cSz = 245 + Math.sin(now * 26) * 28;
-          ctx.globalAlpha = 0.96;
-          ctx.drawImage(SPRITES.cyanGlow, state.clashMidX - cSz / 2, 405 - cSz / 2, cSz, cSz);
-          ctx.globalAlpha = 0.78;
-          ctx.drawImage(SPRITES.emeraldGlow, state.clashMidX - cSz * 0.74 / 2, 405 - cSz * 0.74 / 2, cSz * 0.74, cSz * 0.74);
-          ctx.globalAlpha = 0.38;
-          ctx.drawImage(SPRITES.cyanGlow, state.clashMidX - 190, 485, 380, 115);
-          ctx.restore();
-          drawAnamorphicFlare(state.clashMidX, 405, 580, 'rgba(125, 211, 252, 0.85)', 0.95);
-        } else if (state.act === ACTS.CLASH_2 && state.actTimer < 2.6) {
-          // Ascended Doom continuous eldritch beam + void tendrils deflected by Hero Arcane Dome
-          drawDoomEldritchBeam(955, 395, 425, 405, 40, now);
-          for (let w = 0; w < 2; w++) {
-            const targetY = 325 + w * 135 + Math.sin(now * 8 + w) * 18;
-            drawDoomEldritchBeam(955, 375 + (w - 0.5) * 30, 415, targetY, 16, now + w * 0.6);
-          }
-          ctx.save();
-          ctx.globalCompositeOperation = 'screen';
-          const dg = ctx.createRadialGradient(340, 435, 90, 340, 435, 220);
-          dg.addColorStop(0, 'rgba(0,0,0,0)');
-          dg.addColorStop(0.72, 'rgba(56, 189, 248, 0.22)');
-          dg.addColorStop(0.88, 'rgba(251, 191, 36, 0.58)');
-          dg.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = dg;
-          ctx.beginPath();
-          ctx.arc(340, 435, 220, -Math.PI * 0.62, Math.PI * 0.22);
-          ctx.fill();
-          ctx.drawImage(SPRITES.goldGlow, 370, 315, 130, 130);
-          ctx.restore();
-          drawAnamorphicFlare(430, 405, 340, 'rgba(251, 191, 36, 0.85)', 0.9);
-        } else if (state.act === ACTS.FINAL_CONFRONTATION && state.actTimer < 3.1) {
-          const originX = 465;
-          const originY = 405;
-          // Mandatory Continuous Combined Ultimate Torrent + Sky Lightning + Thrown Relics!
-          drawVolumetricShaft(originX, 0, 120, 460, 'rgba(56, 189, 248, 0.28)');
-          drawFractalLightning(originX, 0, originX, originY, 26, '#7dd3fc', 3.2, 2);
-          drawCurvedPlasmaStream(295, 428, originX, originY, SPRITES.goldGlow, '#f59e0b', 22, now, 0.4);
-          drawCurvedPlasmaStream(205, 425, originX, originY, SPRITES.emeraldGlow, '#10d894', 20, now, 1.5);
-          drawVolumetricShaft(985, 40, 270, 560, 'rgba(251, 191, 36, 0.30)');
-          drawRealisticEnergyBeam(originX, originY, 985, 405, SPRITES.goldGlow, '#fbbf24', 58, now);
-          drawRealisticEnergyBeam(originX, originY, 985, 405, SPRITES.cyanGlow, '#38bdf8', 36, now + 0.4);
-          drawRealisticEnergyBeam(originX, originY, 985, 405, SPRITES.emeraldGlow, '#10d894', 24, now + 0.8);
-
-          drawThrownObjects(now, state.actTimer, 1.2);
-
-          ctx.save();
-          ctx.globalCompositeOperation = 'screen';
-          const fSz = 315 + Math.sin(now * 28) * 32;
-          ctx.drawImage(SPRITES.goldGlow, 985 - fSz / 2, 405 - fSz / 2, fSz, fSz);
-          ctx.globalAlpha = 0.48;
-          ctx.drawImage(SPRITES.goldGlow, 985 - 225, 490, 450, 130);
-          ctx.restore();
-          drawAnamorphicFlare(985, 405, 740, 'rgba(251, 191, 36, 0.96)', 0.98);
-        }
-
-        // 9. Fractal Lightning Bolts
+        // 8. Razor Celestial Thor Thunder Strikes & Fractal Lightning Bolts (drawn cleanly OVER Doom on impact)
+        renderThorThunderStrikes(doomX, doomY, now);
         state.bolts.forEach((b) => {
           const p0 = b.pts[0];
           const pN = b.pts[b.pts.length - 1];
-          drawFractalLightning(p0.x, p0.y, pN.x, pN.y, 26, b.color, b.width, 1);
+          renderIonizedLightning(p0.x, p0.y, pN.x, pN.y, 24, b.color, b.width * 0.72, 1);
         });
 
-        // 10. Feathered Atmospheric Shockwave Blast Rings
+        // 9. Feathered Atmospheric Shockwave Blast Rings
         state.shockwaves.forEach((sw) => {
           const alpha = Math.max(0, 1 - sw.r / sw.maxR);
           ctx.save();
@@ -2928,7 +4441,7 @@
           ctx.restore();
         });
 
-        // 11. Motion-Blurred Velocity Sparks
+        // 10. Motion-Blurred Velocity Sparks
         state.particles.forEach((p) => {
           const alpha = Math.max(0, 1 - p.life / p.maxLife);
           ctx.save();
@@ -2944,7 +4457,7 @@
           ctx.restore();
         });
 
-        // 12. Out-of-Focus Foreground Bokeh Embers
+        // 12. Out-of-Focus Foreground Bokeh Embers & Dynamic Lens Exposure Bloom
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         bokehEmbers.forEach((be) => {
@@ -2953,6 +4466,11 @@
           ctx.globalAlpha = 0.22 + 0.16 * Math.sin(now * 2 + be.phase);
           ctx.drawImage(be.color, be.x - be.size, be.y - be.size, be.size * 2, be.size * 2);
         });
+        if (state.impactFlash > 0.01) {
+          ctx.globalAlpha = Math.min(0.42, state.impactFlash);
+          ctx.fillStyle = state.impactColor;
+          ctx.fillRect(0, 0, 1280, 720);
+        }
         ctx.restore();
 
         ctx.restore();
