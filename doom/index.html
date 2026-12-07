@@ -1,1114 +1,2977 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FINAL MISSION: Doctor Doom – The End of the Incursion</title>
+  <title>Mission 10: Doctor Doom — Final Timeline Battle</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
+    :root {
+      --bg: #03060a;
+      --emerald: #10d894;
+      --cyan: #38bdf8;
+      --gold: #fbbf24;
+      --crimson: #ef4444;
+      --panel: rgba(5, 13, 20, 0.92);
+      --border: rgba(56, 189, 248, 0.35);
+      --text: #eef6ff;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #020508;
-      color: #ecfdf5;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      user-select: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
     }
-    #gameCanvas {
-      display: block;
+
+    .viewport {
+      position: relative;
       width: 100vw;
       height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 45%, #0a1626 0%, #03060a 75%);
     }
-    #whiteFlash {
-      position: fixed;
-      inset: 0;
-      background: #fff;
-      opacity: 0;
+
+    .stage {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.9);
+      background: #040810;
+    }
+
+    #battleCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Cinema Letterbox Bars */
+    .letterbox {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: #000;
+      z-index: 15;
       pointer-events: none;
-      z-index: 90;
-      transition: opacity 0.45s ease;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    /* Minimal Top HUD */
-    .hud-top {
-      position: fixed;
+
+    .letterbox.top {
+      top: 0;
+      transform: translateY(-100%);
+    }
+
+    .letterbox.bottom {
+      bottom: 0;
+      transform: translateY(100%);
+    }
+
+    .stage.cinema-bars .letterbox.top,
+    .stage.cinema-bars .letterbox.bottom {
+      transform: translateY(0);
+    }
+
+    /* Top Tactical HUD */
+    .hud-bar {
+      position: absolute;
       top: 14px;
-      left: 16px;
-      right: 16px;
-      z-index: 20;
+      left: 18px;
+      right: 18px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-      gap: 12px;
-    }
-    .hud-pill {
-      pointer-events: auto;
-      background: rgba(5, 12, 16, 0.82);
-      backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(16, 216, 148, 0.5);
-      border-radius: 10px;
-      padding: 8px 14px;
-      display: flex;
       align-items: center;
       gap: 12px;
-      font-size: 13px;
-      font-weight: 800;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      z-index: 25;
+      pointer-events: none;
     }
-    .timer-pill {
-      border-color: rgba(239, 68, 68, 0.7);
-      color: #fecaca;
-      font-size: 18px;
-      font-variant-numeric: tabular-nums;
-      display: none;
-    }
-    .hud-btn {
-      pointer-events: auto;
-      appearance: none;
-      background: rgba(16, 216, 148, 0.16);
-      border: 1px solid rgba(16, 216, 148, 0.55);
-      color: #ecfdf5;
-      padding: 7px 12px;
-      border-radius: 8px;
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(4, 10, 18, 0.84);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
       font-size: 12px;
       font-weight: 800;
-      cursor: pointer;
-      text-decoration: none;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
-    .hud-btn:hover { background: rgba(16, 216, 148, 0.32); }
 
-    /* Minimal Movie-Style Bottom Subtitle Bar (Never blocks gameplay/arena) */
-    .subtitle-bar {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(880px, calc(100vw - 32px));
-      z-index: 25;
-      background: rgba(4, 9, 14, 0.86);
-      backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(250, 204, 21, 0.45);
-      border-radius: 14px;
-      padding: 14px 20px;
+    .hud-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .meter-wrap {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      box-shadow: 0 12px 36px rgba(0,0,0,0.75);
+      gap: 10px;
     }
-    .subtitle-bar.is-hidden { display: none; }
-    .sub-speaker {
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      color: #facc15;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-    .sub-text {
-      font-size: 14.5px;
-      line-height: 1.5;
-      color: #f1f5f9;
-    }
-    .sub-actions { display: flex; gap: 8px; flex-shrink: 0; }
-    .btn-gold {
-      appearance: none;
-      background: linear-gradient(135deg, #facc15, #eab308);
-      color: #140d02;
-      border: 1px solid #fef08a;
-      border-radius: 9px;
-      padding: 10px 16px;
-      font-weight: 900;
-      font-size: 13px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-gold:hover { filter: brightness(1.08); }
 
-    /* Controls Strip during Scene 3 */
-    .controls-hint {
-      position: fixed;
-      bottom: 14px;
+    .meter-track {
+      width: 140px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), #6ee7b7);
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    /* Bottom Beat Banner */
+    .beat-banner {
+      position: absolute;
+      bottom: 56px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 22;
-      background: rgba(4, 10, 14, 0.78);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 8px 20px;
       border-radius: 999px;
-      padding: 7px 18px;
-      font-size: 12.5px;
-      color: #bae6fd;
-      display: none;
-      gap: 14px;
-      align-items: center;
+      background: rgba(4, 11, 20, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      z-index: 25;
+      pointer-events: none;
       white-space: nowrap;
-    }
-    .controls-hint kbd {
-      background: #0f172a;
-      border: 1px solid #38bdf8;
-      border-radius: 4px;
-      padding: 1px 6px;
-      color: #fff;
-      font-size: 11px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
     }
 
-    /* Final Victory Overlay (Scene 12) & Timeout Overlay */
-    .center-overlay {
-      position: fixed;
+    /* Checkpoint & Victory Overlays */
+    .modal-backdrop {
+      position: absolute;
       inset: 0;
-      z-index: 40;
+      z-index: 50;
       display: none;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at center, rgba(4, 14, 12, 0.45), rgba(2, 6, 10, 0.85));
       padding: 20px;
-      text-align: center;
+      background: rgba(3, 8, 15, 0.72);
+      backdrop-filter: blur(6px);
     }
-    .center-overlay.is-open { display: flex; }
-    .victory-box {
-      max-width: 780px;
-      width: 100%;
-      background: rgba(5, 13, 12, 0.88);
-      backdrop-filter: blur(10px);
-      border: 2px solid rgba(250, 204, 21, 0.65);
-      border-radius: 18px;
-      padding: 26px 28px;
-      box-shadow: 0 0 60px rgba(16, 216, 148, 0.25);
+
+    .modal-backdrop.is-open {
+      display: flex;
     }
-    .victory-box h1 {
-      font-size: clamp(24px, 4vw, 40px);
-      background: linear-gradient(135deg, #fef08a, #10d894, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+
+    .modal-card {
+      width: min(620px, 94vw);
+      background: linear-gradient(160deg, rgba(8, 19, 32, 0.96), rgba(5, 11, 19, 0.98));
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      border-radius: 16px;
+      padding: 24px 26px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(56, 189, 248, 0.18);
+    }
+
+    .modal-eyebrow {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
       margin-bottom: 6px;
     }
-    .roster-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 8px;
-      margin: 16px 0;
-      text-align: left;
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #ffffff;
     }
-    .roster-pill {
-      background: rgba(8, 22, 16, 0.9);
-      border: 1px solid rgba(16, 216, 148, 0.45);
+
+    .modal-desc {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    /* Checkpoint 1 & 2: Full-Window Marvel Multiverse Timeline Memory-Trace */
+    .modal-backdrop.timeline-fullscreen-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      padding: 0;
+      z-index: 60;
+      background: #02040c;
+    }
+
+    .timeline-modal-card {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      border: none;
+      padding: 12px 20px 10px;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 45%, rgba(16, 20, 52, 0.98), rgba(4, 7, 18, 0.99) 70%, #010207 100%);
+      box-shadow: none;
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .timeline-telemetry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: rgba(10, 14, 34, 0.88);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .timeline-phase-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      background: rgba(16, 216, 148, 0.18);
+      border: 1px solid rgba(16, 216, 148, 0.55);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+
+    .timeline-phase-pill.is-trace {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #7dd3fc;
+    }
+
+    .timeline-phase-pill.is-error {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.75);
+      color: #fca5a5;
+    }
+
+    .timeline-timer-bar {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+
+    .timeline-timer-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10d894, #38bdf8);
+      transition: width 0.08s linear;
+    }
+
+    .timeline-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: #02040c;
+      box-shadow: inset 0 0 60px rgba(16, 216, 148, 0.09), 0 0 36px rgba(168, 85, 247, 0.12);
+      margin-bottom: 8px;
+    }
+
+    .timeline-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .timeline-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .timeline-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .timeline-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .timeline-mini-btn {
+      padding: 8px 14px;
       border-radius: 8px;
-      padding: 7px 10px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .timeline-mini-btn:hover:not(:disabled) {
+      border-color: #10d894;
+      color: #6ee7b7;
+    }
+
+    .timeline-mini-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Buttons */
+    .action-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(16, 216, 148, 0.7);
+      background: linear-gradient(135deg, rgba(16, 216, 148, 0.24), rgba(56, 189, 248, 0.22));
+      color: #ecfdf5;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(16, 216, 148, 0.35);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e2e8f0;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .code-box {
+      background: #020806;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
       color: #a7f3d0;
+      margin: 0 0 12px;
+      overflow-x: auto;
+    }
+
+    .focus-box {
+      background: rgba(4, 12, 8, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .status-strip {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .status-strip.success {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.65);
+      color: #6ee7b7;
     }
   </style>
 </head>
+
 <body>
-  <canvas id="gameCanvas"></canvas>
-  <div id="whiteFlash"></div>
+  <div class="viewport">
+    <div class="stage cinema-bars" id="stage">
+      <canvas id="battleCanvas" width="1280" height="720"></canvas>
 
-  <!-- Minimal Top HUD -->
-  <div class="hud-top">
-    <div class="hud-pill">
-      <span id="hudSceneBadge" style="color:#10d894;">SCENE 1 / 12 · INCURSION ZONE</span>
-      <span id="hudAnchorsText" style="color:#facc15; display:none;">ANCHORS: 3 LEFT</span>
-    </div>
-    <div class="hud-pill timer-pill" id="hudTimer">60.0s</div>
-    <div style="display:flex; gap:8px;">
-      <button type="button" class="hud-btn" id="btnAudioToggle">🔊 AUDIO: ON</button>
-      <a class="hud-btn" href="../index.html">← MISSION MAP</a>
-    </div>
-  </div>
+      <div class="letterbox top"></div>
+      <div class="letterbox bottom"></div>
 
-  <!-- Platformer Controls Hint (Scene 3 only) -->
-  <div class="controls-hint" id="controlsHint">
-    <span><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> Move</span>
-    <span><kbd>W</kbd>/<kbd>Space</kbd> Jump &amp; Double-Jump</span>
-    <span><kbd>J</kbd> / <kbd>E</kbd> / <kbd>Click</kbd> Strike Anchor</span>
-    <span><kbd>1</kbd>–<kbd>7</kbd> Switch Hero</span>
-  </div>
+      <!-- Top HUD -->
+      <div class="hud-bar">
+        <div class="hud-pill">
+          <span class="hud-dot" id="hudDot"></span>
+          <span id="hudActLabel">ACT 1 / 6 · OPENING BATTLE</span>
+        </div>
+        <div class="hud-pill">
+          <div class="meter-wrap">
+            <span>DOOM CONTROL</span>
+            <div class="meter-track">
+              <div class="meter-fill" id="doomMeter"></div>
+            </div>
+            <span id="doomPct">100%</span>
+          </div>
+        </div>
+        <div class="hud-pill">
+          <span id="timelineCountLabel">TIMELINES: 0 / 2 RESTORED</span>
+        </div>
+      </div>
 
-  <!-- Movie-Style Bottom Subtitle Bar -->
-  <div class="subtitle-bar" id="subtitleBar">
-    <div>
-      <div class="sub-speaker" id="subSpeaker">NARRATOR</div>
-      <div class="sub-text" id="subText"></div>
-    </div>
-    <div class="sub-actions">
-      <button type="button" class="btn-gold" id="btnSubNext">CONTINUE →</button>
-    </div>
-  </div>
+      <div class="beat-banner" id="beatBanner">HEROES RALLY ON THE LEFT · DOCTOR DOOM COMMANDS THE MATRIX</div>
 
-  <!-- Timeout Retry Overlay -->
-  <div class="center-overlay" id="timeoutOverlay">
-    <div class="victory-box" style="border-color: rgba(239,68,68,0.7); max-width:520px;">
-      <h1 style="-webkit-text-fill-color:#f87171;">INCURSION CRITICAL!</h1>
-      <p style="color:#fecaca; margin:10px 0 18px;">Time ran out before all three dimensional anchors were destroyed. Jump across the platforms and strike each anchor when its GOLD weak point opens!</p>
-      <button type="button" class="btn-gold" id="btnRetryChallenge">↺ RETRY 60-SECOND PLATFORMER</button>
-    </div>
-  </div>
+      <!-- CHECKPOINT 1: THE FIRST TIMELINE (EASY) -->
+      <div class="modal-backdrop timeline-fullscreen-backdrop" id="checkpoint1Overlay">
+        <div class="modal-card timeline-modal-card">
+          <div class="timeline-header">
+            <div>
+              <div class="modal-eyebrow">CHECKPOINT 1 // THE SACRED ASTRAL MAZE</div>
+              <h2 class="modal-title" style="margin-bottom:2px; font-size:21px;">TRACE THE SACRED TIMELINE (A &rarr; B)
+              </h2>
+              <p class="modal-desc" style="margin-bottom:0; font-size:12.5px;">
+                Heroes are holding Doom back! Memorize the glowing <strong>Emerald Sacred Timeline</strong> for
+                <strong>5.5 seconds</strong>, then trace from <strong>A (Earth-616)</strong> to
+                <strong>B (Yggdrasil)</strong>. Avoid alternate branches and <strong>&infin; Infinite Void</strong>
+                paths (+2.5s penalty).
+              </p>
+            </div>
+            <div class="timeline-phase-pill" id="cp1PhasePill">MEMORIZE · 5.5s</div>
+          </div>
 
-  <!-- Final Victory Overlay (Scene 12) -->
-  <div class="center-overlay" id="victoryOverlay">
-    <div class="victory-box">
-      <h1>THE INCURSION HAS BEEN STOPPED</h1>
-      <p style="font-size:20px; font-weight:900; color:#10d894; letter-spacing:0.06em;">THE MULTIVERSE IS SAVED — VICTORY!</p>
-      <p style="font-size:15px; font-weight:800; color:#fde68a; margin:6px 0 4px;">ONE TEAM. ONE DESTINY.</p>
-      <p style="color:#d1fae5; font-size:14px;">Different heroes. Different powers. One united force. <strong>THE END</strong></p>
-      <div class="roster-grid" id="heroRoster"></div>
-      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-        <a class="hud-btn" style="padding:11px 18px; font-size:13px;" href="../index.html">RETURN TO MISSION MAP →</a>
-        <button type="button" class="btn-gold" id="btnReplayAdventure">↺ REPLAY FROM MISSION 01</button>
+          <div class="timeline-telemetry">
+            <span id="cp1ProgressText">NODES: 0 / 7</span>
+            <div class="timeline-timer-bar">
+              <div class="timeline-timer-fill" id="cp1TimerFill"></div>
+            </div>
+            <span id="cp1PenaltyText" style="color:#fbbf24;">PENALTY: +0.0s</span>
+          </div>
+
+          <div class="timeline-canvas-wrap">
+            <canvas class="timeline-canvas" id="cp1Canvas" width="1600" height="820"></canvas>
+          </div>
+
+          <div class="timeline-footer">
+            <div class="timeline-legend">
+              <span><i class="legend-dot" style="background:#10d894;box-shadow:0 0 8px #10d894;"></i>Sacred Route</span>
+              <span><i class="legend-dot" style="background:#a855f7;box-shadow:0 0 8px #a855f7;"></i>Alternate
+                Branch</span>
+              <span><i class="legend-dot" style="background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></i>Astral Split</span>
+              <span><i class="legend-dot" style="background:#f472b6;box-shadow:0 0 8px #f472b6;"></i>&infin; Infinite
+                Path</span>
+              <span><i class="legend-dot" style="background:#ef4444;box-shadow:0 0 8px #ef4444;"></i>Corrupted
+                (-2.5s)</span>
+            </div>
+            <div class="timeline-actions">
+              <button type="button" class="timeline-mini-btn" id="cp1RescanBtn" disabled>RE-SCAN ROUTE (+3s)</button>
+              <button type="button" class="timeline-mini-btn" id="cp1ReadyBtn">TRACE NOW &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUG WINDOW: DOOMSDAY CONTROL MATRIX OVERRIDE (JS BUG) -->
+      <div class="modal-backdrop" id="doomBugOverlay">
+        <div class="modal-card" style="border-color: rgba(16, 185, 129, 0.65);">
+          <div class="modal-eyebrow" style="color: #34d399;">SYSTEM BREACH // FINAL JS MATRIX LOCK</div>
+          <h2 class="modal-title" style="color: #fbbf24;">DOOMSDAY CORE SCRIPT LOCKED</h2>
+          <p class="modal-desc">
+            Doctor Doom absorbed multiverse energy and attained higher power! His JavaScript failsafe
+            (<code>DOOM_CORE.locked = true</code>) is shielding his ascended form.
+          </p>
+          <pre class="code-box">window.DOOM_CORE = { locked: true };</pre>
+          <div class="focus-box">
+            <div style="color: #fbbf24; font-weight: 800; margin-bottom: 4px;">💡 FOCUS AREA:</div>
+            Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Console</strong> (or <strong>Sources</strong>
+            <code>doom/index.html</code>), and set <code>DOOM_CORE.locked = false</code> to strip Doom's ascended
+            failsafe.
+          </div>
+          <div class="status-strip" id="doomBugStatus">⚡ Awaiting JS Core Lock fix (DOOM_CORE.locked = false)...</div>
+          <button type="button" class="action-btn" id="doomAutoFixBtn"
+            onclick="if(window.DOOM_CORE)window.DOOM_CORE.locked=false">⚡ AUTO-FIX (TESTING)</button>
+        </div>
+      </div>
+
+      <!-- CHECKPOINT 2: THE FRACTURED TIMELINE (ADVANCED) -->
+      <div class="modal-backdrop timeline-fullscreen-backdrop" id="checkpoint2Overlay">
+        <div class="modal-card timeline-modal-card" style="border-color: rgba(56, 189, 248, 0.65);">
+          <div class="timeline-header">
+            <div>
+              <div class="modal-eyebrow" style="color: #38bdf8;">CHECKPOINT 2 // THE FRACTURED MULTIVERSE LOOM
+                (ADVANCED)</div>
+              <h2 class="modal-title" style="margin-bottom:2px; font-size:21px;">NAVIGATE THE INFINITE LOOM (A &rarr; B)
+              </h2>
+              <p class="modal-desc" style="margin-bottom:0; font-size:12.5px;">
+                Doom shattered the Temporal Loom! Memorize the <strong>7.5-second</strong> Emerald Sacred Route across
+                fractured realities, then trace from <strong>A</strong> to <strong>B</strong> without drifting into
+                <strong>&infin; Infinite Branches</strong>.
+              </p>
+            </div>
+            <div class="timeline-phase-pill" id="cp2PhasePill">MEMORIZE · 7.5s</div>
+          </div>
+
+          <div class="timeline-telemetry">
+            <span id="cp2ProgressText">NODES: 0 / 10</span>
+            <div class="timeline-timer-bar">
+              <div class="timeline-timer-fill" id="cp2TimerFill"></div>
+            </div>
+            <span id="cp2PenaltyText" style="color:#fbbf24;">PENALTY: +0.0s</span>
+          </div>
+
+          <div class="timeline-canvas-wrap">
+            <canvas class="timeline-canvas" id="cp2Canvas" width="1600" height="820"></canvas>
+          </div>
+
+          <div class="timeline-footer">
+            <div class="timeline-legend">
+              <span><i class="legend-dot" style="background:#10d894;box-shadow:0 0 8px #10d894;"></i>Sacred Route</span>
+              <span><i class="legend-dot" style="background:#a855f7;box-shadow:0 0 8px #a855f7;"></i>Alternate
+                Branch</span>
+              <span><i class="legend-dot" style="background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></i>Astral Split</span>
+              <span><i class="legend-dot" style="background:#f472b6;box-shadow:0 0 8px #f472b6;"></i>&infin; Infinite
+                Path</span>
+              <span><i class="legend-dot" style="background:#ef4444;box-shadow:0 0 8px #ef4444;"></i>Corrupted
+                (-2.5s)</span>
+            </div>
+            <div class="timeline-actions">
+              <button type="button" class="timeline-mini-btn" id="cp2RescanBtn" disabled>RE-SCAN ROUTE (+3s)</button>
+              <button type="button" class="timeline-mini-btn" id="cp2ReadyBtn">TRACE NOW &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VICTORY: MULTIVERSE RESTORED -->
+      <div class="modal-backdrop" id="victoryOverlay">
+        <div class="modal-card" style="text-align: center; border-color: rgba(16, 216, 148, 0.75);">
+          <div class="modal-eyebrow" style="color: #34d399;">MISSION 10 COMPLETE // ALL TIMELINES WHOLE</div>
+          <h2 class="modal-title" style="font-size: 34px; color: #6ee7b7;">MULTIVERSE RESTORED</h2>
+          <p class="modal-desc" style="margin-bottom: 18px;">
+            The combined might of the heroes shattered Doctor Doom's Control Matrix! All damaged timelines are restored
+            and the multiverse is saved.
+          </p>
+          <div class="btn-row">
+            <button type="button" class="action-btn" id="replayBtn" style="flex: 1;">PLAY AGAIN ↻</button>
+            <a href="../index.html" class="btn-secondary" style="display: grid; place-items: center;">RETURN TO HUB
+              →</a>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <script src="../shared/scripts.js"></script>
   <script>
     (() => {
       'use strict';
 
-      // =========================================================================
-      // PROCEDURAL WEB AUDIO ENGINE
-      // =========================================================================
-      let audioOn = true;
-      let audioCtx = null;
-      function getAudio() {
-        if (!audioOn) return null;
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) audioCtx = new AC();
+      const canvas = document.getElementById('battleCanvas');
+      const ctx = canvas.getContext('2d');
+      const stage = document.getElementById('stage');
+      const hudActLabel = document.getElementById('hudActLabel');
+      const hudDot = document.getElementById('hudDot');
+      const doomMeter = document.getElementById('doomMeter');
+      const doomPct = document.getElementById('doomPct');
+      const timelineCountLabel = document.getElementById('timelineCountLabel');
+      const beatBanner = document.getElementById('beatBanner');
+      const cp1Overlay = document.getElementById('checkpoint1Overlay');
+      const doomBugOverlay = document.getElementById('doomBugOverlay');
+      const cp2Overlay = document.getElementById('checkpoint2Overlay');
+      const victoryOverlay = document.getElementById('victoryOverlay');
+      const doomBugStatus = document.getElementById('doomBugStatus');
+      const replayBtn = document.getElementById('replayBtn');
+
+      // Preserved Mission 10 JS Bug global
+      window.DOOM_CORE = { locked: true };
+      window.overrideDoomsday = (key) => {
+        if (key === 'LATVERIA_OVERRIDE' || key === false) {
+          window.DOOM_CORE.locked = false;
+          return 'DOOMSDAY CORE NEUTRALIZED';
         }
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-        return audioCtx;
-      }
-      function sfx(freq, dur = 0.16, type = 'sine', vol = 0.08, endFreq = null) {
-        const ctx = getAudio();
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + dur);
-        gain.gain.setValueAtTime(vol, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + dur);
-      }
-      function sfxJump() { sfx(240, 0.14, 'triangle', 0.07, 480); }
-      function sfxSlash() { sfx(520, 0.10, 'sawtooth', 0.06, 180); }
-      function sfxHit() { sfx(180, 0.20, 'square', 0.10, 65); sfx(620, 0.16, 'sine', 0.07); }
-      function sfxBoom() { sfx(75, 0.65, 'sawtooth', 0.15, 32); }
-      function sfxVictory() { [261.6, 329.6, 392.0, 523.2].forEach((f, i) => setTimeout(() => sfx(f, 0.8, 'triangle', 0.07), i * 85)); }
+        return 'ACCESS DENIED';
+      };
 
-      document.getElementById('btnAudioToggle').addEventListener('click', (e) => {
-        audioOn = !audioOn;
-        e.target.textContent = audioOn ? '🔊 AUDIO: ON' : '🔇 AUDIO: OFF';
-      });
-
-      // =========================================================================
-      // LOAD ASSETS
-      // =========================================================================
+      // Load Battlefield & Character Sprites
       function loadImg(src) {
         const img = new Image();
         img.src = src;
         return img;
       }
-      const IMG = {
-        citadelBg: loadImg('assets/showdown-citadel-bg.jpg'),
-        nexusBg: loadImg('assets/nexus-sanctuary-bg.jpg'),
-        doom: loadImg('assets/doctor-doom-standing.png'),
-        cap: loadImg('assets/avengers-cap.png'),
-        shangchi: loadImg('assets/avengers-shangchi.png'),
-        antman: loadImg('assets/avengers-antman.png'),
-        spiderman: loadImg('../shared/assets/bg_spiderman.jpg'),
-        widow: loadImg('../shared/assets/bg_widow.jpg'),
-        strange: loadImg('../shared/assets/bg_strange.jpg'),
-        hulk: loadImg('../shared/assets/bg_hulk.jpg')
+
+      const bgImg = loadImg('assets/showdown-citadel-bg.jpg');
+      const timelineAuroraImg = loadImg('assets/timeline-aurora-bg.jpg');
+      const doomImg = loadImg('assets/doctor-doom-standing.png');
+
+      const HERO_ROSTER = [
+        // Back row grounded on stone bridge (8 heroes from the other 9 games, excluding Black Widow)
+        { name: 'Ant-Man', src: 'assets/hero-antman-side.png', x: 95, y: 446, scale: 0.24, color: '#f43f5e', grounded: true },
+        { name: 'Loki', src: 'assets/hero-loki-side.png', x: 185, y: 446, scale: 0.18, color: '#10d894', grounded: true },
+        { name: 'Doctor Strange', src: 'assets/hero-strange-side.png', x: 285, y: 448, scale: 0.185, flipX: true, color: '#f59e0b', grounded: true },
+        { name: 'Thor', src: 'assets/avengers-thor.png', x: 388, y: 450, scale: 0.20, color: '#38bdf8', grounded: true },
+        // Front row grounded vanguard
+        { name: 'Hulk', src: 'assets/hero-hulk-side.png', x: 132, y: 526, scale: 0.68, color: '#22c55e', grounded: true },
+        { name: 'Shang-Chi', src: 'assets/hero-shangchi-side.png', x: 238, y: 528, scale: 0.21, color: '#fbbf24', grounded: true },
+        { name: 'Captain America', src: 'assets/avengers-cap.png', x: 338, y: 530, scale: 0.195, color: '#60a5fa', grounded: true },
+        { name: 'Spider-Man', src: 'assets/hero-spiderman-side.png', x: 430, y: 544, scale: 0.52, color: '#ef4444', grounded: true }
+      ].map((h, i) => ({ ...h, img: loadImg(h.src), phase: i * 0.9, offX: 0, offY: 0, scaleMult: 1, rot: 0 }));
+
+      // Audio cues disabled (silent cinematic mode)
+      function sfx() { }
+
+      // Game & Sequence State
+      const ACTS = {
+        OPENING: 'OPENING',
+        CLASH_1: 'CLASH_1',
+        CHECKPOINT_1: 'CHECKPOINT_1',
+        CLASH_2: 'CLASH_2',
+        BUG_LOCK: 'BUG_LOCK',
+        POST_BUG_SURGE: 'POST_BUG_SURGE',
+        CHECKPOINT_2: 'CHECKPOINT_2',
+        FINAL_CONFRONTATION: 'FINAL_CONFRONTATION',
+        VICTORY: 'VICTORY'
       };
 
-      const HERO_DEFS = [
-        { id: 'spiderman', name: 'Spider-Man', color: '#ef4444', accent: '#38bdf8', imgKey: 'spiderman', isCutout: false },
-        { id: 'shangchi', name: 'Shang-Chi', color: '#facc15', accent: '#f97316', imgKey: 'shangchi', isCutout: true },
-        { id: 'cap', name: 'Captain America', color: '#38bdf8', accent: '#ef4444', imgKey: 'cap', isCutout: true },
-        { id: 'widow', name: 'Black Widow', color: '#f87171', accent: '#e2e8f0', imgKey: 'widow', isCutout: false },
-        { id: 'antman', name: 'Ant-Man', color: '#22d3ee', accent: '#ef4444', imgKey: 'antman', isCutout: true },
-        { id: 'strange', name: 'Doctor Strange', color: '#a855f7', accent: '#facc15', imgKey: 'strange', isCutout: false },
-        { id: 'hulk', name: 'Hulk', color: '#22c55e', accent: '#84cc16', imgKey: 'hulk', isCutout: false }
-      ];
-
-      // =========================================================================
-      // CANVAS & WORLD SPACE (Virtual 1280x720 Viewport, 2400px Wide Arena)
-      // =========================================================================
-      const canvas = document.getElementById('gameCanvas');
-      const ctx = canvas.getContext('2d');
-      const VW = 1280, VH = 720, WORLD_W = 2400, GROUND_Y = 615;
-
-      function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      // Platforms & Jump Pads
-      const PLATFORMS = [
-        { x: 0, y: GROUND_Y, w: WORLD_W, h: 120, isGround: true },
-        { x: 280, y: 470, w: 300, h: 24, label: 'WEST CONDUIT DECK' },
-        { x: 730, y: 380, w: 250, h: 24, label: 'SKYBRIDGE' },
-        { x: 1090, y: 270, w: 320, h: 24, label: 'NEXUS SPIRE' },
-        { x: 1550, y: 420, w: 320, h: 24, label: 'RIFT PLATFORM' },
-        { x: 1940, y: 525, w: 420, h: 28, label: 'DOOM CITADEL DAIS' }
-      ];
-      const JUMP_PADS = [
-        { x: 650, y: GROUND_Y - 12, w: 56, h: 12, boost: -860 },
-        { x: 1470, y: GROUND_Y - 12, w: 56, h: 12, boost: -880 }
-      ];
-
-      // 3 Physical Dimensional Anchors on the Platforms
-      let anchors = [];
-      function resetAnchors() {
-        anchors = [
-          { id: 0, name: 'Anchor I', x: 430, y: 470 - 54, maxHp: 2, hp: 2, unlocked: true, vulnerable: true, angle: 0, speed: 1.9, hitFlash: 0 },
-          { id: 1, name: 'Anchor II', x: 1250, y: 270 - 54, maxHp: 2, hp: 2, unlocked: false, vulnerable: false, angle: 1.2, speed: 2.6, hitFlash: 0 },
-          { id: 2, name: 'Anchor III', x: 1710, y: 420 - 54, maxHp: 3, hp: 3, unlocked: false, vulnerable: false, angle: 2.5, speed: 3.5, hitFlash: 0 }
-        ];
-      }
-      resetAnchors();
-
-      // Player State
-      const player = {
-        x: 160, y: GROUND_Y - 64, vx: 0, vy: 0, w: 46, h: 64,
-        facing: 1, onGround: false, jumpsLeft: 2,
-        heroIdx: 0, attackTimer: 0, invulnTimer: 0
+      const state = {
+        act: ACTS.OPENING,
+        actTimer: 0,
+        doomControl: 100,
+        timelinesRestored: 0,
+        camX: 0,
+        camY: 0,
+        camScale: 1.0,
+        targetCamX: 0,
+        targetCamY: 0,
+        targetCamScale: 1.0,
+        shake: 0,
+        doomYOffset: 0,
+        doomKnockback: 0,
+        doomAlpha: 1,
+        doomPowerTier: 1, // 1 = normal, 2 = ascended pre-bug surge
+        checkpointOpened: false,
+        matrixStability: 1.0,
+        restraintMode: 'NONE', // NONE | CHAINS | DOME
+        clashMidX: 640,
+        beams: [],
+        particles: [],
+        shockwaves: [],
+        bolts: [],
+        timelines: []
       };
 
-      // Hazards & Particles
-      const bolts = [];
-      const particles = [];
-      let shakeTime = 0;
-      let hazardCooldown = 2.2;
-
-      function spawnParticles(x, y, color, count = 18, speed = 260) {
+      // Particle / VFX Helpers
+      function spawnParticles(x, y, color, count = 20, speed = 240) {
         for (let i = 0; i < count; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const sp = 50 + Math.random() * speed;
-          particles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 2.5 + Math.random() * 4, color, life: 0.45 + Math.random() * 0.35, maxLife: 0.8 });
+          const a = Math.random() * Math.PI * 2;
+          const s = (0.25 + Math.random() * 0.75) * speed;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            r: 2 + Math.random() * 3.5,
+            life: 0,
+            maxLife: 0.45 + Math.random() * 0.55,
+            color
+          });
         }
       }
 
-      // =========================================================================
-      // STORYLINE / SCENE STATE MACHINE (SCENES 1 TO 12)
-      // =========================================================================
-      let currentScene = 1; // 1..12
-      let subStep = 0;
-      let timeLeft = 60.0;
-      let bugSolved = false;
-      let camX = 0;
-      let camZoom = 1;
-      let universeSeparation = 0; // 0 colliding, 1 separated
-      let doomDefeated = false;
-      let doomShieldOn = true;
-      let whiteFlashAlpha = 0;
-      let blastProgress = 0;
-
-      // In-world Hero Actor Positions for Scenes 5–12
-      const arenaHeroes = HERO_DEFS.map((h, i) => ({
-        ...h,
-        x: -200,
-        y: GROUND_Y - 76,
-        targetX: 1120 + i * 98,
-        scale: 1,
-        visible: false,
-        attacking: false
-      }));
-
-      const hudBadge = document.getElementById('hudSceneBadge');
-      const hudAnchors = document.getElementById('hudAnchorsText');
-      const hudTimer = document.getElementById('hudTimer');
-      const controlsHint = document.getElementById('controlsHint');
-      const subtitleBar = document.getElementById('subtitleBar');
-      const subSpeaker = document.getElementById('subSpeaker');
-      const subText = document.getElementById('subText');
-      const btnSubNext = document.getElementById('btnSubNext');
-
-      const SCENE1_LINES = [
-        { s: 'NARRATOR', t: 'Everything has led to this moment. Across different worlds, through impossible challenges and dangerous missions, our heroes have uncovered the truth.' },
-        { s: 'NARRATOR', t: 'Doctor Doom has activated his ultimate weapon. Two universes are being pulled towards one another, and the entire multiverse is approaching destruction.' },
-        { s: 'NARRATOR', t: 'This is the Incursion. And if it is not stopped now, everything will be lost. The final mission begins.' }
-      ];
-      const SCENE2_LINES = [
-        { s: 'NARRATOR', t: "Doom's three dimensional anchors across these platforms are holding the two universes together. As long as even one remains active, the Incursion will continue." },
-        { s: 'NARRATOR', t: 'Jump across the platforms, wait for each rotating shield to expose its GOLD weak point, and strike all three anchors in 60 seconds!' }
-      ];
-      const SCENE4_LINES = [
-        { s: 'DOCTOR DOOM', t: '"Impossible! You have destroyed my anchors, but you have not destroyed me! I am Doctor Doom! I will not surrender the power that was meant to be mine!"' },
-        { s: 'NARRATOR', t: 'The Incursion has been stopped and reality is stabilizing. But Doctor Doom still possesses tremendous power. The final confrontation is about to begin.' }
-      ];
-      const SCENE5_ARRIVALS = [
-        { s: 'SPIDER-MAN', t: '"Okay, Doom. You\'ve officially made this personal."' },
-        { s: 'SHANG-CHI', t: '"You wanted the power to control everything. Now you\'ll face the power of everyone standing together."' },
-        { s: 'CAPTAIN AMERICA', t: '"Whatever happens next, we face it together."' },
-        { s: 'BLACK WIDOW', t: '"His armor is still powered. But I found something we can use."' },
-        { s: 'ANT-MAN', t: '"Well, this is definitely bigger than our usual problems. Good thing I\'ve got a few tricks left."' },
-        { s: 'DOCTOR STRANGE', t: '"The Incursion is over. But Doom\'s power remains. We end this together."' },
-        { s: 'HULK', t: '"HULK READY!"' }
-      ];
-      const SCENE6_LINES = [
-        { s: 'DOCTOR DOOM', t: '"You still don\'t understand! I was going to bring order to every universe! You may have stopped the Incursion, but you will never take my destiny away!"' },
-        { s: 'NARRATOR', t: 'Doctor Doom refuses to surrender. Fighting him individually will not be enough — the heroes must combine every ability they mastered!' }
-      ];
-      const SCENE7_ATTACKS = [
-        { s: 'SPIDER-MAN (ATTACK 1)', t: '"Let\'s see how you handle someone you can\'t catch!" — Spider-Man swings around Doom and binds his arms with web lines!' },
-        { s: 'SHANG-CHI (ATTACK 2)', t: '"Your power ends here!" — Shang-Chi launches the Ten Rings, cracking Doom\'s green energy shield!' },
-        { s: 'CAPTAIN AMERICA (ATTACK 3)', t: '"Nobody gets through!" — Cap leaps forward and deflects Doom\'s massive counter-blast away from the team!' },
-        { s: 'BLACK WIDOW (ATTACK 4)', t: '"I\'ve found it! His power source is exposed. That\'s our target!" — Widow marks the glowing weak point on Doom\'s armor!' },
-        { s: 'ANT-MAN (ATTACK 5)', t: '"Found your little problem, Doom!" — Ant-Man shrinks inside Doom\'s damaged armor and disables the power stabilizer!' },
-        { s: 'DOCTOR STRANGE (ATTACK 6)', t: '"Your time is up, Doom!" — Strange conjures a giant Time Mandala, freezing Doom in place!' },
-        { s: 'HULK (ATTACK 7)', t: '"HULK SMASH!" — Hulk leaps across the arena and shatters Doom\'s remaining armor protection!' }
-      ];
-      const SCENE8_LINES = [
-        { s: 'DOCTOR DOOM', t: '"NO! THIS IS IMPOSSIBLE! I AM DOCTOR DOOM!"' },
-        { s: 'NARRATOR', t: 'Seven heroes. Seven different strengths. One unstoppable force. HULK: "NOW!" — ALL HEROES: "TOGETHER!"' }
-      ];
-      const SCENE9_LINES = [
-        { s: 'DOCTOR DOOM', t: '"How... could I have been defeated...?"' },
-        { s: 'NARRATOR', t: 'Doctor Doom has finally fallen. Not because one hero was stronger than him, but because seven heroes stood together.' }
-      ];
-      const SCENE10_LINES = [
-        { s: 'NARRATOR', t: 'The impossible has been achieved. The Incursion has ended. Two universes have been saved, and the worlds are safe once again.' }
-      ];
-      const SCENE11_LINES = [
-        { s: 'NARRATOR', t: 'They came from different places and mastered different abilities. When the multiverse depended on them, they stood together — and saved everything.' }
-      ];
-
-      function setSubtitle(speaker, text, btnLabel = 'CONTINUE →') {
-        subtitleBar.classList.remove('is-hidden');
-        subSpeaker.textContent = speaker;
-        subText.textContent = text;
-        btnSubNext.textContent = btnLabel;
+      function spawnShockwave(x, y, color, maxR = 320, speed = 460) {
+        state.shockwaves.push({ x, y, r: 12, maxR, speed, color });
       }
 
-      function enterScene(n) {
-        currentScene = n;
-        subStep = 0;
-        controlsHint.style.display = n === 3 ? 'flex' : 'none';
-        hudTimer.style.display = n === 3 ? 'flex' : 'none';
-        hudAnchors.style.display = n === 3 ? 'inline' : 'none';
-
-        if (n === 1) {
-          hudBadge.textContent = 'SCENE 1 / 12 · ENTERING THE INCURSION ZONE';
-          setSubtitle(SCENE1_LINES[0].s, SCENE1_LINES[0].t);
-        } else if (n === 2) {
-          hudBadge.textContent = 'SCENE 2 / 12 · THE DIMENSIONAL ANCHORS';
-          setSubtitle(SCENE2_LINES[0].s, SCENE2_LINES[0].t);
-        } else if (n === 3) {
-          hudBadge.textContent = 'SCENE 3 / 12 · 60-SECOND PLATFORMER';
-          subtitleBar.classList.add('is-hidden');
-          timeLeft = 60.0;
-          bugSolved = false;
-          player.x = 160; player.y = GROUND_Y - player.h; player.vx = 0; player.vy = 0;
-          bolts.length = 0;
-          resetAnchors();
-        } else if (n === 4) {
-          hudBadge.textContent = 'SCENE 4 / 12 · THE MOMENT OF RELIEF';
-          setSubtitle(SCENE4_LINES[0].s, SCENE4_LINES[0].t);
-        } else if (n === 5) {
-          hudBadge.textContent = 'SCENE 5 / 12 · ALL HEROES REUNITE';
-          arenaHeroes.forEach((h) => { h.visible = false; h.x = -120; h.scale = 1; h.attacking = false; });
-          revealHeroArrival(0);
-        } else if (n === 6) {
-          hudBadge.textContent = 'SCENE 6 / 12 · DOOM\'S LAST STAND';
-          doomShieldOn = true;
-          sfxBoom();
-          setSubtitle(SCENE6_LINES[0].s, SCENE6_LINES[0].t);
-        } else if (n === 7) {
-          hudBadge.textContent = 'SCENE 7 / 12 · COORDINATED TEAM ATTACK';
-          triggerHeroAttack(0);
-        } else if (n === 8) {
-          hudBadge.textContent = 'SCENE 8 / 12 · ALL POWERS UNITE';
-          blastProgress = 0;
-          setSubtitle(SCENE8_LINES[0].s, SCENE8_LINES[0].t);
-        } else if (n === 9) {
-          hudBadge.textContent = 'SCENE 9 / 12 · THE FALL OF DOCTOR DOOM';
-          doomDefeated = true;
-          doomShieldOn = false;
-          setSubtitle(SCENE9_LINES[0].s, SCENE9_LINES[0].t);
-        } else if (n === 10) {
-          hudBadge.textContent = 'SCENE 10 / 12 · THE MULTIVERSE IS RESTORED';
-          setSubtitle(SCENE10_LINES[0].s, SCENE10_LINES[0].t);
-        } else if (n === 11) {
-          hudBadge.textContent = 'SCENE 11 / 12 · ONE UNITED FORCE';
-          sfxVictory();
-          setSubtitle(SCENE11_LINES[0].s, SCENE11_LINES[0].t, 'FINAL VICTORY →');
-        } else if (n === 12) {
-          hudBadge.textContent = 'SCENE 12 / 12 · VICTORY';
-          subtitleBar.classList.add('is-hidden');
-          const rosterEl = document.getElementById('heroRoster');
-          const missions = window.MULTIVERSE_PROGRESSION ? window.MULTIVERSE_PROGRESSION.MISSIONS : [];
-          rosterEl.innerHTML = missions.map((m) => `<div class="roster-pill">✓ ${m.number}. ${m.hero}</div>`).join('');
-          document.getElementById('victoryOverlay').classList.add('is-open');
+      function spawnBolt(x1, y1, x2, y2, color, width = 3) {
+        const pts = [{ x: x1, y: y1 }];
+        const segs = 8;
+        for (let i = 1; i < segs; i++) {
+          const t = i / segs;
+          pts.push({
+            x: x1 + (x2 - x1) * t + (Math.random() - 0.5) * 28,
+            y: y1 + (y2 - y1) * t + (Math.random() - 0.5) * 34
+          });
         }
+        pts.push({ x: x2, y: y2 });
+        state.bolts.push({ pts, color, width, life: 0, maxLife: 0.22 });
       }
 
-      function revealHeroArrival(idx) {
-        const h = arenaHeroes[idx];
-        h.visible = true;
-        h.x = idx === 0 ? h.targetX : 820;
-        h.y = idx === 0 ? 40 : idx === 6 ? 80 : GROUND_Y - 76;
-        if (idx === 4) h.scale = 0.15;
-        sfx(320 + idx * 45, 0.22, 'triangle', 0.08);
-        spawnParticles(h.targetX, GROUND_Y - 50, h.color, 22, 220);
-        setSubtitle(SCENE5_ARRIVALS[idx].s, SCENE5_ARRIVALS[idx].t, idx === 6 ? 'FACE DOCTOR DOOM →' : 'NEXT HERO →');
+      function setHUD(actLabel, dotColor, controlPct, timelines) {
+        hudActLabel.textContent = actLabel;
+        hudDot.style.background = dotColor;
+        hudDot.style.boxShadow = `0 0 10px ${dotColor}`;
+        state.doomControl = controlPct;
+        doomMeter.style.width = `${controlPct}%`;
+        doomMeter.style.background = controlPct > 60
+          ? 'linear-gradient(90deg, #10d894, #6ee7b7)'
+          : controlPct > 25
+            ? 'linear-gradient(90deg, #fbbf24, #f59e0b)'
+            : 'linear-gradient(90deg, #ef4444, #f87171)';
+        doomPct.textContent = `${controlPct}%`;
+        state.timelinesRestored = timelines;
+        timelineCountLabel.textContent = `TIMELINES: ${timelines} / 2 RESTORED`;
       }
 
-      function triggerHeroAttack(idx) {
-        arenaHeroes.forEach((h, i) => { h.attacking = (i === idx); });
-        const h = arenaHeroes[idx];
-        sfxHit();
-        shakeTime = 0.25;
-        spawnParticles(2060, GROUND_Y - 120, h.color, 34, 340);
-        if (idx === 1) doomShieldOn = false;
-        setSubtitle(SCENE7_ATTACKS[idx].s, SCENE7_ATTACKS[idx].t, idx === 6 ? 'ALL POWERS UNITE →' : 'NEXT ATTACK →');
-      }
+      // =========================================================================
+      // MARVEL MULTIVERSE TIMELINE MEMORY-TRACE ENGINE (Checkpoints 1 & 2)
+      // =========================================================================
+      const MAZE_W = 1600;
+      const MAZE_H = 820;
 
-      btnSubNext.addEventListener('click', () => {
-        if (currentScene === 1) {
-          subStep++;
-          if (subStep < SCENE1_LINES.length) setSubtitle(SCENE1_LINES[subStep].s, SCENE1_LINES[subStep].t, subStep === SCENE1_LINES.length - 1 ? 'SEE THE ANCHORS →' : 'CONTINUE →');
-          else enterScene(2);
-        } else if (currentScene === 2) {
-          subStep++;
-          if (subStep < SCENE2_LINES.length) setSubtitle(SCENE2_LINES[subStep].s, SCENE2_LINES[subStep].t, 'START 60s PLATFORMER →');
-          else enterScene(3);
-        } else if (currentScene === 4) {
-          subStep++;
-          if (subStep < SCENE4_LINES.length) setSubtitle(SCENE4_LINES[subStep].s, SCENE4_LINES[subStep].t, 'ASSEMBLE HEROES →');
-          else enterScene(5);
-        } else if (currentScene === 5) {
-          subStep++;
-          if (subStep < SCENE5_ARRIVALS.length) revealHeroArrival(subStep);
-          else enterScene(6);
-        } else if (currentScene === 6) {
-          subStep++;
-          if (subStep < SCENE6_LINES.length) setSubtitle(SCENE6_LINES[subStep].s, SCENE6_LINES[subStep].t, 'START TEAM ATTACK →');
-          else enterScene(7);
-        } else if (currentScene === 7) {
-          subStep++;
-          if (subStep < SCENE7_ATTACKS.length) triggerHeroAttack(subStep);
-          else enterScene(8);
-        } else if (currentScene === 8) {
-          subStep++;
-          if (subStep < SCENE8_LINES.length) {
-            setSubtitle(SCENE8_LINES[subStep].s, SCENE8_LINES[subStep].t, '💥 UNLEASH COMBINED BLAST →');
-          } else {
-            sfxBoom();
-            const flash = document.getElementById('whiteFlash');
-            flash.style.opacity = '1';
-            setTimeout(() => {
-              enterScene(9);
-              flash.style.opacity = '0';
-            }, 520);
+      const CP1_GRAPH = {
+        memorizeSec: 5.5,
+        nodes: {
+          A: { x: 85, y: 435, label: 'A', tag: 'EARTH-616' },
+          n1: { x: 315, y: 418, label: '1', tag: 'TVA GATE' },
+          u1: { x: 545, y: 235, label: '2', tag: 'ASGARD-928' },
+          d1: { x: 530, y: 595, label: '3', tag: 'QUANTUM RIFT' },
+          n2: { x: 785, y: 410, label: '4', tag: 'SACRED TRUNK' },
+          u2: { x: 1035, y: 215, label: '5', tag: 'KAMAR-TAJ' },
+          d2: { x: 1020, y: 585, label: '6', tag: 'MIRROR REALM' },
+          n3: { x: 1265, y: 395, label: '7', tag: 'TEMPORAL LOOM' },
+          u3: { x: 1345, y: 215, label: '8', tag: 'THE VOID' },
+          B: { x: 1515, y: 418, label: 'B', tag: 'YGGDRASIL' },
+          // Infinite fractal branches shooting past window edges
+          inf1: { x: 460, y: -260, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' },
+          inf2: { x: 640, y: 1080, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' },
+          inf3: { x: 960, y: -280, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' },
+          inf4: { x: 1290, y: 1080, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' },
+          inf5: { x: 1860, y: -120, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' }
+        },
+        correctPath: ['A', 'n1', 'u1', 'n2', 'd2', 'n3', 'u3', 'B'],
+        edges: [
+          { u: 'A', v: 'n1', cx1: 165, cy1: 432, cx2: 245, cy2: 424, alt: '#818cf8' },
+          { u: 'A', v: 'd1', cx1: 210, cy1: 455, cx2: 365, cy2: 575, alt: '#a78bfa' },
+          { u: 'n1', v: 'u1', cx1: 395, cy1: 395, cx2: 445, cy2: 270, alt: '#93c5fd' },
+          { u: 'n1', v: 'n2', cx1: 475, cy1: 415, cx2: 635, cy2: 405, alt: '#a78bfa' },
+          { u: 'n1', v: 'inf1', cx1: 375, cy1: 210, cx2: 415, cy2: -40, alt: '#c084fc', isInfinity: true },
+          { u: 'u1', v: 'n2', cx1: 645, cy1: 225, cx2: 710, cy2: 365, alt: '#93c5fd' },
+          { u: 'u1', v: 'inf3', cx1: 695, cy1: 135, cx2: 835, cy2: -70, alt: '#c084fc', isInfinity: true },
+          { u: 'd1', v: 'n2', cx1: 635, cy1: 585, cx2: 705, cy2: 455, alt: '#818cf8' },
+          { u: 'd1', v: 'inf2', cx1: 565, cy1: 755, cx2: 605, cy2: 920, alt: '#c084fc', isInfinity: true },
+          { u: 'n2', v: 'u2', cx1: 875, cy1: 375, cx2: 935, cy2: 240, alt: '#93c5fd' },
+          { u: 'n2', v: 'd2', cx1: 875, cy1: 445, cx2: 925, cy2: 565, alt: '#a78bfa' },
+          { u: 'u2', v: 'n3', cx1: 1125, cy1: 215, cx2: 1195, cy2: 345, alt: '#818cf8' },
+          { u: 'u2', v: 'u3', cx1: 1155, cy1: 185, cx2: 1245, cy2: 195, alt: '#93c5fd' },
+          { u: 'd2', v: 'n3', cx1: 1115, cy1: 585, cx2: 1185, cy2: 445, alt: '#a78bfa' },
+          { u: 'd2', v: 'inf4', cx1: 1125, cy1: 745, cx2: 1215, cy2: 920, alt: '#c084fc', isInfinity: true },
+          { u: 'n3', v: 'u3', cx1: 1295, cy1: 325, cx2: 1315, cy2: 265, alt: '#93c5fd' },
+          { u: 'n3', v: 'B', cx1: 1355, cy1: 405, cx2: 1435, cy2: 415, alt: '#818cf8' },
+          { u: 'u3', v: 'B', cx1: 1415, cy1: 245, cx2: 1465, cy2: 355, alt: '#93c5fd' },
+          { u: 'u3', v: 'inf5', cx1: 1515, cy1: 125, cx2: 1695, cy2: -10, alt: '#c084fc', isInfinity: true }
+        ]
+      };
+
+      const CP2_GRAPH = {
+        memorizeSec: 7.5,
+        nodes: {
+          A: { x: 80, y: 425, label: 'A', tag: 'EARTH-616' },
+          c1a: { x: 285, y: 235, label: '1', tag: 'TVA CITADEL' },
+          c1b: { x: 295, y: 420, label: '2', tag: 'BIFROST' },
+          c1c: { x: 285, y: 615, label: '3', tag: 'QUANTUM REALM' },
+          c2a: { x: 525, y: 185, label: '4', tag: 'ASGARD-928' },
+          c2b: { x: 540, y: 405, label: '5', tag: 'SACRED TRUNK' },
+          c2c: { x: 525, y: 635, label: '6', tag: 'XANDAR' },
+          c3a: { x: 785, y: 205, label: '7', tag: 'EARTH-838' },
+          c3b: { x: 780, y: 430, label: '8', tag: 'TEMPORAL LOOM' },
+          c3c: { x: 795, y: 645, label: '9', tag: 'NEXUS RIFT' },
+          c4a: { x: 1045, y: 185, label: '10', tag: 'KNOWHERE' },
+          c4b: { x: 1040, y: 395, label: '11', tag: 'KAMAR-TAJ' },
+          c4c: { x: 1055, y: 625, label: '12', tag: 'BATTLEWORLD' },
+          c5a: { x: 1295, y: 245, label: '13', tag: 'THE VOID' },
+          c5b: { x: 1295, y: 565, label: '14', tag: 'END OF TIME' },
+          B: { x: 1520, y: 418, label: 'B', tag: 'YGGDRASIL' },
+          // 7 Infinity Branches shooting past all window edges
+          inf_tl: { x: 245, y: -260, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' },
+          inf_bl: { x: 265, y: 1090, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' },
+          inf_t1: { x: 645, y: -290, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' },
+          inf_b1: { x: 745, y: 1120, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' },
+          inf_t2: { x: 1155, y: -270, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' },
+          inf_tr: { x: 1890, y: -110, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' },
+          inf_br: { x: 1880, y: 980, isInfinity: true, label: '∞', tag: 'INFINITE BRANCH' }
+        },
+        correctPath: ['A', 'c1c', 'c2b', 'c2a', 'c3a', 'c3b', 'c4c', 'c4b', 'c5a', 'c5b', 'B'],
+        edges: [
+          { u: 'A', v: 'c1a', cx1: 145, cy1: 385, cx2: 205, cy2: 275, alt: '#a78bfa' },
+          { u: 'A', v: 'c1b', cx1: 165, cy1: 422, cx2: 225, cy2: 422, alt: '#93c5fd' },
+          { u: 'A', v: 'c1c', cx1: 145, cy1: 465, cx2: 205, cy2: 575, alt: '#a78bfa' },
+          { u: 'c1a', v: 'inf_tl', cx1: 275, cy1: 60, cx2: 255, cy2: -90, alt: '#c084fc', isInfinity: true },
+          { u: 'c1a', v: 'c2a', cx1: 375, cy1: 195, cx2: 445, cy2: 180, alt: '#93c5fd' },
+          { u: 'c1a', v: 'c2b', cx1: 395, cy1: 265, cx2: 445, cy2: 365, alt: '#a78bfa' },
+          { u: 'c1b', v: 'c2a', cx1: 395, cy1: 355, cx2: 435, cy2: 235, alt: '#a78bfa' },
+          { u: 'c1b', v: 'c2b', cx1: 395, cy1: 418, cx2: 465, cy2: 408, alt: '#93c5fd' },
+          { u: 'c1b', v: 'c2c', cx1: 385, cy1: 485, cx2: 445, cy2: 595, alt: '#a78bfa' },
+          { u: 'c1c', v: 'c2b', cx1: 395, cy1: 585, cx2: 445, cy2: 455, alt: '#93c5fd' },
+          { u: 'c1c', v: 'c2c', cx1: 385, cy1: 645, cx2: 455, cy2: 645, alt: '#a78bfa' },
+          { u: 'c1c', v: 'inf_bl', cx1: 275, cy1: 775, cx2: 270, cy2: 940, alt: '#c084fc', isInfinity: true },
+          { u: 'c2a', v: 'inf_t1', cx1: 575, cy1: 15, cx2: 615, cy2: -130, alt: '#c084fc', isInfinity: true },
+          { u: 'c2a', v: 'c2b', cx1: 495, cy1: 265, cx2: 575, cy2: 315, alt: '#93c5fd' },
+          { u: 'c2a', v: 'c3a', cx1: 635, cy1: 165, cx2: 695, cy2: 185, alt: '#a78bfa' },
+          { u: 'c2b', v: 'c3a', cx1: 635, cy1: 355, cx2: 695, cy2: 255, alt: '#93c5fd' },
+          { u: 'c2b', v: 'c3b', cx1: 635, cy1: 415, cx2: 695, cy2: 425, alt: '#a78bfa' },
+          { u: 'c2c', v: 'c3b', cx1: 635, cy1: 575, cx2: 695, cy2: 485, alt: '#93c5fd' },
+          { u: 'c2c', v: 'c3c', cx1: 645, cy1: 665, cx2: 710, cy2: 665, alt: '#a78bfa' },
+          { u: 'c3a', v: 'c3b', cx1: 745, cy1: 295, cx2: 815, cy2: 345, alt: '#93c5fd' },
+          { u: 'c3a', v: 'c4a', cx1: 905, cy1: 175, cx2: 965, cy2: 175, alt: '#a78bfa' },
+          { u: 'c3a', v: 'c4b', cx1: 895, cy1: 265, cx2: 955, cy2: 335, alt: '#93c5fd' },
+          { u: 'c3b', v: 'c4b', cx1: 895, cy1: 418, cx2: 955, cy2: 405, alt: '#a78bfa' },
+          { u: 'c3b', v: 'c4c', cx1: 895, cy1: 495, cx2: 955, cy2: 595, alt: '#93c5fd' },
+          { u: 'c3c', v: 'c4c', cx1: 915, cy1: 655, cx2: 985, cy2: 645, alt: '#a78bfa' },
+          { u: 'c3c', v: 'inf_b1', cx1: 775, cy1: 815, cx2: 755, cy2: 970, alt: '#c084fc', isInfinity: true },
+          { u: 'c4a', v: 'inf_t2', cx1: 1095, cy1: 15, cx2: 1125, cy2: -130, alt: '#c084fc', isInfinity: true },
+          { u: 'c4a', v: 'c4b', cx1: 1075, cy1: 265, cx2: 1015, cy2: 315, alt: '#93c5fd' },
+          { u: 'c4a', v: 'c5a', cx1: 1165, cy1: 185, cx2: 1225, cy2: 215, alt: '#a78bfa' },
+          { u: 'c4b', v: 'c4c', cx1: 1085, cy1: 485, cx2: 1015, cy2: 545, alt: '#93c5fd' },
+          { u: 'c4b', v: 'c5a', cx1: 1145, cy1: 335, cx2: 1215, cy2: 275, alt: '#a78bfa' },
+          { u: 'c4b', v: 'c5b', cx1: 1145, cy1: 455, cx2: 1215, cy2: 525, alt: '#93c5fd' },
+          { u: 'c4c', v: 'c5b', cx1: 1165, cy1: 625, cx2: 1235, cy2: 595, alt: '#a78bfa' },
+          { u: 'c5a', v: 'inf_tr', cx1: 1475, cy1: 125, cx2: 1695, cy2: -10, alt: '#c084fc', isInfinity: true },
+          { u: 'c5a', v: 'c5b', cx1: 1335, cy1: 375, cx2: 1255, cy2: 435, alt: '#93c5fd' },
+          { u: 'c5a', v: 'B', cx1: 1405, cy1: 275, cx2: 1465, cy2: 355, alt: '#a78bfa' },
+          { u: 'c5b', v: 'B', cx1: 1405, cy1: 535, cx2: 1465, cy2: 475, alt: '#93c5fd' },
+          { u: 'c5b', v: 'inf_br', cx1: 1495, cy1: 695, cx2: 1695, cy2: 845, alt: '#c084fc', isInfinity: true }
+        ]
+      };
+
+      function createTimelineMaze(config) {
+        const { graph, canvas, phasePill, progressText, timerFill, penaltyText, rescanBtn, readyBtn, onComplete } = config;
+        const mctx = canvas.getContext('2d');
+        const W = MAZE_W;
+        const H = MAZE_H;
+        const SAMPLES = 42;
+
+        // Viewport mapping state (covers entire window seamlessly)
+        let viewW = canvas.clientWidth || window.innerWidth;
+        let viewH = canvas.clientHeight || window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let scale = 1;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        // Deterministic seeded PRNG for stable organic strands & fractal tendrils
+        function mulberry32(seed) {
+          let a = seed >>> 0;
+          return () => {
+            a |= 0;
+            a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        // Offscreen cosmic aurora curtain backdrop (regenerated on resize for 60fps)
+        const bgCanvas = document.createElement('canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+
+        function renderAuroraBackdrop() {
+          const bw = Math.max(1, Math.round(viewW));
+          const bh = Math.max(1, Math.round(viewH));
+          bgCanvas.width = bw;
+          bgCanvas.height = bh;
+
+          const base = bgCtx.createRadialGradient(bw * 0.5, bh * 0.52, 40, bw * 0.5, bh * 0.52, Math.max(bw, bh) * 0.72);
+          base.addColorStop(0, '#091830');
+          base.addColorStop(0.45, '#040b18');
+          base.addColorStop(1, '#010308');
+          bgCtx.fillStyle = base;
+          bgCtx.fillRect(0, 0, bw, bh);
+
+          // Generated cosmic space aurora background (cover-fitted)
+          if (timelineAuroraImg.complete && timelineAuroraImg.naturalWidth > 0) {
+            const iw = timelineAuroraImg.naturalWidth;
+            const ih = timelineAuroraImg.naturalHeight;
+            const cov = Math.max(bw / iw, bh / ih);
+            const dw = iw * cov;
+            const dh = ih * cov;
+            bgCtx.save();
+            bgCtx.globalAlpha = 0.92;
+            bgCtx.drawImage(timelineAuroraImg, (bw - dw) * 0.5, (bh - dh) * 0.5, dw, dh);
+            bgCtx.restore();
           }
-        } else if (currentScene === 9) {
-          subStep++;
-          if (subStep < SCENE9_LINES.length) setSubtitle(SCENE9_LINES[subStep].s, SCENE9_LINES[subStep].t, 'RESTORE MULTIVERSE →');
-          else enterScene(10);
-        } else if (currentScene === 10) {
-          enterScene(11);
-        } else if (currentScene === 11) {
-          enterScene(12);
-        }
-      });
 
-      // =========================================================================
-      // KEYBOARD & MOUSE INPUT (Scene 3 Platformer)
-      // =========================================================================
-      const keys = {};
-      window.addEventListener('keydown', (e) => {
-        keys[e.code] = true;
-        if (currentScene !== 3 || bugSolved) return;
-        if ((e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') && player.jumpsLeft > 0) {
-          player.vy = -670;
-          player.onGround = false;
-          player.jumpsLeft--;
-          sfxJump();
-          spawnParticles(player.x + player.w / 2, player.y + player.h, '#38bdf8', 8, 120);
-        }
-        if (e.code === 'KeyJ' || e.code === 'KeyE' || e.code === 'Enter') performStrike();
-        if (e.code >= 'Digit1' && e.code <= 'Digit7') {
-          player.heroIdx = Number(e.code.replace('Digit', '')) - 1;
-          spawnParticles(player.x + player.w / 2, player.y + player.h / 2, HERO_DEFS[player.heroIdx].color, 12, 160);
-        }
-      });
-      window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-      canvas.addEventListener('pointerdown', () => {
-        if (currentScene === 3 && !bugSolved) performStrike();
-      });
+          // Vertical/tilted cosmic aurora curtains matching Loki Sacred Timeline atmosphere
+          const rng = mulberry32(918273);
+          const curtains = 14;
+          bgCtx.save();
+          bgCtx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < curtains; i++) {
+            const x = (i / (curtains - 1)) * bw + (rng() - 0.5) * (bw * 0.08);
+            const w = bw * (0.045 + rng() * 0.085);
+            const yTop = -24;
+            const yBot = bh + 24;
+            const huePick = rng();
+            const color = huePick < 0.5
+              ? 'rgba(22, 68, 128, 0.14)'
+              : huePick < 0.78
+                ? 'rgba(18, 92, 118, 0.12)'
+                : 'rgba(112, 34, 78, 0.10)';
 
-      function performStrike() {
-        if (player.attackTimer > 0) return;
-        player.attackTimer = 0.25;
-        sfxSlash();
-        const cx = player.x + player.w / 2 + player.facing * 44;
-        const cy = player.y + player.h / 2;
-        const hCol = HERO_DEFS[player.heroIdx].color;
-        spawnParticles(cx, cy, hCol, 12, 180);
+            const g = bgCtx.createLinearGradient(x - w, 0, x + w, 0);
+            g.addColorStop(0, 'rgba(0,0,0,0)');
+            g.addColorStop(0.5, color);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
 
-        for (const a of anchors) {
-          if (!a.unlocked || a.hp <= 0) continue;
-          const dist = Math.hypot(cx - a.x, cy - a.y);
-          if (dist < 105) {
-            if (a.vulnerable) {
-              a.hp -= 1;
-              a.hitFlash = 0.35;
-              shakeTime = 0.22;
-              sfxHit();
-              spawnParticles(a.x, a.y, '#facc15', 32, 320);
-              if (a.hp === 0) {
-                sfxBoom();
-                spawnParticles(a.x, a.y, '#10d894', 55, 420);
-                if (a.id === 0) anchors[1].unlocked = true;
-                if (a.id === 1) anchors[2].unlocked = true;
+            bgCtx.fillStyle = g;
+            bgCtx.beginPath();
+            const tilt = (rng() - 0.5) * 90;
+            bgCtx.moveTo(x - w, yTop);
+            bgCtx.lineTo(x + w, yTop);
+            bgCtx.lineTo(x + w + tilt, yBot);
+            bgCtx.lineTo(x - w + tilt, yBot);
+            bgCtx.closePath();
+            bgCtx.fill();
+          }
+
+          // Subtle horizontal cosmic mist band behind the main river
+          const mist = bgCtx.createLinearGradient(0, bh * 0.25, 0, bh * 0.78);
+          mist.addColorStop(0, 'rgba(0,0,0,0)');
+          mist.addColorStop(0.5, 'rgba(38, 86, 152, 0.14)');
+          mist.addColorStop(1, 'rgba(0,0,0,0)');
+          bgCtx.fillStyle = mist;
+          bgCtx.fillRect(0, bh * 0.25, bw, bh * 0.53);
+          bgCtx.restore();
+        }
+        if (!timelineAuroraImg.complete) {
+          timelineAuroraImg.addEventListener('load', renderAuroraBackdrop, { once: true });
+        }
+
+        function syncCanvasSize() {
+          const wrap = canvas.parentElement;
+          const rect = wrap ? wrap.getBoundingClientRect() : canvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            viewW = rect.width;
+            viewH = rect.height;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = Math.round(viewW * dpr);
+            const targetH = Math.round(viewH * dpr);
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+              canvas.width = targetW;
+              canvas.height = targetH;
+              renderAuroraBackdrop();
+            }
+            scale = Math.min(viewW / W, viewH / H);
+            offsetX = (viewW - W * scale) * 0.5;
+            offsetY = (viewH - H * scale) * 0.5;
+          }
+        }
+        syncCanvasSize();
+        const resizeObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncCanvasSize) : null;
+        if (resizeObs && canvas.parentElement) resizeObs.observe(canvas.parentElement);
+        window.addEventListener('resize', syncCanvasSize);
+
+        // Pre-sample Cubic/Quadratic Bezier curves + normals and build correct edge set
+        const correctEdgeKeys = new Set();
+        for (let i = 0; i < graph.correctPath.length - 1; i++) {
+          const a = graph.correctPath[i];
+          const b = graph.correctPath[i + 1];
+          correctEdgeKeys.add(`${a}->${b}`);
+          correctEdgeKeys.add(`${b}->${a}`);
+        }
+
+        // Generate recursive fractal lightning-like sub-tendrils along a curve
+        function buildFractalTendrils(pts, seed, count, maxLen, depthMax) {
+          const rng = mulberry32(seed);
+          const tendrils = [];
+
+          function growBranch(sx, sy, baseAngle, len, depth, width) {
+            const segs = 5 + Math.floor(rng() * 4);
+            const path = [{ x: sx, y: sy }];
+            let cx = sx;
+            let cy = sy;
+            let ang = baseAngle;
+            const step = len / segs;
+            for (let s = 0; s < segs; s++) {
+              ang += (rng() - 0.5) * 0.62;
+              cx += Math.cos(ang) * step;
+              cy += Math.sin(ang) * step;
+              path.push({ x: cx, y: cy });
+              if (depth < depthMax && s >= 1 && s <= segs - 2 && rng() < 0.52) {
+                const forkSide = rng() < 0.5 ? 1 : -1;
+                growBranch(cx, cy, ang + forkSide * (0.35 + rng() * 0.5), len * (0.52 + rng() * 0.18), depth + 1, width * 0.62);
               }
+            }
+            tendrils.push({ path, width, depth, phase: rng() * Math.PI * 2 });
+          }
+
+          for (let i = 0; i < count; i++) {
+            const frac = 0.18 + (i / Math.max(1, count - 1)) * 0.68 + (rng() - 0.5) * 0.08;
+            const idx = Math.max(1, Math.min(pts.length - 2, Math.floor(frac * (pts.length - 1))));
+            const p = pts[idx];
+            const pNext = pts[idx + 1];
+            const tangAng = Math.atan2(pNext.y - p.y, pNext.x - p.x);
+            const side = i % 2 === 0 ? 1 : -1;
+            const angle = tangAng + side * (0.38 + rng() * 0.65);
+            growBranch(p.x, p.y, angle, maxLen * (0.65 + rng() * 0.65), 0, 1.8);
+          }
+          return tendrils;
+        }
+
+        const edges = graph.edges.map((e, idx) => {
+          const p0 = graph.nodes[e.u];
+          const p2 = graph.nodes[e.v];
+          const pts = [];
+          const hasCubic = typeof e.cx1 === 'number';
+          for (let i = 0; i <= SAMPLES; i++) {
+            const t = i / SAMPLES;
+            const mt = 1 - t;
+            let x, y, dx, dy;
+            if (hasCubic) {
+              const mt2 = mt * mt;
+              const t2 = t * t;
+              x = mt2 * mt * p0.x + 3 * mt2 * t * e.cx1 + 3 * mt * t2 * e.cx2 + t2 * t * p2.x;
+              y = mt2 * mt * p0.y + 3 * mt2 * t * e.cy1 + 3 * mt * t2 * e.cy2 + t2 * t * p2.y;
+              dx = 3 * mt2 * (e.cx1 - p0.x) + 6 * mt * t * (e.cx2 - e.cx1) + 3 * t2 * (p2.x - e.cx2);
+              dy = 3 * mt2 * (e.cy1 - p0.y) + 6 * mt * t * (e.cy2 - e.cy1) + 3 * t2 * (p2.y - e.cy2);
             } else {
-              sfx(100, 0.18, 'sawtooth', 0.08);
-              timeLeft = Math.max(0, timeLeft - 2.0);
-              player.vx = -player.facing * 320;
-              player.vy = -260;
-              spawnParticles(a.x, a.y, '#38bdf8', 14, 180);
+              x = mt * mt * p0.x + 2 * mt * t * e.cx + t * t * p2.x;
+              y = mt * mt * p0.y + 2 * mt * t * e.cy + t * t * p2.y;
+              dx = 2 * mt * (e.cx - p0.x) + 2 * t * (p2.x - e.cx);
+              dy = 2 * mt * (e.cy - p0.y) + 2 * t * (p2.y - e.cy);
+            }
+            const len = Math.hypot(dx, dy) || 1;
+            pts.push({ t, x, y, nx: -dy / len, ny: dx / len });
+          }
+
+          const tendrilCount = e.isInfinity ? 9 : 4;
+          const tendrilLen = e.isInfinity ? 95 : 54;
+          const tendrils = buildFractalTendrils(pts, (idx + 1) * 7919, tendrilCount, tendrilLen, e.isInfinity ? 2 : 1);
+
+          // Woven strand parameters
+          const rng = mulberry32((idx + 1) * 3571);
+          const strands = Array.from({ length: 5 }, (_, s) => ({
+            freq: 2.2 + rng() * 2.8,
+            phase: rng() * Math.PI * 2,
+            amp: (3.5 + rng() * 6.5) * (s % 2 === 0 ? 1 : -1),
+            speed: 1.6 + rng() * 1.4,
+            width: 0.9 + rng() * 1.1
+          }));
+
+          return {
+            ...e,
+            idx,
+            hasCubic,
+            pts,
+            tendrils,
+            strands,
+            isCorrect: correctEdgeKeys.has(`${e.u}->${e.v}`)
+          };
+        });
+
+        let phase = 'MEMORIZE'; // MEMORIZE | TRACING_WAIT_A | TRACING_ACTIVE | COMPLETED
+        let memorizeLeft = graph.memorizeSec;
+        let stepIndex = 0;
+        let penaltySec = 0;
+        let errorFlash = 0;
+        let errorReason = 'CORRUPTED · RESET TO A';
+        let corruptedEdge = null;
+        let activeProgress = 0;
+        let mouseX = -999;
+        let mouseY = -999;
+        let hoveredNode = null;
+        let rafId = 0;
+        let lastTime = performance.now();
+        let pulseTime = 0;
+        const sparks = [];
+        const ripples = [];
+        const cursorTrail = [];
+
+        // Subtle cosmic dust specks (no distracting flat circles)
+        const stars = Array.from({ length: 140 }, () => ({
+          nx: Math.random(),
+          ny: Math.random(),
+          r: 0.4 + Math.random() * 1.3,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.8 + Math.random() * 1.4,
+          hue: Math.random() < 0.35 ? '#bfdbfe' : Math.random() < 0.7 ? '#ddd6fe' : '#a7f3d0'
+        }));
+
+        // Edge-to-edge river extensions before A and after B so the timeline spans the whole window
+        const leftExtensionPts = Array.from({ length: 24 }, (_, i) => {
+          const t = i / 23;
+          const x = -280 + t * (graph.nodes.A.x + 280);
+          const y = graph.nodes.A.y + Math.sin(t * 4.5) * 14;
+          return { t, x, y, nx: 0, ny: 1 };
+        });
+        const rightExtensionPts = Array.from({ length: 24 }, (_, i) => {
+          const t = i / 23;
+          const x = graph.nodes.B.x + t * (W + 320 - graph.nodes.B.x);
+          const y = graph.nodes.B.y - Math.sin(t * 4.2) * 16;
+          return { t, x, y, nx: 0, ny: 1 };
+        });
+
+        function edgeMatches(e, a, b) {
+          return (e.u === a && e.v === b) || (e.u === b && e.v === a);
+        }
+
+        function spawnMazeSparks(x, y, color, count = 16) {
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 45 + Math.random() * 145;
+            sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0, maxLife: 0.5 + Math.random() * 0.25, color, r: 1.8 + Math.random() * 2.2 });
+          }
+        }
+
+        function spawnRipple(x, y, color, maxR = 68) {
+          ripples.push({ x, y, color, life: 0, maxLife: 0.65, maxR });
+        }
+
+        function updateUI() {
+          const totalSteps = graph.correctPath.length - 1;
+          progressText.textContent = `NODES: ${stepIndex} / ${totalSteps}`;
+          penaltyText.textContent = `PENALTY: +${penaltySec.toFixed(1)}s`;
+          if (phase === 'MEMORIZE') {
+            phasePill.className = 'timeline-phase-pill';
+            phasePill.textContent = `MEMORIZE · ${memorizeLeft.toFixed(1)}s`;
+            timerFill.style.width = `${Math.max(0, (memorizeLeft / graph.memorizeSec) * 100)}%`;
+            rescanBtn.disabled = true;
+            readyBtn.disabled = false;
+            readyBtn.textContent = 'TRACE NOW →';
+          } else if (phase === 'TRACING_WAIT_A') {
+            phasePill.className = errorFlash > 0 ? 'timeline-phase-pill is-error' : 'timeline-phase-pill is-trace';
+            phasePill.textContent = errorFlash > 0 ? errorReason : 'HOVER / CLICK [A] TO START';
+            timerFill.style.width = `${(stepIndex / totalSteps) * 100}%`;
+            rescanBtn.disabled = false;
+            readyBtn.disabled = true;
+          } else if (phase === 'TRACING_ACTIVE') {
+            phasePill.className = 'timeline-phase-pill is-trace';
+            phasePill.textContent = 'TRACING A → B';
+            timerFill.style.width = `${(stepIndex / totalSteps) * 100}%`;
+            rescanBtn.disabled = false;
+            readyBtn.disabled = true;
+          } else if (phase === 'COMPLETED') {
+            phasePill.className = 'timeline-phase-pill';
+            phasePill.textContent = 'TIMELINE RESTORED ✓';
+            timerFill.style.width = '100%';
+            rescanBtn.disabled = true;
+            readyBtn.disabled = false;
+            readyBtn.textContent = 'CONTINUE →';
+          }
+        }
+
+        function enterTraceMode() {
+          phase = 'TRACING_WAIT_A';
+          stepIndex = 0;
+          activeProgress = 0;
+          updateUI();
+        }
+
+        function triggerCorruption(edge) {
+          penaltySec += 2.5;
+          errorFlash = 0.78;
+          errorReason = edge && edge.isInfinity ? 'INFINITE VOID · RESET TO A' : 'CORRUPTED · RESET TO A';
+          corruptedEdge = edge;
+          stepIndex = 0;
+          activeProgress = 0;
+          phase = 'TRACING_WAIT_A';
+          const curNode = graph.nodes[graph.correctPath[0]];
+          spawnMazeSparks(mouseX, mouseY, edge && edge.isInfinity ? '#f472b6' : '#ef4444', 22);
+          spawnRipple(mouseX, mouseY, '#ef4444', 75);
+          spawnMazeSparks(curNode.x, curNode.y, '#fbbf24', 12);
+          sfx(115, 0.28, 'sawtooth', 0.08, 52);
+          updateUI();
+        }
+
+        function completeMaze() {
+          if (phase === 'COMPLETED') return;
+          phase = 'COMPLETED';
+          const nodeB = graph.nodes.B;
+          spawnMazeSparks(nodeB.x, nodeB.y, '#10d894', 36);
+          spawnMazeSparks(nodeB.x, nodeB.y, '#fbbf24', 20);
+          spawnRipple(nodeB.x, nodeB.y, '#10d894', 120);
+          sfx(523.2, 0.25, 'triangle', 0.09, 784);
+          updateUI();
+          setTimeout(() => {
+            destroy();
+            onComplete();
+          }, 950);
+        }
+
+        function getCanvasCoords(evt) {
+          const rect = canvas.getBoundingClientRect();
+          return {
+            x: (evt.clientX - rect.left - offsetX) / scale,
+            y: (evt.clientY - rect.top - offsetY) / scale
+          };
+        }
+
+        function closestOnEdge(edge, fromId, px, py) {
+          const forward = edge.u === fromId;
+          let bestDist = Infinity;
+          let bestT = 0;
+          for (let i = 0; i < edge.pts.length; i++) {
+            const p = edge.pts[i];
+            const d = Math.hypot(px - p.x, py - p.y);
+            if (d < bestDist) {
+              bestDist = d;
+              bestT = forward ? p.t : 1 - p.t;
             }
           }
+          return { dist: bestDist, t: bestT, toId: forward ? edge.v : edge.u };
         }
 
-        const alive = anchors.filter((a) => a.hp > 0).length;
-        hudAnchors.textContent = `ANCHORS: ${alive} LEFT`;
-        if (alive === 0 && !bugSolved) {
-          bugSolved = true;
-          sfxBoom();
-          setTimeout(() => openDoomBugOverlay(), 550);
-        }
-      }
+        function handlePointer(evt) {
+          const pos = getCanvasCoords(evt);
+          mouseX = pos.x;
+          mouseY = pos.y;
+          cursorTrail.push({ x: mouseX, y: mouseY, life: 0, maxLife: 0.35 });
+          if (cursorTrail.length > 26) cursorTrail.shift();
 
-      // =========================================================================
-      // PRESERVED GAME 10 JS CORE LOCK BUG (With Auto-Fix Testing Button)
-      // =========================================================================
-      function openDoomBugOverlay() {
-        let overlay = document.getElementById('doomBugOverlay');
-        if (!overlay) {
-          overlay = document.createElement('div');
-          overlay.id = 'doomBugOverlay';
-          overlay.style.cssText = 'position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; background:rgba(3,10,7,0.88); backdrop-filter:blur(6px); padding:20px;';
-          overlay.innerHTML = `
-            <div style="max-width:560px; width:100%; background:linear-gradient(160deg, rgba(6,22,14,0.98), rgba(10,12,18,0.98)); border:1.5px solid rgba(16,185,129,0.65); border-radius:16px; padding:26px 28px; box-shadow:0 0 46px rgba(16,185,129,0.28); color:#ecfdf5; font-family:inherit;">
-              <div style="color:#34d399; font-weight:800; font-size:12px; letter-spacing:0.14em; margin-bottom:6px;">DOCTOR DOOM // FINAL JS CONSOLE LOCK</div>
-              <h2 style="margin:0 0 10px; font-size:24px; color:#fbbf24;">DOOMSDAY CORE SCRIPT LOCKED</h2>
-              <p style="margin:0 0 12px; font-size:13.5px; color:#d1fae5; line-height:1.55;">
-                All 3 dimensional anchors are shattered! However, Doctor Doom's JavaScript failsafe (<code>DOOM_CORE.locked = true</code>) blocks the Incursion shutdown.
-              </p>
-              <pre style="background:#020905; border:1px solid rgba(52,211,153,0.35); border-radius:8px; padding:10px 12px; font-size:12px; color:#a7f3d0; overflow-x:auto; margin:0 0 12px;">window.DOOM_CORE = { locked: true };</pre>
-              <div style="background:rgba(4,12,8,0.85); border:1px solid rgba(251,191,36,0.4); border-radius:10px; padding:11px 14px; font-size:12.5px; line-height:1.55;">
-                <div style="color:#fbbf24; font-weight:700; margin-bottom:4px;">💡 FOCUS AREA:</div>
-                <div>Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Sources</strong> (<code>doom/index.html</code>) or <strong>Console</strong>, and inspect <code>DOOM_CORE.locked</code> to disable Doctor Doom's failsafe.</div>
-              </div>
-              <div id="doomBugStatus" style="margin-top:14px; padding:9px 12px; border-radius:8px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.4); color:#fde68a; font-size:13px; text-align:center;">⚡ Awaiting JS Core Lock fix...</div>
-              <button type="button" id="doomAutoFixBtn" onclick="if(window.DOOM_CORE)window.DOOM_CORE.locked=false" style="margin-top:12px; width:100%; padding:10px 16px; border-radius:8px; border:1px solid #5cf5a6; background:rgba(16,185,129,0.2); color:#5cf5a6; font-weight:800; font-size:13px; cursor:pointer;">⚡ AUTO-FIX (TESTING)</button>
-            </div>
-          `;
-          document.body.appendChild(overlay);
-        }
-        overlay.style.display = 'flex';
-        window.DOOM_CORE = { locked: true };
-        console.log("%cDOOMSDAY JS BUG: Focus on DOOM_CORE.locked in doom/index.html or Console.", "color:#34d399; font-weight:bold;");
-        if (window._doomJsPoll) clearInterval(window._doomJsPoll);
-        window._doomJsPoll = setInterval(() => {
-          if (window.DOOM_CORE && window.DOOM_CORE.locked === false) {
-            clearInterval(window._doomJsPoll);
-            window._doomJsPoll = null;
-            const st = document.getElementById('doomBugStatus');
-            if (st) st.textContent = '✓ OVERRIDE ACCEPTED — INCURSION STOPPED!';
-            setTimeout(() => {
-              overlay.style.display = 'none';
-              enterScene(4);
-            }, 500);
+          // Update hovered node tag (ignore off-screen infinity anchors)
+          hoveredNode = null;
+          for (const [id, n] of Object.entries(graph.nodes)) {
+            if (n.isInfinity) continue;
+            if (Math.hypot(mouseX - n.x, mouseY - n.y) < 28) {
+              hoveredNode = id;
+              break;
+            }
           }
-        }, 200);
-        window.overrideDoomsday = (key) => {
-          if (key === 'LATVERIA_OVERRIDE' || key === false) {
-            window.DOOM_CORE.locked = false;
-            return "DOOMSDAY CORE NEUTRALIZED";
-          }
-          return "ACCESS DENIED";
-        };
-      }
 
-      // =========================================================================
-      // MAIN 60 FPS UPDATE & RENDER LOOP
-      // =========================================================================
-      let lastTs = performance.now();
-      function update(dt) {
-        if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
-
-        // Smooth universe separation after anchors fall
-        const targetSep = currentScene >= 4 ? (currentScene >= 10 ? 1 : 0.45) : 0;
-        universeSeparation += (targetSep - universeSeparation) * dt * 1.4;
-
-        // Scene 3: Platformer Physics, Anchors & Doom Hazards
-        if (currentScene === 3 && !bugSolved) {
-          timeLeft = Math.max(0, timeLeft - dt);
-          hudTimer.textContent = timeLeft.toFixed(1) + 's';
-          if (timeLeft <= 0) {
-            document.getElementById('timeoutOverlay').classList.add('is-open');
+          if (phase === 'TRACING_WAIT_A') {
+            if (errorFlash <= 0.15 && Math.hypot(mouseX - graph.nodes.A.x, mouseY - graph.nodes.A.y) < 38) {
+              phase = 'TRACING_ACTIVE';
+              stepIndex = 0;
+              activeProgress = 0;
+              sfx(440, 0.12, 'triangle', 0.06, 620);
+              spawnMazeSparks(graph.nodes.A.x, graph.nodes.A.y, '#10d894', 14);
+              spawnRipple(graph.nodes.A.x, graph.nodes.A.y, '#fbbf24', 70);
+              updateUI();
+            }
             return;
           }
 
-          const elapsed = 60 - timeLeft;
-          if (elapsed >= 15) anchors[1].unlocked = true;
-          if (elapsed >= 35) anchors[2].unlocked = true;
+          if (phase !== 'TRACING_ACTIVE') return;
 
-          // Horizontal move
-          const move = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-          if (move !== 0) {
-            player.vx = move * 410;
-            player.facing = move;
-          } else {
-            player.vx *= Math.pow(0.001, dt);
+          const currentId = graph.correctPath[stepIndex];
+          const prevId = stepIndex > 0 ? graph.correctPath[stepIndex - 1] : null;
+          const nextCorrectId = graph.correctPath[stepIndex + 1];
+          const nextNode = graph.nodes[nextCorrectId];
+
+          // Direct node snap to next correct node
+          if (Math.hypot(mouseX - nextNode.x, mouseY - nextNode.y) < 34) {
+            stepIndex++;
+            activeProgress = 0;
+            spawnMazeSparks(nextNode.x, nextNode.y, '#10d894', 18);
+            spawnRipple(nextNode.x, nextNode.y, '#10d894', 65);
+            sfx(420 + stepIndex * 45, 0.13, 'triangle', 0.06, 520 + stepIndex * 45);
+            if (nextCorrectId === 'B') {
+              completeMaze();
+            } else {
+              updateUI();
+            }
+            return;
           }
 
-          player.vy += 1650 * dt; // Gravity
-          player.x = Math.max(20, Math.min(WORLD_W - player.w - 20, player.x + player.vx * dt));
-          const prevBottom = player.y + player.h;
-          player.y += player.vy * dt;
-          player.onGround = false;
-
-          // Platform collisions
-          for (const p of PLATFORMS) {
-            if (player.x + player.w > p.x && player.x < p.x + p.w) {
-              if (player.vy >= 0 && prevBottom <= p.y + 18 && player.y + player.h >= p.y) {
-                player.y = p.y - player.h;
-                player.vy = 0;
-                player.onGround = true;
-                player.jumpsLeft = 2;
+          // Evaluate incident edges from currentId
+          let bestCorrect = null;
+          let wrongTriggered = null;
+          for (const e of edges) {
+            if (e.u !== currentId && e.v !== currentId) continue;
+            const info = closestOnEdge(e, currentId, mouseX, mouseY);
+            if (info.toId === prevId) continue;
+            if (info.toId === nextCorrectId) {
+              if (!bestCorrect || info.dist < bestCorrect.dist) bestCorrect = info;
+            } else {
+              const wrongNode = graph.nodes[info.toId];
+              const hitThresh = wrongNode.isInfinity ? 0.22 : 0.34;
+              if ((info.t >= hitThresh && info.dist < 30) || (!wrongNode.isInfinity && Math.hypot(mouseX - wrongNode.x, mouseY - wrongNode.y) < 26)) {
+                wrongTriggered = e;
               }
             }
           }
-          // Jump pads
-          for (const jp of JUMP_PADS) {
-            if (player.x + player.w > jp.x && player.x < jp.x + jp.w && Math.abs((player.y + player.h) - (jp.y + jp.h)) < 20 && player.vy >= 0) {
-              player.vy = jp.boost;
-              player.onGround = false;
-              player.jumpsLeft = 1;
-              sfxJump();
-              spawnParticles(jp.x + jp.w / 2, jp.y, '#10d894', 14, 180);
-            }
+
+          if (wrongTriggered && (!bestCorrect || bestCorrect.dist > 36)) {
+            triggerCorruption(wrongTriggered);
+            return;
           }
 
-          if (player.attackTimer > 0) player.attackTimer = Math.max(0, player.attackTimer - dt);
-          if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
-
-          // Rotate Anchor Shields (Gold Weak Point window is sin > 0.15)
-          for (const a of anchors) {
-            if (a.hitFlash > 0) a.hitFlash = Math.max(0, a.hitFlash - dt);
-            if (!a.unlocked || a.hp <= 0) continue;
-            a.angle += a.speed * dt;
-            a.vulnerable = Math.sin(a.angle) > (a.id === 2 ? 0.3 : 0.05);
-          }
-
-          // Doom fires plasma hazards from Citadel Dais
-          hazardCooldown -= dt;
-          if (hazardCooldown <= 0) {
-            hazardCooldown = elapsed > 35 ? 1.8 : 2.6;
-            const aimAngle = Math.atan2((player.y + 20) - (GROUND_Y - 120), player.x - 2060);
-            bolts.push({ x: 2040, y: GROUND_Y - 120, vx: Math.cos(aimAngle) * 430, vy: Math.sin(aimAngle) * 430, r: 11 });
-          }
-          for (let i = bolts.length - 1; i >= 0; i--) {
-            const b = bolts[i];
-            b.x += b.vx * dt;
-            b.y += b.vy * dt;
-            if (b.x < -50 || b.x > WORLD_W + 50 || b.y > VH + 50) { bolts.splice(i, 1); continue; }
-            if (player.invulnTimer <= 0 && Math.hypot(b.x - (player.x + player.w / 2), b.y - (player.y + player.h / 2)) < b.r + 22) {
-              bolts.splice(i, 1);
-              player.invulnTimer = 0.8;
-              timeLeft = Math.max(0, timeLeft - 2.0);
-              player.vy = -240;
-              sfx(90, 0.2, 'sawtooth', 0.08);
-              spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#ef4444', 14, 180);
+          if (bestCorrect && bestCorrect.dist < 48) {
+            activeProgress = Math.max(activeProgress, bestCorrect.t);
+            if (bestCorrect.t >= 0.82) {
+              stepIndex++;
+              activeProgress = 0;
+              spawnMazeSparks(nextNode.x, nextNode.y, '#10d894', 18);
+              spawnRipple(nextNode.x, nextNode.y, '#10d894', 65);
+              sfx(420 + stepIndex * 45, 0.13, 'triangle', 0.06, 520 + stepIndex * 45);
+              if (nextCorrectId === 'B') {
+                completeMaze();
+              } else {
+                updateUI();
+              }
             }
           }
         }
 
-        // In-world Hero Animation (Scenes 5–12)
-        if (currentScene >= 5) {
-          for (const h of arenaHeroes) {
-            if (!h.visible) continue;
-            h.x += (h.targetX - h.x) * dt * 4.5;
-            h.y += ((GROUND_Y - 76) - h.y) * dt * 5.0;
-            h.scale += (1 - h.scale) * dt * 4.5;
+        function onRescan() {
+          if (phase === 'COMPLETED') return;
+          penaltySec += 3.0;
+          phase = 'MEMORIZE';
+          memorizeLeft = Math.min(3.5, graph.memorizeSec);
+          stepIndex = 0;
+          activeProgress = 0;
+          sfx(360, 0.18, 'triangle', 0.06, 540);
+          updateUI();
+        }
+
+        function onReady() {
+          if (phase === 'MEMORIZE') {
+            sfx(480, 0.12, 'triangle', 0.06, 640);
+            enterTraceMode();
+          } else if (phase === 'COMPLETED') {
+            destroy();
+            onComplete();
           }
         }
-        if (currentScene === 8) blastProgress = Math.min(1, blastProgress + dt * 0.65);
 
-        // Camera Tracking
-        let targetCamX = 0;
-        let targetZoom = 1;
-        if (currentScene === 1) {
-          targetCamX = (Math.sin(performance.now() * 0.0004) * 0.5 + 0.5) * (WORLD_W - VW);
-        } else if (currentScene === 2) {
-          targetCamX = 480;
-        } else if (currentScene === 3) {
-          targetCamX = Math.max(0, Math.min(WORLD_W - VW, player.x - VW * 0.42));
-        } else if (currentScene === 4 || currentScene === 6 || currentScene === 9) {
-          targetCamX = WORLD_W - VW;
-        } else if (currentScene >= 5 && currentScene <= 11) {
-          targetCamX = 1040;
-        } else if (currentScene === 12) {
-          targetCamX = 960;
-          targetZoom = 0.92;
+        canvas.addEventListener('pointermove', handlePointer);
+        canvas.addEventListener('pointerdown', handlePointer);
+        rescanBtn.addEventListener('click', onRescan);
+        readyBtn.addEventListener('click', onReady);
+
+        function strokeEdgePath(e) {
+          const p0 = graph.nodes[e.u];
+          const p2 = graph.nodes[e.v];
+          mctx.beginPath();
+          mctx.moveTo(p0.x, p0.y);
+          if (e.hasCubic) {
+            mctx.bezierCurveTo(e.cx1, e.cy1, e.cx2, e.cy2, p2.x, p2.y);
+          } else {
+            mctx.quadraticCurveTo(e.cx, e.cy, p2.x, p2.y);
+          }
+          mctx.stroke();
         }
-        camX += (targetCamX - camX) * dt * 3.5;
-        camZoom += (targetZoom - camZoom) * dt * 2.5;
 
-        // Particles
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
-          if (p.life <= 0) particles.splice(i, 1);
+        function drawWovenFibers(pts, strands, color, coreColor, alpha, ampScale = 1) {
+          mctx.save();
+          mctx.globalCompositeOperation = 'lighter';
+          mctx.lineCap = 'round';
+          for (let s = 0; s < strands.length; s++) {
+            const st = strands[s];
+            mctx.beginPath();
+            for (let i = 0; i < pts.length; i++) {
+              const p = pts[i];
+              const env = Math.sin(p.t * Math.PI);
+              const wave = Math.sin(p.t * st.freq * Math.PI * 2 - pulseTime * st.speed + st.phase) * st.amp * ampScale * env;
+              const fx = p.x + p.nx * wave;
+              const fy = p.y + p.ny * wave;
+              if (i === 0) mctx.moveTo(fx, fy);
+              else mctx.lineTo(fx, fy);
+            }
+            mctx.strokeStyle = s % 2 === 0 ? coreColor : color;
+            mctx.globalAlpha = alpha * (s === 0 ? 0.52 : 0.34);
+            mctx.lineWidth = st.width;
+            mctx.stroke();
+          }
+          mctx.restore();
+        }
+
+        function drawFractalTendrils(e, color, coreColor, alpha) {
+          if (!e.tendrils || !e.tendrils.length) return;
+          mctx.save();
+          mctx.globalCompositeOperation = 'lighter';
+          mctx.lineCap = 'round';
+          for (let i = 0; i < e.tendrils.length; i++) {
+            const tr = e.tendrils[i];
+            const shimmer = 0.55 + 0.45 * Math.sin(pulseTime * 3.1 + tr.phase);
+            mctx.beginPath();
+            for (let j = 0; j < tr.path.length; j++) {
+              const pt = tr.path[j];
+              if (j === 0) mctx.moveTo(pt.x, pt.y);
+              else mctx.lineTo(pt.x, pt.y);
+            }
+            // Outer plasma glow
+            mctx.strokeStyle = color;
+            mctx.globalAlpha = alpha * 0.38 * shimmer;
+            mctx.lineWidth = tr.width * 2.4;
+            mctx.stroke();
+            // Crisp ice-white lightning core
+            mctx.strokeStyle = coreColor;
+            mctx.globalAlpha = alpha * 0.72 * shimmer;
+            mctx.lineWidth = tr.width * 0.85;
+            mctx.stroke();
+          }
+          mctx.restore();
+        }
+
+        function drawStream(e, outerColor, midColor, coreColor, glowWidth, coreWidth, alpha = 1, pulseDir = 1, isSacred = false) {
+          mctx.save();
+          mctx.globalCompositeOperation = 'lighter';
+          mctx.lineCap = 'round';
+
+          // Wide atmospheric plasma aura
+          mctx.globalAlpha = alpha * 0.14;
+          mctx.strokeStyle = outerColor;
+          mctx.lineWidth = glowWidth * 2.1;
+          strokeEdgePath(e);
+
+          // Mid lavender/blue/emerald plasma body
+          mctx.globalAlpha = alpha * 0.34;
+          mctx.strokeStyle = midColor;
+          mctx.lineWidth = glowWidth * 0.95;
+          strokeEdgePath(e);
+
+          // Luminous inner sheath
+          mctx.globalAlpha = alpha * 0.68;
+          mctx.strokeStyle = midColor;
+          mctx.lineWidth = coreWidth * 2.1;
+          strokeEdgePath(e);
+
+          // Blazing ice-white / luminous core
+          mctx.globalAlpha = alpha * 0.96;
+          mctx.strokeStyle = coreColor;
+          mctx.lineWidth = coreWidth;
+          strokeEdgePath(e);
+
+          // Flowing plasma surges along the river
+          const surgeCount = e.isInfinity ? 3 : isSacred ? 4 : 2;
+          const speed = e.isInfinity ? 0.45 : isSacred ? 0.38 : 0.24;
+          for (let k = 0; k < surgeCount; k++) {
+            const rawT = ((pulseTime * speed * pulseDir + k / surgeCount + (e.idx * 0.19)) % 1 + 1) % 1;
+            const ptIdx = Math.min(SAMPLES, Math.floor(rawT * SAMPLES));
+            const orb = e.pts[ptIdx];
+            if (orb) {
+              const rad = isSacred ? 20 : 12;
+              const g = mctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, rad);
+              g.addColorStop(0, `rgba(255,255,255,${alpha * 0.75})`);
+              g.addColorStop(0.45, midColor);
+              g.addColorStop(1, 'rgba(0,0,0,0)');
+              mctx.fillStyle = g;
+              mctx.beginPath();
+              mctx.arc(orb.x, orb.y, rad, 0, Math.PI * 2);
+              mctx.fill();
+            }
+          }
+          mctx.restore();
+
+          // Intertwining silk fibers & recursive fractal tendrils
+          drawWovenFibers(e.pts, e.strands, midColor, coreColor, alpha, isSacred ? 1.25 : 0.85);
+          drawFractalTendrils(e, outerColor, coreColor, alpha * (e.isInfinity ? 0.95 : isSacred ? 0.7 : 0.65));
+        }
+
+        function drawExtensionRiver(pts, phaseOffset) {
+          mctx.save();
+          mctx.globalCompositeOperation = 'lighter';
+          mctx.lineCap = 'round';
+          mctx.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            if (i === 0) mctx.moveTo(pts[i].x, pts[i].y);
+            else mctx.lineTo(pts[i].x, pts[i].y);
+          }
+          mctx.globalAlpha = 0.18;
+          mctx.strokeStyle = '#6366f1';
+          mctx.lineWidth = 34;
+          mctx.stroke();
+
+          mctx.globalAlpha = 0.42;
+          mctx.strokeStyle = '#93c5fd';
+          mctx.lineWidth = 10;
+          mctx.stroke();
+
+          mctx.globalAlpha = 0.88;
+          mctx.strokeStyle = '#f8fafc';
+          mctx.lineWidth = 3.2;
+          mctx.stroke();
+
+          // Woven extension strands
+          for (let s = 0; s < 4; s++) {
+            mctx.beginPath();
+            for (let i = 0; i < pts.length; i++) {
+              const p = pts[i];
+              const wy = p.y + Math.sin(p.t * 14 - pulseTime * 2.2 + s * 1.4 + phaseOffset) * (6 + s * 2.2);
+              if (i === 0) mctx.moveTo(p.x, wy);
+              else mctx.lineTo(p.x, wy);
+            }
+            mctx.globalAlpha = 0.35;
+            mctx.strokeStyle = s % 2 === 0 ? '#e0e7ff' : '#a78bfa';
+            mctx.lineWidth = 1.2;
+            mctx.stroke();
+          }
+          mctx.restore();
+        }
+
+        function drawPartialCorrect(e, fromId, frac) {
+          const forward = e.u === fromId;
+          const limit = Math.max(1, Math.floor(frac * SAMPLES));
+          mctx.save();
+          mctx.globalCompositeOperation = 'lighter';
+          mctx.lineCap = 'round';
+          mctx.beginPath();
+          for (let i = 0; i <= limit; i++) {
+            const idx = forward ? i : SAMPLES - i;
+            const pt = e.pts[idx];
+            if (i === 0) mctx.moveTo(pt.x, pt.y);
+            else mctx.lineTo(pt.x, pt.y);
+          }
+          mctx.strokeStyle = '#10d894';
+          mctx.globalAlpha = 0.42;
+          mctx.lineWidth = 20;
+          mctx.stroke();
+          mctx.globalAlpha = 0.98;
+          mctx.strokeStyle = '#ecfdf5';
+          mctx.lineWidth = 4.2;
+          mctx.stroke();
+          mctx.restore();
+        }
+
+        function render(now) {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          pulseTime += dt;
+          if (errorFlash > 0) {
+            errorFlash = Math.max(0, errorFlash - dt);
+            if (errorFlash === 0) updateUI();
+          }
+
+          if (phase === 'MEMORIZE') {
+            memorizeLeft = Math.max(0, memorizeLeft - dt);
+            updateUI();
+            if (memorizeLeft <= 0) enterTraceMode();
+          }
+
+          // =================================================================
+          // LAYER 1: Full-Window Loki Cosmic Aurora Curtain Backdrop
+          // =================================================================
+          mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          mctx.clearRect(0, 0, viewW, viewH);
+          if (bgCanvas.width > 0 && bgCanvas.height > 0) {
+            mctx.drawImage(bgCanvas, 0, 0, viewW, viewH);
+          }
+
+          if (errorFlash > 0) {
+            mctx.fillStyle = `rgba(120, 16, 36, ${Math.min(0.45, errorFlash * 0.55)})`;
+            mctx.fillRect(0, 0, viewW, viewH);
+          }
+
+          // Subtle twinkling cosmic dust
+          stars.forEach((st) => {
+            const tw = 0.2 + 0.65 * Math.abs(Math.sin(pulseTime * st.speed + st.phase));
+            mctx.globalAlpha = tw;
+            mctx.fillStyle = st.hue;
+            mctx.beginPath();
+            mctx.arc(st.nx * viewW, st.ny * viewH, st.r, 0, Math.PI * 2);
+            mctx.fill();
+          });
+          mctx.globalAlpha = 1;
+
+          // =================================================================
+          // LAYER 2: Logical Maze Coordinate Space (Centered & Scaled)
+          // =================================================================
+          mctx.setTransform(dpr * scale, 0, 0, dpr * scale, offsetX * dpr, offsetY * dpr);
+
+          // Edge-to-edge incoming/outgoing Sacred River tails
+          drawExtensionRiver(leftExtensionPts, 0);
+          drawExtensionRiver(rightExtensionPts, 2.5);
+
+          // Determine traced edges so far
+          const tracedSet = new Set();
+          for (let i = 0; i < stepIndex; i++) {
+            const a = graph.correctPath[i];
+            const b = graph.correctPath[i + 1];
+            tracedSet.add(`${a}->${b}`);
+            tracedSet.add(`${b}->${a}`);
+          }
+
+          // Render all timeline rivers & fractal branches
+          edges.forEach((e) => {
+            if (phase === 'MEMORIZE' || phase === 'COMPLETED') {
+              if (e.isCorrect) {
+                drawStream(e, '#10d894', '#5eead4', '#f8fafc', 22, 4.2, 1.0, 1, true);
+              } else if (e.isInfinity) {
+                drawStream(e, '#a855f7', '#93c5fd', '#f1f5f9', 15, 2.4, 0.74, 1.0, false);
+              } else {
+                drawStream(e, '#8b5cf6', e.alt, '#e2e8f0', 14, 2.2, 0.62, 0.7, false);
+              }
+            } else {
+              // Trace phase: untraced branches share the luminous ice-blue/violet Sacred Timeline look
+              if (tracedSet.has(`${e.u}->${e.v}`)) {
+                drawStream(e, '#10d894', '#5eead4', '#f8fafc', 22, 4.2, 1.0, 1, true);
+              } else if (errorFlash > 0 && corruptedEdge === e) {
+                drawStream(e, '#ef4444', '#f87171', '#fee2e2', 24, 4.4, Math.min(1, errorFlash * 1.5), -1.5, false);
+              } else {
+                drawStream(e, '#a855f7', '#93c5fd', '#f1f5f9', 15, 2.4, 0.76, 0.9, false);
+              }
+            }
+          });
+
+          // Live partial progress on current active edge
+          if (phase === 'TRACING_ACTIVE' && activeProgress > 0.02) {
+            const curId = graph.correctPath[stepIndex];
+            const nxtId = graph.correctPath[stepIndex + 1];
+            const activeEdge = edges.find(e => edgeMatches(e, curId, nxtId));
+            if (activeEdge) drawPartialCorrect(activeEdge, curId, activeProgress);
+          }
+
+          // Render sleek luminous nexus knots (skip off-screen infinity anchors)
+          for (const [id, n] of Object.entries(graph.nodes)) {
+            if (n.isInfinity) continue;
+            const isStart = id === 'A';
+            const isEnd = id === 'B';
+            const pathIdx = graph.correctPath.indexOf(id);
+            const isVisited = (phase === 'TRACING_ACTIVE' || phase === 'COMPLETED') && pathIdx >= 0 && pathIdx <= stepIndex;
+            const isCurrent = phase === 'TRACING_ACTIVE' && graph.correctPath[stepIndex] === id;
+            const radius = isStart || isEnd ? 15 : 7.5;
+
+            // Soft energy halo around nexus knot
+            mctx.save();
+            mctx.globalCompositeOperation = 'lighter';
+            const haloR = (isStart || isEnd ? 36 : 22) + (isCurrent ? Math.sin(pulseTime * 5) * 4 : 0);
+            const hg = mctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, haloR);
+            const haloCol = isStart ? 'rgba(251, 191, 36, 0.55)' : (isEnd || isVisited ? 'rgba(16, 216, 148, 0.6)' : 'rgba(147, 197, 253, 0.42)');
+            hg.addColorStop(0, 'rgba(255,255,255,0.85)');
+            hg.addColorStop(0.35, haloCol);
+            hg.addColorStop(1, 'rgba(0,0,0,0)');
+            mctx.fillStyle = hg;
+            mctx.beginPath();
+            mctx.arc(n.x, n.y, haloR, 0, Math.PI * 2);
+            mctx.fill();
+            mctx.restore();
+
+            if ((phase === 'TRACING_WAIT_A' && isStart) || isCurrent || isEnd) {
+              const pulseR = radius + 8 + Math.sin(pulseTime * 5.5) * 4.5;
+              mctx.strokeStyle = isStart ? 'rgba(251, 191, 36, 0.78)' : 'rgba(16, 216, 148, 0.72)';
+              mctx.lineWidth = 2.0;
+              mctx.beginPath();
+              mctx.arc(n.x, n.y, pulseR, 0, Math.PI * 2);
+              mctx.stroke();
+            }
+
+            mctx.fillStyle = isStart ? '#fef08a' : (isEnd || isVisited ? '#a7f3d0' : '#e0f2fe');
+            mctx.beginPath();
+            mctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
+            mctx.fill();
+
+            if (isStart || isEnd) {
+              mctx.fillStyle = '#030711';
+              mctx.font = '900 13px system-ui, sans-serif';
+              mctx.textAlign = 'center';
+              mctx.textBaseline = 'middle';
+              mctx.fillText(n.label, n.x, n.y + 0.5);
+            }
+
+            if (isStart || isEnd || hoveredNode === id || isCurrent) {
+              mctx.font = '800 11px system-ui, sans-serif';
+              mctx.textAlign = 'center';
+              mctx.fillStyle = isStart ? '#fde68a' : (isEnd ? '#6ee7b7' : '#e0e7ff');
+              mctx.fillText(n.tag, n.x, n.y - radius - 14);
+            }
+          }
+
+          // Expanding cosmic ripples
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            rp.life += dt;
+            if (rp.life >= rp.maxLife) {
+              ripples.splice(i, 1);
+              continue;
+            }
+            const p = rp.life / rp.maxLife;
+            mctx.save();
+            mctx.globalCompositeOperation = 'lighter';
+            mctx.globalAlpha = (1 - p) * 0.7;
+            mctx.strokeStyle = rp.color;
+            mctx.lineWidth = 3 * (1 - p);
+            mctx.beginPath();
+            mctx.arc(rp.x, rp.y, 12 + rp.maxR * p, 0, Math.PI * 2);
+            mctx.stroke();
+            mctx.restore();
+          }
+
+          // Magical pointer comet trail
+          for (let i = cursorTrail.length - 1; i >= 0; i--) {
+            cursorTrail[i].life += dt;
+            if (cursorTrail[i].life >= cursorTrail[i].maxLife) {
+              cursorTrail.splice(i, 1);
+            }
+          }
+          if (cursorTrail.length > 1) {
+            mctx.save();
+            mctx.globalCompositeOperation = 'lighter';
+            mctx.lineCap = 'round';
+            for (let i = 1; i < cursorTrail.length; i++) {
+              const prev = cursorTrail[i - 1];
+              const curr = cursorTrail[i];
+              const alpha = (1 - curr.life / curr.maxLife) * 0.65;
+              mctx.globalAlpha = alpha;
+              mctx.strokeStyle = phase === 'TRACING_ACTIVE' ? '#34d399' : '#38bdf8';
+              mctx.lineWidth = Math.max(1, (i / cursorTrail.length) * 7);
+              mctx.beginPath();
+              mctx.moveTo(prev.x, prev.y);
+              mctx.lineTo(curr.x, curr.y);
+              mctx.stroke();
+            }
+            mctx.restore();
+          }
+
+          // Update & draw sparks
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            s.life += dt;
+            if (s.life >= s.maxLife) {
+              sparks.splice(i, 1);
+              continue;
+            }
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            mctx.save();
+            mctx.globalCompositeOperation = 'lighter';
+            mctx.globalAlpha = 1 - s.life / s.maxLife;
+            mctx.fillStyle = s.color;
+            mctx.beginPath();
+            mctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            mctx.fill();
+            mctx.restore();
+          }
+          mctx.globalAlpha = 1;
+
+          rafId = requestAnimationFrame(render);
+        }
+
+        function destroy() {
+          cancelAnimationFrame(rafId);
+          if (resizeObs) resizeObs.disconnect();
+          window.removeEventListener('resize', syncCanvasSize);
+          canvas.removeEventListener('pointermove', handlePointer);
+          canvas.removeEventListener('pointerdown', handlePointer);
+          rescanBtn.removeEventListener('click', onRescan);
+          readyBtn.removeEventListener('click', onReady);
+        }
+
+        updateUI();
+        rafId = requestAnimationFrame(render);
+        return { destroy };
+      }
+
+      let activeMaze = null;
+
+      function buildCheckpoint1UI() {
+        if (activeMaze) activeMaze.destroy();
+        activeMaze = createTimelineMaze({
+          graph: CP1_GRAPH,
+          canvas: document.getElementById('cp1Canvas'),
+          phasePill: document.getElementById('cp1PhasePill'),
+          progressText: document.getElementById('cp1ProgressText'),
+          timerFill: document.getElementById('cp1TimerFill'),
+          penaltyText: document.getElementById('cp1PenaltyText'),
+          rescanBtn: document.getElementById('cp1RescanBtn'),
+          readyBtn: document.getElementById('cp1ReadyBtn'),
+          onComplete: () => {
+            if (state.act !== ACTS.CHECKPOINT_1) return;
+            cp1Overlay.classList.remove('is-open');
+            enterAct(ACTS.CLASH_2);
+          }
+        });
+      }
+
+      // Bug Window Polling (JS Bug) & Checkpoint 2 (Fractured Timeline Maze)
+      let bugPoll = null;
+      function openBugWindow() {
+        window.DOOM_CORE = { locked: true };
+        doomBugStatus.className = 'status-strip';
+        doomBugStatus.textContent = '⚡ Awaiting JS Core Lock fix (DOOM_CORE.locked = false)...';
+        doomBugOverlay.classList.add('is-open');
+        console.log('%cDOOMSDAY JS BUG: Set DOOM_CORE.locked = false in Console or click AUTO-FIX.', 'color:#34d399; font-weight:bold;');
+
+        if (bugPoll) clearInterval(bugPoll);
+        bugPoll = setInterval(() => {
+          if (state.act !== ACTS.BUG_LOCK) {
+            clearInterval(bugPoll);
+            bugPoll = null;
+            return;
+          }
+          if (window.DOOM_CORE && window.DOOM_CORE.locked === false) {
+            clearInterval(bugPoll);
+            bugPoll = null;
+            doomBugStatus.className = 'status-strip success';
+            doomBugStatus.textContent = '✓ OVERRIDE ACCEPTED — ASCENDED SHIELD STRIPPED!';
+            sfx(580, 0.3, 'triangle', 0.09, 980);
+            setTimeout(() => {
+              doomBugOverlay.classList.remove('is-open');
+              enterAct(ACTS.POST_BUG_SURGE);
+            }, 500);
+          }
+        }, 180);
+      }
+
+      function buildCheckpoint2UI() {
+        if (activeMaze) activeMaze.destroy();
+        activeMaze = createTimelineMaze({
+          graph: CP2_GRAPH,
+          canvas: document.getElementById('cp2Canvas'),
+          phasePill: document.getElementById('cp2PhasePill'),
+          progressText: document.getElementById('cp2ProgressText'),
+          timerFill: document.getElementById('cp2TimerFill'),
+          penaltyText: document.getElementById('cp2PenaltyText'),
+          rescanBtn: document.getElementById('cp2RescanBtn'),
+          readyBtn: document.getElementById('cp2ReadyBtn'),
+          onComplete: () => {
+            if (state.act !== ACTS.CHECKPOINT_2) return;
+            cp2Overlay.classList.remove('is-open');
+            enterAct(ACTS.FINAL_CONFRONTATION);
+          }
+        });
+      }
+
+      // Act State Machine
+      function enterAct(nextAct) {
+        state.act = nextAct;
+        state.actTimer = 0;
+
+        if (nextAct === ACTS.OPENING) {
+          stage.classList.add('cinema-bars');
+          cp1Overlay.classList.remove('is-open');
+          doomBugOverlay.classList.remove('is-open');
+          cp2Overlay.classList.remove('is-open');
+          victoryOverlay.classList.remove('is-open');
+          state.restraintMode = 'NONE';
+          state.doomKnockback = 0;
+          state.doomAlpha = 1;
+          state.doomPowerTier = 1;
+          state.matrixStability = 1.0;
+          state.timelines = [];
+          state.targetCamX = 0;
+          state.targetCamY = 0;
+          state.targetCamScale = 1.04;
+          setHUD('ACT 1 / 6 · OPENING BATTLE', '#38bdf8', 100, 0);
+          beatBanner.textContent = 'HEROES RALLY ON THE LEFT · DOCTOR DOOM COMMANDS THE MATRIX';
+        } else if (nextAct === ACTS.CLASH_1) {
+          state.targetCamX = -15;
+          state.targetCamY = -8;
+          state.targetCamScale = 1.09;
+          state.clashMidX = 640;
+          setHUD('ACT 2 / 6 · FIRST POWER CLASH', '#fbbf24', 100, 0);
+          beatBanner.textContent = 'FIRST CLASH · HEROES & DOOM EXCHANGE FIRE';
+          sfx(220, 0.3, 'sawtooth', 0.06, 480);
+        } else if (nextAct === ACTS.CHECKPOINT_1) {
+          state.restraintMode = 'CHAINS';
+          state.checkpointOpened = false;
+          state.targetCamX = -40;
+          state.targetCamY = -10;
+          state.targetCamScale = 1.06;
+          setHUD('CHECKPOINT 1 · RESTORE TIMELINES', '#10d894', 80, 0);
+          beatBanner.textContent = 'DOOM BOUND IN ELDRITCH CHAINS · PREPARING SACRED TIMELINE...';
+        } else if (nextAct === ACTS.CLASH_2) {
+          state.restraintMode = 'NONE';
+          state.doomPowerTier = 2; // Pre-bug Ascended Doom Power!
+          state.targetCamX = -25;
+          state.targetCamY = -10;
+          state.targetCamScale = 1.12;
+          spawnShockwave(1005, 410, '#10d894', 520, 620);
+          spawnShockwave(1005, 410, '#c084fc', 420, 520);
+          spawnParticles(1005, 410, '#10d894', 60, 380);
+          state.shake = 18;
+          sfx(95, 0.55, 'sawtooth', 0.12, 42);
+          setHUD('DOOM ASCENDED · POWER SURGE', '#c084fc', 95, 1);
+          beatBanner.textContent = 'DOOM ABSORBS MULTIVERSE ENERGY · POWER SURGE!';
+        } else if (nextAct === ACTS.BUG_LOCK) {
+          state.restraintMode = 'DOME';
+          state.targetCamX = -45;
+          state.targetCamY = -10;
+          state.targetCamScale = 1.07;
+          setHUD('SYSTEM BUG · JS CORE LOCK', '#fbbf24', 65, 1);
+          beatBanner.textContent = 'HEROES CONTAIN ASCENDED DOOM · OVERRIDE DOOM_CORE';
+          openBugWindow();
+        } else if (nextAct === ACTS.POST_BUG_SURGE) {
+          state.restraintMode = 'NONE';
+          state.doomPowerTier = 2;
+          state.targetCamX = -35;
+          state.targetCamY = -12;
+          state.targetCamScale = 1.13;
+          spawnShockwave(1005, 410, '#10d894', 560, 680);
+          spawnShockwave(1005, 410, '#020406', 440, 560);
+          spawnParticles(1005, 410, '#10d894', 75, 420);
+          state.shake = 18;
+          sfx(85, 0.6, 'sawtooth', 0.13, 32);
+          setHUD('FAILSAFE BROKEN · DOOM UNLEASHES CATACLYSM', '#c084fc', 50, 1);
+          beatBanner.textContent = 'DOOM ERUPTS IN DARKNESS · HEROES FORCE THE FINAL LOCK';
+        } else if (nextAct === ACTS.CHECKPOINT_2) {
+          state.restraintMode = 'DOME';
+          state.checkpointOpened = false;
+          state.targetCamX = -40;
+          state.targetCamY = -10;
+          state.targetCamScale = 1.07;
+          setHUD('CHECKPOINT 2 · FINAL TIMELINE LOCK', '#38bdf8', 35, 1);
+          beatBanner.textContent = 'SANCTUM CONTAINMENT LOCKED · STABILIZING FRACTURED TIMELINE...';
+        } else if (nextAct === ACTS.FINAL_CONFRONTATION) {
+          state.restraintMode = 'NONE';
+          state.targetCamX = -20;
+          state.targetCamY = -8;
+          state.targetCamScale = 1.09;
+          setHUD('FINAL CONFRONTATION · DEFEAT DOOM', '#38bdf8', 20, 2);
+          beatBanner.textContent = 'COMBINED HERO ASSAULT · MATRIX DESTABILIZING';
+          sfx(280, 0.4, 'triangle', 0.08, 660);
+        } else if (nextAct === ACTS.VICTORY) {
+          state.doomAlpha = 0;
+          state.targetCamX = 0;
+          state.targetCamY = 0;
+          state.targetCamScale = 1.02;
+          setHUD('MULTIVERSE RESTORED · VICTORY', '#10d894', 0, 2);
+          beatBanner.textContent = 'DOCTOR DOOM DEFEATED · ALL TIMELINES RESTORED';
+          victoryOverlay.classList.add('is-open');
+          [261.6, 329.6, 392.0, 523.2].forEach((f, idx) => setTimeout(() => sfx(f, 0.6, 'triangle', 0.07), idx * 90));
         }
       }
 
-      function render() {
-        const W = canvas.width, H = canvas.height;
-        const scale = Math.max(W / VW, H / VH) * camZoom;
-        const sx = (shakeTime > 0 ? (Math.random() - 0.5) * 14 : 0);
-        const sy = (shakeTime > 0 ? (Math.random() - 0.5) * 14 : 0);
+      replayBtn.addEventListener('click', () => enterAct(ACTS.OPENING));
+
+      // Update Loop
+      function update(dt) {
+        state.actTimer += dt;
+        state.camX += (state.targetCamX - state.camX) * Math.min(1, dt * 4);
+        state.camY += (state.targetCamY - state.camY) * Math.min(1, dt * 4);
+        state.camScale += (state.targetCamScale - state.camScale) * Math.min(1, dt * 4);
+        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
+
+        state.doomYOffset = Math.sin(performance.now() * 0.0025) * 10;
+
+        // Ambient battlefield sparks
+        if (Math.random() < dt * 8) {
+          state.particles.push({
+            x: Math.random() * 1280,
+            y: 680,
+            vx: (Math.random() - 0.5) * 40,
+            vy: -40 - Math.random() * 80,
+            r: 1.5 + Math.random() * 2,
+            life: 0,
+            maxLife: 1.8,
+            color: Math.random() < 0.4 ? '#10d894' : '#fbbf24'
+          });
+        }
+
+        // Act Choreography (Shot-Director Camera, Hero Motion & Unique Attacks)
+        HERO_ROSTER.forEach((h) => {
+          h.offX += (0 - h.offX) * Math.min(1, dt * 6);
+          h.offY += (0 - h.offY) * Math.min(1, dt * 6);
+          h.scaleMult += (1 - h.scaleMult) * Math.min(1, dt * 6);
+          h.rot += (0 - h.rot) * Math.min(1, dt * 6);
+        });
+
+        if (state.act === ACTS.OPENING) {
+          state.targetCamX = 16 - state.actTimer * 5;
+          state.targetCamScale = 1.01 + Math.min(0.06, state.actTimer * 0.02);
+          if (Math.random() < dt * 3.0) {
+            const tx = 365 + (Math.random() - 0.5) * 40;
+            spawnBolt(tx, 0, 395, 385, '#38bdf8', 2.2);
+          }
+          if (state.actTimer >= 3.0) enterAct(ACTS.CLASH_1);
+        } else if (state.act === ACTS.CLASH_1) {
+          // Stationary heroes: continuous clash beam + thrown shield, Ten Rings, Pym discs & boulders!
+          if (state.actTimer < 1.6) {
+            state.targetCamX = -10;
+            state.targetCamY = -6;
+            state.targetCamScale = 1.07;
+            state.clashMidX = 640 + Math.sin(state.actTimer * 12) * 26;
+            beatBanner.textContent = 'HEROES HOLD THE LINE · SHIELD, RINGS & ENERGY CLASH!';
+          } else if (state.actTimer < 3.2) {
+            state.targetCamX = -24;
+            state.targetCamY = -8;
+            state.targetCamScale = 1.09;
+            state.clashMidX = 665 + Math.sin(state.actTimer * 15) * 30;
+            beatBanner.textContent = 'THOR, STRANGE & LOKI SURGE · HEAVY BARRAGE ON DOOM!';
+            if (Math.random() < dt * 18) {
+              spawnBolt(985 + (Math.random() - 0.5) * 60, 0, 995, 420, '#38bdf8', 3.2);
+              spawnParticles(state.clashMidX, 405, Math.random() > 0.4 ? '#38bdf8' : '#10d894', 5, 320);
+              state.shake = Math.max(state.shake, 6.2);
+            }
+          } else {
+            state.targetCamX = -38;
+            state.targetCamY = -8;
+            state.targetCamScale = 1.11;
+            state.clashMidX = Math.min(935, 665 + (state.actTimer - 3.2) * 200);
+            beatBanner.textContent = 'COMBINED HERO SURGE · DOOM BOUND IN ELDRITCH CHAINS!';
+          }
+          if (Math.random() < dt * 14) spawnParticles(state.clashMidX, 405, '#fbbf24', 3, 280);
+          if (state.actTimer >= 4.8) enterAct(ACTS.CHECKPOINT_1);
+        } else if (state.act === ACTS.CHECKPOINT_1) {
+          if (!state.checkpointOpened && state.actTimer >= 1.6) {
+            state.checkpointOpened = true;
+            beatBanner.textContent = 'DOOM TEMPORARILY RESTRAINED · RESTORE TIMELINE CLUSTER 1';
+            buildCheckpoint1UI();
+            cp1Overlay.classList.add('is-open');
+          }
+        } else if (state.act === ACTS.CLASH_2) {
+          // Ascended Doom summons dark void barrage vs Hero Dome + continuous Doom beam
+          state.targetCamX = -18;
+          state.targetCamY = -14;
+          state.targetCamScale = 1.08;
+          if (state.actTimer < 2.6) {
+            beatBanner.textContent = 'DOOM TEARS THE SKY · CAPTAIN AMERICA & STRANGE HOLD THE LINE!';
+            if (Math.random() < dt * 20) {
+              const rx = 200 + Math.random() * 260;
+              spawnBolt(960, 360, rx, 290, Math.random() > 0.4 ? '#10d894' : '#c084fc', 2.8);
+              spawnParticles(rx, 355, '#fbbf24', 5, 270);
+              state.shake = Math.max(state.shake, 8.0);
+            }
+          } else {
+            state.restraintMode = 'DOME';
+            beatBanner.textContent = 'STRANGE & LOKI TRAP ASCENDED DOOM INSIDE SANCTUM DOME!';
+            if (Math.random() < dt * 14) spawnParticles(1005, 405, '#38bdf8', 5, 220);
+          }
+          if (state.actTimer >= 4.8) enterAct(ACTS.BUG_LOCK);
+        } else if (state.act === ACTS.POST_BUG_SURGE) {
+          state.targetCamX = -30;
+          state.targetCamY = -12;
+          state.targetCamScale = 1.12;
+          if (state.actTimer < 1.5 && Math.random() < dt * 20) {
+            const strikeX = 120 + Math.random() * 780;
+            spawnBolt(strikeX, 0, strikeX + (Math.random() - 0.5) * 60, 560, Math.random() > 0.4 ? '#10d894' : '#c084fc', 3.5);
+            spawnParticles(1005, 400, '#10d894', 7, 360);
+            state.shake = Math.max(state.shake, 11);
+          } else if (state.actTimer >= 1.5) {
+            state.restraintMode = 'DOME';
+            state.doomPowerTier = 1;
+            beatBanner.textContent = 'CONTAINMENT LOCKED · NAVIGATE THE FRACTURED TIMELINE!';
+          }
+          if (state.actTimer >= 2.5) enterAct(ACTS.CHECKPOINT_2);
+        } else if (state.act === ACTS.CHECKPOINT_2) {
+          if (!state.checkpointOpened && state.actTimer >= 1.6) {
+            state.checkpointOpened = true;
+            beatBanner.textContent = 'NAVIGATE THE FRACTURED MULTIVERSE TIMELINE';
+            buildCheckpoint2UI();
+            cp2Overlay.classList.add('is-open');
+          }
+        } else if (state.act === ACTS.FINAL_CONFRONTATION) {
+          if (state.actTimer < 3.1) {
+            state.targetCamX = -32;
+            state.targetCamY = -10;
+            state.targetCamScale = 1.12;
+            state.matrixStability = Math.max(0.12, 1 - state.actTimer / 3.1);
+            state.shake = 8.0;
+            beatBanner.textContent = 'COMBINED HERO TORRENT + THROWN RELICS OVERWHELM DOOM!';
+            if (Math.random() < dt * 24) {
+              spawnParticles(985, 395, Math.random() > 0.5 ? '#fbbf24' : '#38bdf8', 7, 420);
+            }
+          } else if (state.actTimer >= 3.1 && state.matrixStability > 0) {
+            state.targetCamX = 0;
+            state.targetCamY = 0;
+            state.targetCamScale = 1.04;
+            state.matrixStability = 0;
+            state.doomKnockback = 1;
+            state.shake = 22;
+            spawnShockwave(985, 395, '#fbbf24', 760, 720);
+            spawnShockwave(985, 395, '#38bdf8', 600, 600);
+            spawnShockwave(985, 395, '#10d894', 460, 500);
+            spawnParticles(985, 395, '#fbbf24', 110, 480);
+            spawnParticles(985, 395, '#38bdf8', 85, 440);
+            beatBanner.textContent = 'DOOM’S MATRIX SHATTERED · MULTIVERSE RESTORED!';
+          }
+          if (state.doomKnockback > 0) {
+            state.doomAlpha = Math.max(0, state.doomAlpha - dt * 1.6);
+          }
+          if (state.actTimer >= 5.2) enterAct(ACTS.VICTORY);
+        }
+
+        // Particles, Shockwaves & Bolts
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.life += dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.life >= p.maxLife) state.particles.splice(i, 1);
+        }
+        for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+          const sw = state.shockwaves[i];
+          sw.r += sw.speed * dt;
+          if (sw.r >= sw.maxR) state.shockwaves.splice(i, 1);
+        }
+        for (let i = state.bolts.length - 1; i >= 0; i--) {
+          state.bolts[i].life += dt;
+          if (state.bolts[i].life >= state.bolts[i].maxLife) state.bolts.splice(i, 1);
+        }
+      }
+
+      // =======================================================================
+      // FILM-GRADE PROCEDURAL TEXTURES (OFFSCREEN CANVAS SPRITES)
+      // =======================================================================
+      function makeSoftCloudSprite(r1, r2, r3, size = 128) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+        const half = size / 2;
+        // Multi-lobe organic cloud puff (no geometric circle look)
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const ox = half + Math.cos(ang) * (size * 0.12);
+          const oy = half + Math.sin(ang) * (size * 0.12);
+          const rad = size * 0.36;
+          const gr = g.createRadialGradient(ox, oy, 2, ox, oy, rad);
+          gr.addColorStop(0, r1);
+          gr.addColorStop(0.45, r2);
+          gr.addColorStop(1, r3);
+          g.fillStyle = gr;
+          g.beginPath();
+          g.arc(ox, oy, rad, 0, Math.PI * 2);
+          g.fill();
+        }
+        return c;
+      }
+
+      function makeGlowSprite(inner, mid, size = 128) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+        const half = size / 2;
+        const gr = g.createRadialGradient(half, half, 0, half, half, half);
+        gr.addColorStop(0, inner);
+        gr.addColorStop(0.28, mid);
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, size, size);
+        return c;
+      }
+
+      const SPRITES = {
+        darkSmoke: makeSoftCloudSprite('rgba(4,7,8,0.62)', 'rgba(6,14,12,0.34)', 'rgba(0,0,0,0)', 160),
+        emeraldMist: makeSoftCloudSprite('rgba(16,185,129,0.28)', 'rgba(5,150,105,0.12)', 'rgba(0,0,0,0)', 160),
+        violetMist: makeSoftCloudSprite('rgba(139,92,246,0.26)', 'rgba(88,28,135,0.12)', 'rgba(0,0,0,0)', 160),
+        cyanGlow: makeGlowSprite('rgba(224,249,255,0.95)', 'rgba(56,189,248,0.42)', 128),
+        emeraldGlow: makeGlowSprite('rgba(209,250,229,0.92)', 'rgba(16,216,148,0.42)', 128),
+        goldGlow: makeGlowSprite('rgba(254,243,199,0.95)', 'rgba(251,191,36,0.42)', 128),
+        violetGlow: makeGlowSprite('rgba(243,232,255,0.92)', 'rgba(168,85,247,0.42)', 128),
+        fireGlow: makeGlowSprite('rgba(255,247,237,0.95)', 'rgba(249,115,22,0.45)', 128)
+      };
+
+      // Persistent volumetric vortex smoke particles & foreground bokeh embers
+      const vortexClouds = Array.from({ length: 34 }, (_, i) => ({
+        angle: (i / 34) * Math.PI * 2,
+        dist: 42 + (i % 6) * 26,
+        speed: (0.28 + (i % 5) * 0.11) * (i % 2 === 0 ? 1 : -0.7),
+        size: 85 + (i % 4) * 32,
+        rot: i * 0.9,
+        kind: i % 5 === 0 ? 'violet' : i % 3 === 0 ? 'emerald' : 'dark'
+      }));
+
+      const groundFog = Array.from({ length: 16 }, (_, i) => ({
+        x: (i / 16) * 1400 - 60,
+        y: 525 + (i % 3) * 24,
+        vx: 14 + (i % 4) * 6,
+        w: 280 + (i % 3) * 80,
+        h: 95 + (i % 2) * 30,
+        alpha: 0.24 + (i % 3) * 0.08
+      }));
+
+      const floatingMonoliths = Array.from({ length: 14 }, (_, i) => ({
+        angle: (i / 14) * Math.PI * 2,
+        dist: 120 + (i % 4) * 48,
+        speed: 0.14 + (i % 3) * 0.06,
+        size: 6 + (i % 4) * 4,
+        yOff: ((i % 5) - 2) * 18
+      }));
+
+      function drawVolumetricShaft(cx, topW, botW, height, colorRgba) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        // Soft horizontal + vertical feathered light column (zero hard polygon edges)
+        const maxW = Math.max(topW, botW);
+        const hGrad = ctx.createLinearGradient(cx - maxW * 0.6, 0, cx + maxW * 0.6, 0);
+        hGrad.addColorStop(0, 'transparent');
+        hGrad.addColorStop(0.32, colorRgba.replace(/[\d.]+\)$/, '0.06)'));
+        hGrad.addColorStop(0.5, colorRgba);
+        hGrad.addColorStop(0.68, colorRgba.replace(/[\d.]+\)$/, '0.06)'));
+        hGrad.addColorStop(1, 'transparent');
+
+        ctx.fillStyle = hGrad;
+        ctx.beginPath();
+        ctx.moveTo(cx - topW * 0.6, 0);
+        ctx.lineTo(cx + topW * 0.6, 0);
+        ctx.lineTo(cx + botW * 0.6, height);
+        ctx.lineTo(cx - botW * 0.6, height);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const bokehEmbers = Array.from({ length: 24 }, (_, i) => ({
+        x: (i * 113) % 1280,
+        y: (i * 89) % 720,
+        vx: -25 - (i % 5) * 14,
+        vy: -18 - (i % 4) * 10,
+        size: 6 + (i % 4) * 5,
+        phase: i * 0.8,
+        color: i % 3 === 0 ? SPRITES.emeraldGlow : SPRITES.goldGlow
+      }));
+
+      // Recursive Midpoint-Displacement Fractal Lightning (Real Atmospheric Bolts)
+      function drawFractalLightning(x1, y1, x2, y2, disp, color, width = 2.2, branches = 2) {
+        const pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+        let curDisp = disp;
+        for (let iter = 0; iter < 4; iter++) {
+          for (let i = pts.length - 2; i >= 0; i--) {
+            const p0 = pts[i];
+            const p1 = pts[i + 1];
+            const mx = (p0.x + p1.x) * 0.5 + (Math.random() - 0.5) * curDisp;
+            const my = (p0.y + p1.y) * 0.5 + (Math.random() - 0.5) * curDisp;
+            pts.splice(i + 1, 0, { x: mx, y: my });
+          }
+          curDisp *= 0.52;
+        }
 
         ctx.save();
-        ctx.fillStyle = '#020508';
-        ctx.fillRect(0, 0, W, H);
-        ctx.translate(W / 2 + sx, H / 2 + sy);
-        ctx.scale(scale, scale);
-        ctx.translate(-VW / 2, -VH / 2);
+        ctx.globalCompositeOperation = 'screen';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
 
-        // 1. Backdrop Image
-        const bgImg = currentScene >= 9 ? IMG.nexusBg : IMG.citadelBg;
-        if (bgImg.complete && bgImg.naturalWidth > 0) {
-          ctx.globalAlpha = 0.42;
-          ctx.drawImage(bgImg, -camX * 0.18, 0, VW + 480, VH);
-          ctx.globalAlpha = 1;
-        }
+        // Outer atmospheric scatter (thin realistic bolt)
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.25;
+        ctx.lineWidth = Math.min(7, width * 2.2);
+        ctx.stroke();
 
-        // 2. Two Colliding Universes & Dimensional Fracture in Sky
-        const leftPlanetX = VW * (0.24 - universeSeparation * 0.18);
-        const rightPlanetX = VW * (0.76 + universeSeparation * 0.18);
-        const g1 = ctx.createRadialGradient(leftPlanetX, 150, 20, leftPlanetX, 150, 190);
-        g1.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
-        g1.addColorStop(0.65, 'rgba(250, 204, 21, 0.22)');
-        g1.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(leftPlanetX, 150, 190, 0, Math.PI * 2); ctx.fill();
+        // Mid glow
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = Math.min(3.2, width * 1.0);
+        ctx.stroke();
 
-        const g2 = ctx.createRadialGradient(rightPlanetX, 150, 20, rightPlanetX, 150, 190);
-        g2.addColorStop(0, 'rgba(239, 68, 68, 0.50)');
-        g2.addColorStop(0.65, 'rgba(168, 85, 247, 0.22)');
-        g2.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(rightPlanetX, 150, 190, 0, Math.PI * 2); ctx.fill();
+        // Sub-pixel white-hot plasma filament
+        ctx.strokeStyle = '#ffffff';
+        ctx.globalAlpha = 0.96;
+        ctx.lineWidth = Math.max(0.8, Math.min(1.8, width * 0.45));
+        ctx.stroke();
+        ctx.restore();
 
-        if (universeSeparation < 0.9) {
-          ctx.strokeStyle = `rgba(16, 216, 148, ${(1 - universeSeparation) * 0.85})`;
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(VW / 2, 0);
-          for (let i = 1; i <= 7; i++) {
-            ctx.lineTo(VW / 2 + Math.sin(performance.now() * 0.005 + i) * 20 * (1 - universeSeparation), i * 55);
-          }
-          ctx.stroke();
-        }
-
-        // WORLD SPACE TRANSFORM
-        ctx.translate(-camX, 0);
-
-        // 3. Dimensional Machine & Energy Streams to Anchors
-        const machX = 2120, machY = 340;
-        ctx.fillStyle = '#0a1814';
-        ctx.strokeStyle = currentScene >= 10 ? '#334155' : '#10d894';
-        ctx.lineWidth = 3;
-        ctx.fillRect(machX - 65, machY - 120, 130, 305);
-        ctx.strokeRect(machX - 65, machY - 120, 130, 305);
-        if (currentScene < 10) {
-          const mg = ctx.createRadialGradient(machX, machY - 20, 8, machX, machY - 20, 85);
-          mg.addColorStop(0, 'rgba(110, 255, 180, 0.9)');
-          mg.addColorStop(1, 'rgba(16, 216, 148, 0)');
-          ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(machX, machY - 20, 85, 0, Math.PI * 2); ctx.fill();
-        }
-        // Energy streams connecting machine -> active anchors
-        for (const a of anchors) {
-          if (a.hp > 0 && currentScene <= 3) {
-            ctx.strokeStyle = 'rgba(16, 216, 148, 0.55)';
-            ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(machX, machY - 20); ctx.lineTo(a.x, a.y); ctx.stroke();
+        // Forked secondary branches
+        if (branches > 0 && pts.length > 6) {
+          for (let b = 0; b < branches; b++) {
+            const idx = 3 + Math.floor(Math.random() * (pts.length - 6));
+            const origin = pts[idx];
+            const ang = Math.atan2(y2 - y1, x2 - x1) + (Math.random() - 0.5) * 1.4;
+            const bLen = Math.hypot(x2 - x1, y2 - y1) * (0.22 + Math.random() * 0.2);
+            drawFractalLightning(
+              origin.x, origin.y,
+              origin.x + Math.cos(ang) * bLen, origin.y + Math.sin(ang) * bLen,
+              disp * 0.45, color, width * 0.65, 0
+            );
           }
         }
+      }
 
-        // 4. Platforms & Jump Pads
-        for (const p of PLATFORMS) {
-          ctx.fillStyle = p.isGround ? '#0b141a' : '#11222c';
-          ctx.fillRect(p.x, p.y, p.w, p.h);
-          ctx.fillStyle = '#10d894';
-          ctx.fillRect(p.x, p.y, p.w, 4);
-          if (p.label) {
-            ctx.fillStyle = 'rgba(167, 243, 208, 0.7)';
-            ctx.font = 'bold 10px system-ui';
-            ctx.fillText(p.label, p.x + 10, p.y + 17);
-          }
-        }
-        for (const jp of JUMP_PADS) {
-          ctx.fillStyle = '#10d894';
-          ctx.fillRect(jp.x, jp.y, jp.w, jp.h);
-          ctx.fillStyle = 'rgba(16, 216, 148, 0.35)';
-          ctx.fillRect(jp.x + 6, jp.y - 14, jp.w - 12, 14);
-        }
+      // Volumetric Billowing Abyssal Vortex behind Doom (Zero cartoon lines!)
+      function drawAbyssalVortex(cx, cy, t, stability, ascended) {
+        if (stability <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, stability);
 
-        // 5. Three Physical Dimensional Anchors
-        if (currentScene <= 3) {
-          for (const a of anchors) {
-            if (a.hp <= 0) {
-              ctx.fillStyle = 'rgba(16, 216, 148, 0.25)';
-              ctx.beginPath(); ctx.arc(a.x, a.y, 20, 0, Math.PI * 2); ctx.fill();
-              continue;
-            }
-            const col = !a.unlocked ? '#475569' : a.vulnerable ? '#facc15' : '#38bdf8';
-            ctx.fillStyle = a.hitFlash > 0 ? '#ffffff' : col;
-            ctx.beginPath(); ctx.arc(a.x, a.y, 24, 0, Math.PI * 2); ctx.fill();
-            // Rotating Shield Arc
-            ctx.strokeStyle = col;
-            ctx.lineWidth = 6;
-            ctx.beginPath();
-            ctx.arc(a.x, a.y, 40, a.angle, a.angle + Math.PI * 1.35);
-            ctx.stroke();
-            // HP & Label
-            ctx.fillStyle = '#fff';
-            ctx.font = 'bold 12px system-ui';
-            ctx.textAlign = 'center';
-            ctx.fillText(`${a.name} (${a.hp}/${a.maxHp})`, a.x, a.y - 50);
-            ctx.fillStyle = col;
-            ctx.fillText(!a.unlocked ? 'CHARGING' : a.vulnerable ? '⚡ STRIKE NOW!' : 'SHIELDED', a.x, a.y + 58);
-            ctx.textAlign = 'left';
-          }
-        }
+        // 1. Deep dark atmospheric occlusion halo
+        const darkR = ascended ? 340 : 250;
+        const darkGrad = ctx.createRadialGradient(cx, cy, 18, cx, cy, darkR);
+        darkGrad.addColorStop(0, 'rgba(1, 3, 4, 0.92)');
+        darkGrad.addColorStop(0.5, 'rgba(2, 8, 7, 0.72)');
+        darkGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = darkGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, darkR, 0, Math.PI * 2);
+        ctx.fill();
 
-        // 6. Doctor Doom on Citadel Dais
-        const doomX = 2040, doomY = doomDefeated ? GROUND_Y - 125 : GROUND_Y - 225;
-        if (IMG.doom.complete && IMG.doom.naturalWidth > 0) {
+        // 2. Swirling volumetric dark smoke & emerald/violet subsurface clouds
+        vortexClouds.forEach((vc, idx) => {
+          const a = vc.angle + t * vc.speed * (ascended ? 1.5 : 1.0);
+          const dist = vc.dist * (ascended ? 1.25 : 1.0) + Math.sin(t * 2 + idx) * 12;
+          const x = cx + Math.cos(a) * dist;
+          const y = cy + Math.sin(a) * dist * 0.86;
+          const sprite = vc.kind === 'violet' && ascended
+            ? SPRITES.violetMist
+            : vc.kind === 'emerald'
+              ? SPRITES.emeraldMist
+              : SPRITES.darkSmoke;
+          const sz = vc.size * (ascended ? 1.25 : 1.0);
+
           ctx.save();
-          if (doomDefeated) ctx.globalAlpha = 0.72;
-          ctx.drawImage(IMG.doom, doomX - 75, doomY, 150, doomDefeated ? 125 : 225);
+          ctx.translate(x, y);
+          ctx.rotate(vc.rot + t * 0.35);
+          if (vc.kind !== 'dark') ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = vc.kind === 'dark' ? 0.72 : (ascended ? 0.62 : 0.42);
+          ctx.drawImage(sprite, -sz / 2, -sz / 2, sz, sz);
           ctx.restore();
-        }
-        if (doomShieldOn && currentScene >= 5 && currentScene <= 8) {
-          ctx.strokeStyle = 'rgba(16, 216, 148, 0.65)';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(doomX, GROUND_Y - 110, 115 + Math.sin(performance.now() * 0.008) * 6, 0, Math.PI * 2);
-          ctx.stroke();
-        }
+        });
 
-        // 7. Player Avatar (Scene 3 Platformer)
-        if (currentScene === 3) {
-          const hd = HERO_DEFS[player.heroIdx];
-          const px = player.x + player.w / 2, py = player.y + player.h / 2;
+        // 3. Subtle Eclipse Singularity Core (no sharp MS-Paint rings)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const glowSpr = ascended ? SPRITES.violetGlow : SPRITES.emeraldGlow;
+        const gSz = ascended ? 310 : 230;
+        ctx.globalAlpha = ascended ? 0.78 : 0.52;
+        ctx.drawImage(glowSpr, cx - gSz / 2, cy - gSz / 2, gSz, gSz);
+        ctx.restore();
+
+        // 3b. Swirling dark-emerald shadow wisps & glowing embers orbiting Ascended Doom (zero geometric diamonds)
+        if (ascended) {
           ctx.save();
-          ctx.fillStyle = hd.color;
-          ctx.beginPath(); ctx.arc(px, py, 24, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = hd.accent;
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.fillStyle = '#fff';
-          ctx.font = 'bold 11px system-ui';
-          ctx.textAlign = 'center';
-          ctx.fillText(hd.name, px, player.y - 10);
-          ctx.textAlign = 'left';
-          if (player.attackTimer > 0) {
-            ctx.strokeStyle = '#facc15';
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.arc(px + player.facing * 26, py, 44, player.facing > 0 ? -0.9 : Math.PI - 0.9, player.facing > 0 ? 0.9 : Math.PI + 0.9);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-
-        // 8. Assembled 7 Heroes in Arena (Scenes 5–12)
-        if (currentScene >= 5) {
-          for (const h of arenaHeroes) {
-            if (!h.visible) continue;
-            const im = IMG[h.imgKey];
+          floatingMonoliths.forEach((m, idx) => {
+            const a = m.angle + t * m.speed;
+            const mx = cx + Math.cos(a) * m.dist;
+            const my = cy + Math.sin(a) * m.dist * 0.56 + Math.sin(t * 2 + idx) * 10;
+            const sz = m.size * 3.8;
+            ctx.globalAlpha = 0.55;
+            ctx.drawImage(SPRITES.darkSmoke, mx - sz / 2, my - sz / 2, sz, sz);
             ctx.save();
-            ctx.translate(h.x, h.y);
-            ctx.scale(h.scale, h.scale);
-            if (im && im.complete && im.naturalWidth > 0) {
-              if (h.isCutout) {
-                ctx.drawImage(im, -42, -30, 84, 106);
-              } else {
-                ctx.beginPath(); ctx.arc(0, 18, 34, 0, Math.PI * 2); ctx.closePath();
-                ctx.save(); ctx.clip();
-                ctx.drawImage(im, -36, -18, 72, 72);
-                ctx.restore();
-                ctx.strokeStyle = h.color; ctx.lineWidth = 3; ctx.stroke();
-              }
-            }
-            ctx.fillStyle = h.attacking ? '#facc15' : '#e2e8f0';
-            ctx.font = 'bold 11px system-ui';
-            ctx.textAlign = 'center';
-            ctx.fillText(h.name, 0, 88);
+            ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = 0.42;
+            ctx.drawImage(idx % 2 === 0 ? SPRITES.emeraldGlow : SPRITES.violetGlow, mx - sz * 0.4, my - sz * 0.4, sz * 0.8, sz * 0.8);
             ctx.restore();
-
-            // Scene 7 & 8 Beams to Doom
-            if ((currentScene === 7 && h.attacking) || currentScene === 8) {
-              ctx.strokeStyle = h.color;
-              ctx.lineWidth = currentScene === 8 ? 6 * Math.max(0.3, blastProgress) : 4;
-              ctx.beginPath();
-              ctx.moveTo(h.x, h.y + 12);
-              ctx.lineTo(doomX, GROUND_Y - 120);
-              ctx.stroke();
-            }
-          }
+          });
+          ctx.restore();
         }
 
-        // 9. Doom Plasma Bolts & Particles
-        for (const b of bolts) {
-          ctx.fillStyle = '#10d894';
-          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-        }
-        for (const p of particles) {
-          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-          ctx.fillStyle = p.color;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-          ctx.globalAlpha = 1;
+        // 4. Real fractal lightning snapping from the vortex into the citadel stones
+        if (Math.random() < (ascended ? 0.45 : 0.18)) {
+          const ang = Math.random() * Math.PI * 2;
+          const r1 = 55;
+          const r2 = ascended ? 235 : 165;
+          drawFractalLightning(
+            cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1,
+            cx + Math.cos(ang + 0.2) * r2, cy + Math.sin(ang + 0.2) * r2,
+            34, ascended && Math.random() > 0.4 ? '#c084fc' : '#10d894', ascended ? 2.4 : 1.6, 1
+          );
         }
 
         ctx.restore();
       }
 
+      // Ultra-Cinematic Feathered Gradient Plasma Beam (Zero blocky hard edges!)
+      function drawRealisticEnergyBeam(x1, y1, x2, y2, spriteGlow, boltColor, width, t) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 4) return;
+        const ang = Math.atan2(dy, dx);
+        const nx = -Math.sin(ang);
+        const ny = Math.cos(ang);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        // 1. Feathered optical glow sheath (smooth perpendicular falloff, zero rectangular bar edges)
+        const halfSpread = width * 1.45;
+        const pGrad = ctx.createLinearGradient(
+          x1 + nx * halfSpread, y1 + ny * halfSpread,
+          x1 - nx * halfSpread, y1 - ny * halfSpread
+        );
+        pGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        pGrad.addColorStop(0.24, boltColor + '22');
+        pGrad.addColorStop(0.42, boltColor + '99');
+        pGrad.addColorStop(0.50, 'rgba(255,255,255,0.98)');
+        pGrad.addColorStop(0.58, boltColor + '99');
+        pGrad.addColorStop(0.76, boltColor + '22');
+        pGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+        // Tapered energy silhouette (narrower at emitter, flaring toward impact)
+        ctx.fillStyle = pGrad;
+        ctx.beginPath();
+        ctx.moveTo(x1 + nx * halfSpread * 0.45, y1 + ny * halfSpread * 0.45);
+        ctx.lineTo(x2 + nx * halfSpread, y2 + ny * halfSpread);
+        ctx.lineTo(x2 - nx * halfSpread, y2 - ny * halfSpread);
+        ctx.lineTo(x1 - nx * halfSpread * 0.45, y1 - ny * halfSpread * 0.45);
+        ctx.closePath();
+        ctx.fill();
+
+        // 2. Organic plasma turbulence droplets along the stream
+        const count = Math.max(12, Math.floor(len / 18));
+        for (let i = 0; i <= count; i++) {
+          const p = i / count;
+          const jitter = Math.sin(p * 16 - t * 22) * (width * 0.16);
+          const px = x1 + dx * p + nx * jitter;
+          const py = y1 + dy * p + ny * jitter;
+          const sz = width * (1.8 + Math.sin(p * 11 + t * 15) * 0.35);
+          ctx.globalAlpha = 0.22 + Math.sin(p * Math.PI) * 0.18;
+          ctx.drawImage(spriteGlow, px - sz / 2, py - sz / 2, sz, sz);
+        }
+
+        // 3. Thin high-energy plasma ribbons & fractal lightning filaments
+        drawFractalLightning(x1, y1, x2, y2, width * 0.45, boltColor, Math.max(1.0, width * 0.05), 0);
+        if (width >= 18) {
+          drawFractalLightning(x1, y1, x2, y2, width * 0.65, '#ffffff', 1.1, 0);
+        }
+
+        ctx.restore();
+      }
+
+      function drawDoomEldritchBeam(x1, y1, x2, y2, width, t) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 4) return;
+        const ang = Math.atan2(dy, dx);
+        const nx = -Math.sin(ang);
+        const ny = Math.cos(ang);
+
+        // 1. Feathered dark-emerald/violet eldritch gradient (zero flat pill edges)
+        const halfSpread = width * 1.35;
+        const eGrad = ctx.createLinearGradient(
+          x1 + nx * halfSpread, y1 + ny * halfSpread,
+          x1 - nx * halfSpread, y1 - ny * halfSpread
+        );
+        eGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        eGrad.addColorStop(0.22, 'rgba(126, 34, 206, 0.28)');
+        eGrad.addColorStop(0.38, 'rgba(16, 216, 148, 0.72)');
+        eGrad.addColorStop(0.50, 'rgba(2, 4, 6, 0.96)');
+        eGrad.addColorStop(0.62, 'rgba(16, 216, 148, 0.72)');
+        eGrad.addColorStop(0.78, 'rgba(126, 34, 206, 0.28)');
+        eGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+        ctx.save();
+        ctx.fillStyle = eGrad;
+        ctx.beginPath();
+        ctx.moveTo(x1 + nx * halfSpread * 0.5, y1 + ny * halfSpread * 0.5);
+        ctx.lineTo(x2 + nx * halfSpread, y2 + ny * halfSpread);
+        ctx.lineTo(x2 - nx * halfSpread, y2 - ny * halfSpread);
+        ctx.lineTo(x1 - nx * halfSpread * 0.5, y1 - ny * halfSpread * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 2. Swirling dark smoke & emerald plasma puffs along the torrent
+        const count = Math.max(12, Math.floor(len / 20));
+        for (let i = 0; i <= count; i++) {
+          const p = i / count;
+          const jitter = Math.cos(p * 14 - t * 18) * (width * 0.14);
+          const px = x1 + dx * p + nx * jitter;
+          const py = y1 + dy * p + ny * jitter;
+          const sz = width * 2.1;
+          ctx.save();
+          ctx.globalAlpha = 0.34;
+          ctx.drawImage(SPRITES.darkSmoke, px - sz / 2, py - sz / 2, sz, sz);
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = 0.26;
+          ctx.drawImage(i % 2 === 0 ? SPRITES.emeraldGlow : SPRITES.violetGlow, px - sz * 0.75 / 2, py - sz * 0.75 / 2, sz * 0.75, sz * 0.75);
+          ctx.restore();
+        }
+
+        drawFractalLightning(x1, y1, x2, y2, width * 0.6, '#10d894', 1.4, 1);
+        drawFractalLightning(x1, y1, x2, y2, width * 0.8, '#c084fc', 1.1, 0);
+      }
+
+      function drawAnamorphicFlare(cx, cy, width, color, alpha = 0.85) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = alpha;
+        const g = ctx.createLinearGradient(cx - width / 2, cy, cx + width / 2, cy);
+        g.addColorStop(0, 'transparent');
+        g.addColorStop(0.38, color);
+        g.addColorStop(0.5, '#ffffff');
+        g.addColorStop(0.62, color);
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - width / 2, cy - 2.5, width, 5);
+        ctx.restore();
+      }
+
+      function drawCurvedPlasmaStream(x1, y1, x2, y2, spriteGlow, boltColor, size, t, phaseOffset = 0) {
+        const midX = (x1 + x2) * 0.5;
+        const sway = Math.sin(t * 7.5 + phaseOffset) * 34;
+        const cx = midX;
+        const cy = (y1 + y2) * 0.5 + sway;
+        const steps = 26;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i <= steps; i++) {
+          const p = i / steps;
+          const mt = 1 - p;
+          const px = mt * mt * x1 + 2 * mt * p * cx + p * p * x2;
+          const py = mt * mt * y1 + 2 * mt * p * cy + p * p * y2;
+          const sz = size * (1.2 + Math.sin(p * Math.PI) * 1.15);
+          ctx.globalAlpha = 0.24 + Math.sin(p * Math.PI) * 0.26;
+          ctx.drawImage(spriteGlow, px - sz / 2, py - sz / 2, sz, sz);
+        }
+        drawFractalLightning(x1, y1, x2, y2, 16, boltColor, 1.3, 0);
+        ctx.restore();
+      }
+
+      function drawHeroSignatureVFX(h, hx, hy, t) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        if (h.name === 'Thor') {
+          ctx.globalAlpha = 0.78;
+          ctx.drawImage(SPRITES.cyanGlow, hx + 8, hy - 58, 74, 74);
+          if (Math.random() < 0.35) {
+            drawFractalLightning(hx + 44, hy - 22, hx + 44 + (Math.random() - 0.5) * 44, hy - 86, 16, '#38bdf8', 1.4, 0);
+          }
+        } else if (h.name === 'Doctor Strange') {
+          const mx = hx + 28;
+          const my = hy - 18;
+          ctx.globalAlpha = 0.65;
+          ctx.drawImage(SPRITES.goldGlow, mx - 34, my - 34, 68, 68);
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(t * 1.8);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeRect(-14, -14, 28, 28);
+          ctx.rotate(Math.PI / 4);
+          ctx.strokeRect(-14, -14, 28, 28);
+          ctx.restore();
+        } else if (h.name === 'Shang-Chi') {
+          for (let r = 0; r < 5; r++) {
+            const a = t * 3.2 + (r / 5) * Math.PI * 2;
+            const rx = hx + 26 + Math.cos(a) * 24;
+            const ry = hy - 18 + Math.sin(a) * 9;
+            ctx.globalAlpha = 0.65;
+            ctx.drawImage(SPRITES.goldGlow, rx - 15, ry - 15, 30, 30);
+          }
+        } else if (h.name === 'Loki') {
+          ctx.globalAlpha = 0.52;
+          ctx.drawImage(SPRITES.emeraldMist, hx - 12, hy - 44, 78, 78);
+          ctx.drawImage(SPRITES.emeraldGlow, hx + 6, hy - 26, 48, 48);
+        } else if (h.name === 'Hulk') {
+          ctx.globalAlpha = 0.42;
+          ctx.drawImage(SPRITES.emeraldMist, hx - 35, hy - 35, 110, 110);
+        } else if (h.name === 'Captain America') {
+          ctx.globalAlpha = 0.45;
+          ctx.drawImage(SPRITES.cyanGlow, hx - 18, hy - 18, 62, 62);
+        } else if (h.name === 'Ant-Man') {
+          ctx.globalAlpha = 0.55;
+          ctx.drawImage(SPRITES.fireGlow, hx - 16, hy - 32, 46, 46);
+        } else if (h.name === 'Spider-Man') {
+          ctx.globalAlpha = 0.55;
+          ctx.drawImage(SPRITES.fireGlow, hx + 8, hy - 22, 40, 40);
+        }
+        ctx.restore();
+      }
+
+      function render() {
+        const now = performance.now() * 0.001;
+        ctx.clearRect(0, 0, 1280, 720);
+
+        ctx.save();
+        const sx = (Math.random() - 0.5) * state.shake;
+        const sy = (Math.random() - 0.5) * state.shake;
+        ctx.translate(640 + state.camX + sx, 360 + state.camY + sy);
+        ctx.scale(state.camScale, state.camScale);
+        ctx.translate(-640, -360);
+
+        // 1. Battlefield Background
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          ctx.drawImage(bgImg, 0, 0, 1280, 720);
+        } else {
+          ctx.fillStyle = '#07121e';
+          ctx.fillRect(0, 0, 1280, 720);
+        }
+
+        // Subtle atmospheric contrast vignette
+        const vig = ctx.createRadialGradient(640, 360, 260, 640, 360, 820);
+        vig.addColorStop(0, 'rgba(3, 7, 12, 0.14)');
+        vig.addColorStop(1, 'rgba(1, 3, 6, 0.62)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, 1280, 720);
+
+        // 3. Doctor Doom's Abyssal Vortex & Pre-Bug Eclipse
+        const doomX = 1005 + state.doomKnockback * 190;
+        const doomY = 420 + state.doomYOffset;
+        const isAscended = state.doomPowerTier === 2;
+
+        if (isAscended) {
+          ctx.save();
+          const eclipseShade = ctx.createRadialGradient(doomX, 380, 70, doomX, 380, 820);
+          eclipseShade.addColorStop(0, 'rgba(1, 3, 4, 0.46)');
+          eclipseShade.addColorStop(0.45, 'rgba(1, 3, 5, 0.74)');
+          eclipseShade.addColorStop(1, 'rgba(0, 1, 3, 0.88)');
+          ctx.fillStyle = eclipseShade;
+          ctx.fillRect(0, 0, 1280, 720);
+          ctx.restore();
+          drawVolumetricShaft(doomX, 70, 290, 560, 'rgba(16, 216, 148, 0.24)');
+          drawVolumetricShaft(doomX - 60, 40, 190, 520, 'rgba(168, 85, 247, 0.20)');
+        }
+
+        drawAbyssalVortex(doomX, doomY - 12, now, state.matrixStability, isAscended);
+
+        // 4. Heroes Grounded on Stone Citadel (with dynamic attack motion)
+        HERO_ROSTER.forEach((h) => {
+          if (!h.img.complete || h.img.naturalWidth === 0) return;
+          const bob = Math.sin(now * 2.1 + h.phase) * 1.8;
+          const hx = h.x + h.offX;
+          const hy = h.y + h.offY;
+          const sc = h.scale * h.scaleMult;
+          const w = h.img.naturalWidth * sc;
+          const ht = h.img.naturalHeight * sc;
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+          ctx.beginPath();
+          ctx.ellipse(hx, h.y + ht * 0.46, w * 0.36, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(hx, hy + bob);
+          ctx.rotate(h.rot);
+          if (h.flipX) ctx.scale(-1, 1);
+          ctx.drawImage(h.img, -w / 2, -ht / 2, w, ht);
+          ctx.restore();
+          drawHeroSignatureVFX(h, hx, hy + bob, now);
+        });
+
+        // 5. Doctor Doom on Right Side (vanishes cleanly when defeated)
+        if (state.doomAlpha > 0.01 && doomImg.complete && doomImg.naturalWidth > 0) {
+          const doomScale = isAscended ? 0.45 : 0.40;
+          const dw = doomImg.naturalWidth * doomScale;
+          const dh = doomImg.naturalHeight * doomScale;
+          ctx.save();
+          ctx.globalAlpha = state.doomAlpha;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+          ctx.beginPath();
+          ctx.ellipse(doomX, 555, dw * 0.34, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.drawImage(doomImg, doomX - dw / 2, doomY - dh / 2, dw, dh);
+          ctx.restore();
+        }
+
+        // 6. Rolling Ground Fog in front of boots (depth integration!)
+        ctx.save();
+        groundFog.forEach((gf) => {
+          gf.x += gf.vx * 0.016;
+          if (gf.x > 1380) gf.x = -260;
+          ctx.globalAlpha = gf.alpha;
+          ctx.drawImage(SPRITES.darkSmoke, gf.x - gf.w / 2, gf.y - gf.h / 2, gf.w, gf.h);
+        });
+        ctx.restore();
+
+        // 7. Restraint Chains / Sanctum Arcane Containment Sphere (Zero triangle lines!)
+        if (state.restraintMode === 'CHAINS') {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          [[-35, -30], [0, 10], [30, 48]].forEach(([ox, oy], idx) => {
+            drawCurvedPlasmaStream(295, 428, doomX + ox * 0.4, doomY + oy, SPRITES.goldGlow, '#fbbf24', 14, now, idx * 1.3);
+          });
+          ctx.translate(doomX, doomY - 10);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
+          ctx.lineWidth = 2.6;
+          for (let c = 0; c < 2; c++) {
+            ctx.beginPath();
+            ctx.ellipse(0, c === 0 ? -18 : 28, 72, 22, c === 0 ? -0.25 : 0.22, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (state.restraintMode === 'DOME') {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          // Translucent glowing Spherical Containment Membrane
+          const domeR = 148;
+          const dGrad = ctx.createRadialGradient(doomX, doomY, domeR * 0.25, doomX, doomY, domeR);
+          dGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          dGrad.addColorStop(0.68, 'rgba(56, 189, 248, 0.14)');
+          dGrad.addColorStop(0.88, 'rgba(16, 216, 148, 0.42)');
+          dGrad.addColorStop(0.96, 'rgba(251, 191, 36, 0.72)');
+          dGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = dGrad;
+          ctx.beginPath();
+          ctx.arc(doomX, doomY, domeR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Orbiting 3D-perspective Golden Sanctum & Emerald Seidr Binding Rings (no triangle chords)
+          ctx.translate(doomX, doomY);
+          for (let r = 0; r < 2; r++) {
+            ctx.save();
+            ctx.rotate(r === 0 ? now * 0.7 : -now * 0.55);
+            ctx.strokeStyle = r === 0 ? 'rgba(251, 191, 36, 0.85)' : 'rgba(56, 189, 248, 0.82)';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 134, 46, r === 0 ? 0.32 : -0.38, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // 8. Continuous Clash Beams + Larger Once-Only Thrown Shield & Shang-Chi Rings + Thor Thunder
+        function drawThrownObjects(t, at) {
+          // 1. Captain America's large Vibranium Shield: single throw-and-catch arc (0.2s -> 2.3s)
+          if (at >= 0.2 && at <= 2.3) {
+            const p = (at - 0.2) / 2.1;
+            const arc = Math.sin(p * Math.PI);
+            const sx = 365 + arc * 600;
+            const sy = 505 - arc * 125 - Math.sin(p * Math.PI * 2) * 32;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(t * 22);
+            // Outer vibranium rim & concentric star bands (radius 34px)
+            const sg = ctx.createRadialGradient(0, 0, 3, 0, 0, 35);
+            sg.addColorStop(0, '#ffffff');
+            sg.addColorStop(0.28, '#2563eb');
+            sg.addColorStop(0.45, '#ef4444');
+            sg.addColorStop(0.66, '#e2e8f0');
+            sg.addColorStop(0.84, '#dc2626');
+            sg.addColorStop(1, '#991b1b');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.arc(0, 0, 34, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+
+            if (arc > 0.9) {
+              ctx.save();
+              ctx.globalCompositeOperation = 'screen';
+              ctx.drawImage(SPRITES.cyanGlow, sx - 90, sy - 90, 180, 180);
+              ctx.restore();
+              drawAnamorphicFlare(sx, sy, 320, 'rgba(96, 165, 250, 0.9)', 0.92);
+            }
+          }
+
+          // 2. Shang-Chi's larger Golden Ten Rings: staggered single throw-and-catch volley (0.3s -> 2.65s)
+          for (let r = 0; r < 5; r++) {
+            const rp = (at - 0.3 - r * 0.14) / 1.75;
+            if (rp < 0 || rp > 1) continue;
+            const rArc = Math.sin(rp * Math.PI);
+            const rx = 265 + rArc * 695;
+            const ry = 505 - rArc * 135 + Math.sin(rp * Math.PI * 2 + r) * 26;
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.drawImage(SPRITES.goldGlow, rx - 34, ry - 34, 68, 68);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 4.6;
+            ctx.beginPath();
+            ctx.ellipse(rx, ry, 25, 11.5, 0.35 + rp * 6, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = '#fef3c7';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            ctx.restore();
+
+            if (rArc > 0.92) {
+              ctx.save();
+              ctx.globalCompositeOperation = 'screen';
+              ctx.drawImage(SPRITES.goldGlow, rx - 55, ry - 55, 110, 110);
+              ctx.restore();
+            }
+          }
+
+          // 3. Thor's Thunder & Sky Lightning Pillars hitting Doom
+          if (Math.sin(t * 9) > 0.15) {
+            drawVolumetricShaft(985, 0, 140, 440, 'rgba(56, 189, 248, 0.22)');
+            drawFractalLightning(410, 420, 985, 395, 28, '#38bdf8', 2.8, 1);
+            drawFractalLightning(985 + Math.sin(t * 17) * 35, 0, 985, 405, 32, '#7dd3fc', 3.2, 2);
+          }
+        }
+
+        if (state.act === ACTS.CLASH_1) {
+          // Mandatory Continuous Clash Beam + Energy Convergence + Thrown Objects
+          drawCurvedPlasmaStream(295, 428, 455, 405, SPRITES.goldGlow, '#f59e0b', 18, now, 0.2);
+          drawCurvedPlasmaStream(405, 420, 455, 405, SPRITES.cyanGlow, '#38bdf8', 22, now, 1.0);
+          drawCurvedPlasmaStream(205, 425, 455, 405, SPRITES.emeraldGlow, '#10d894', 18, now, 2.1);
+
+          drawRealisticEnergyBeam(455, 405, state.clashMidX, 405, SPRITES.cyanGlow, '#38bdf8', 38, now);
+          drawRealisticEnergyBeam(455, 405, state.clashMidX, 405, SPRITES.goldGlow, '#fbbf24', 20, now + 0.35);
+          drawDoomEldritchBeam(955, 395, state.clashMidX, 405, 38, now);
+
+          drawThrownObjects(now, state.actTimer, 1);
+
+          // Grand Clash Light Shaft + Ground Illumination + Supernova Sphere
+          drawVolumetricShaft(state.clashMidX, 24, 220, 560, 'rgba(56, 189, 248, 0.22)');
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          const cSz = 245 + Math.sin(now * 26) * 28;
+          ctx.globalAlpha = 0.96;
+          ctx.drawImage(SPRITES.cyanGlow, state.clashMidX - cSz / 2, 405 - cSz / 2, cSz, cSz);
+          ctx.globalAlpha = 0.78;
+          ctx.drawImage(SPRITES.emeraldGlow, state.clashMidX - cSz * 0.74 / 2, 405 - cSz * 0.74 / 2, cSz * 0.74, cSz * 0.74);
+          ctx.globalAlpha = 0.38;
+          ctx.drawImage(SPRITES.cyanGlow, state.clashMidX - 190, 485, 380, 115);
+          ctx.restore();
+          drawAnamorphicFlare(state.clashMidX, 405, 580, 'rgba(125, 211, 252, 0.85)', 0.95);
+        } else if (state.act === ACTS.CLASH_2 && state.actTimer < 2.6) {
+          // Ascended Doom continuous eldritch beam + void tendrils deflected by Hero Arcane Dome
+          drawDoomEldritchBeam(955, 395, 425, 405, 40, now);
+          for (let w = 0; w < 2; w++) {
+            const targetY = 325 + w * 135 + Math.sin(now * 8 + w) * 18;
+            drawDoomEldritchBeam(955, 375 + (w - 0.5) * 30, 415, targetY, 16, now + w * 0.6);
+          }
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          const dg = ctx.createRadialGradient(340, 435, 90, 340, 435, 220);
+          dg.addColorStop(0, 'rgba(0,0,0,0)');
+          dg.addColorStop(0.72, 'rgba(56, 189, 248, 0.22)');
+          dg.addColorStop(0.88, 'rgba(251, 191, 36, 0.58)');
+          dg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = dg;
+          ctx.beginPath();
+          ctx.arc(340, 435, 220, -Math.PI * 0.62, Math.PI * 0.22);
+          ctx.fill();
+          ctx.drawImage(SPRITES.goldGlow, 370, 315, 130, 130);
+          ctx.restore();
+          drawAnamorphicFlare(430, 405, 340, 'rgba(251, 191, 36, 0.85)', 0.9);
+        } else if (state.act === ACTS.FINAL_CONFRONTATION && state.actTimer < 3.1) {
+          const originX = 465;
+          const originY = 405;
+          // Mandatory Continuous Combined Ultimate Torrent + Sky Lightning + Thrown Relics!
+          drawVolumetricShaft(originX, 0, 120, 460, 'rgba(56, 189, 248, 0.28)');
+          drawFractalLightning(originX, 0, originX, originY, 26, '#7dd3fc', 3.2, 2);
+          drawCurvedPlasmaStream(295, 428, originX, originY, SPRITES.goldGlow, '#f59e0b', 22, now, 0.4);
+          drawCurvedPlasmaStream(205, 425, originX, originY, SPRITES.emeraldGlow, '#10d894', 20, now, 1.5);
+          drawVolumetricShaft(985, 40, 270, 560, 'rgba(251, 191, 36, 0.30)');
+          drawRealisticEnergyBeam(originX, originY, 985, 405, SPRITES.goldGlow, '#fbbf24', 58, now);
+          drawRealisticEnergyBeam(originX, originY, 985, 405, SPRITES.cyanGlow, '#38bdf8', 36, now + 0.4);
+          drawRealisticEnergyBeam(originX, originY, 985, 405, SPRITES.emeraldGlow, '#10d894', 24, now + 0.8);
+
+          drawThrownObjects(now, state.actTimer, 1.2);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          const fSz = 315 + Math.sin(now * 28) * 32;
+          ctx.drawImage(SPRITES.goldGlow, 985 - fSz / 2, 405 - fSz / 2, fSz, fSz);
+          ctx.globalAlpha = 0.48;
+          ctx.drawImage(SPRITES.goldGlow, 985 - 225, 490, 450, 130);
+          ctx.restore();
+          drawAnamorphicFlare(985, 405, 740, 'rgba(251, 191, 36, 0.96)', 0.98);
+        }
+
+        // 9. Fractal Lightning Bolts
+        state.bolts.forEach((b) => {
+          const p0 = b.pts[0];
+          const pN = b.pts[b.pts.length - 1];
+          drawFractalLightning(p0.x, p0.y, pN.x, pN.y, 26, b.color, b.width, 1);
+        });
+
+        // 10. Feathered Atmospheric Shockwave Blast Rings
+        state.shockwaves.forEach((sw) => {
+          const alpha = Math.max(0, 1 - sw.r / sw.maxR);
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.translate(sw.x, sw.y);
+          ctx.scale(1, 0.56);
+          const sg = ctx.createRadialGradient(0, 0, Math.max(1, sw.r - 24), 0, 0, sw.r + 12);
+          sg.addColorStop(0, 'rgba(0,0,0,0)');
+          sg.addColorStop(0.6, sw.color);
+          sg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = alpha * 0.55;
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(0, 0, sw.r + 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 11. Motion-Blurred Velocity Sparks
+        state.particles.forEach((p) => {
+          const alpha = Math.max(0, 1 - p.life / p.maxLife);
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.r * 0.85;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 12. Out-of-Focus Foreground Bokeh Embers
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        bokehEmbers.forEach((be) => {
+          be.x = (be.x + be.vx * 0.016 + 1280) % 1280;
+          be.y = (be.y + be.vy * 0.016 + 720) % 720;
+          ctx.globalAlpha = 0.22 + 0.16 * Math.sin(now * 2 + be.phase);
+          ctx.drawImage(be.color, be.x - be.size, be.y - be.size, be.size * 2, be.size * 2);
+        });
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      let lastTs = performance.now();
       function loop(now) {
-        const dt = Math.min(0.04, (now - lastTs) / 1000);
+        const dt = Math.min(0.1, (now - lastTs) / 1000);
         lastTs = now;
         update(dt);
         render();
         requestAnimationFrame(loop);
       }
 
-      document.getElementById('btnRetryChallenge').addEventListener('click', () => {
-        document.getElementById('timeoutOverlay').classList.remove('is-open');
-        enterScene(3);
-      });
-      document.getElementById('btnReplayAdventure').addEventListener('click', () => {
-        if (window.MULTIVERSE_PROGRESSION) window.MULTIVERSE_PROGRESSION.resetProgress();
-        window.location.href = '../spiderman/index.html';
-      });
-
-      enterScene(1);
+      enterAct(ACTS.OPENING);
       requestAnimationFrame(loop);
     })();
   </script>
   <script src="../shared/briefing.js" data-game="doom"></script>
 </body>
+
 </html>
