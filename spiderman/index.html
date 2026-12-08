@@ -1597,9 +1597,10 @@ const CONFIG = {
     BASE_SPEED: 320,
     MAX_SPEED: 480,
     MIN_SPEED: 180,
-    CATCH_DISTANCE: 140, // Proximity required for web capture
+    CATCH_DISTANCE: 220, // Practical proximity required for web capture
     CHASE_ASSIST_MIN: 160,
-    CHASE_ASSIST_MAX: 440,
+    CHASE_ASSIST_MAX: 480,
+    MAX_LEAD_DISTANCE: 740, // Right screen-edge limit: CAMERA.LEAD_X (160) + CANVAS_WIDTH/2 (640) - 60px margin
     MALFUNCTION_TRIGGER_X: 3800, // Distance when bird triggers the misfire moment
     FINAL_CATCH_X: 6200
   },
@@ -5740,21 +5741,37 @@ class BirdTarget {
       }
     }
 
-    // Task 9: Dynamic Chase Assist
-    // Maintain a fun, readable distance window (160px - 400px ahead of Spider-Man)
+    // Task 9: Dynamic Chase Assist & Practical Distance Limit
+    // Keep bird within readable distance (<= MAX_LEAD_DISTANCE) and hover at Oscorp Summit instead of escaping off-map
     const distanceToHero = this.x - hero.x;
+    const hoverCenterX = CONFIG.BIRD.FINAL_CATCH_X - 40;
     let desiredSpeed = targetWp ? targetWp.speed : CONFIG.BIRD.BASE_SPEED;
 
-    if (distanceToHero > CONFIG.BIRD.CHASE_ASSIST_MAX) {
-      // Spider-Man fell behind: bird glides slower so player catches up
-      desiredSpeed = Math.max(CONFIG.BIRD.MIN_SPEED, desiredSpeed * 0.72);
-    } else if (distanceToHero < CONFIG.BIRD.CHASE_ASSIST_MIN && this.x < CONFIG.BIRD.FINAL_CATCH_X) {
-      // Spider-Man is getting close before the scripted moment: bird accelerates with evasive flutter
-      desiredSpeed = Math.min(CONFIG.BIRD.MAX_SPEED, desiredSpeed * 1.35);
-    }
+    if (this.x >= CONFIG.BIRD.FINAL_CATCH_X - 80) {
+      // Hover & circle gracefully over Oscorp Summit catch zone so player can always catch up
+      const hoverX = hoverCenterX + Math.sin(this.flightTime * 1.4) * 65;
+      const prevX = this.x;
+      this.x = Phaser.Math.Linear(this.x, hoverX, 0.05);
+      this.vx = dt > 0 ? (this.x - prevX) / dt : 0;
+    } else {
+      if (distanceToHero > CONFIG.BIRD.CHASE_ASSIST_MAX) {
+        // Spider-Man fell behind: bird glides noticeably slower so player closes the gap
+        desiredSpeed = Math.max(40, Math.min(CONFIG.BIRD.MIN_SPEED, (hero.vx || 180) * 0.55));
+      } else if (distanceToHero < CONFIG.BIRD.CHASE_ASSIST_MIN) {
+        // Spider-Man is getting close before the scripted moment: bird accelerates with evasive flutter
+        desiredSpeed = Math.min(CONFIG.BIRD.MAX_SPEED, desiredSpeed * 1.35);
+      }
 
-    // Smooth acceleration toward desired speed
-    this.vx = Phaser.Math.Linear(this.vx, desiredSpeed, 0.05);
+      // Smooth acceleration toward desired speed
+      this.vx = Phaser.Math.Linear(this.vx, desiredSpeed, 0.05);
+      this.x += this.vx * dt;
+
+      // Hard distance limit so the falcon never escapes out of practical web-chase range
+      if (this.x - hero.x > CONFIG.BIRD.MAX_LEAD_DISTANCE) {
+        this.x = hero.x + CONFIG.BIRD.MAX_LEAD_DISTANCE;
+        this.vx = Math.min(this.vx, Math.max(0, hero.vx || 0));
+      }
+    }
 
     // Vertical flight bobbing & target alignment
     const targetY = targetWp ? targetWp.y : 300;
@@ -5764,9 +5781,6 @@ class BirdTarget {
     if (dt > 0) {
       this.vy = (this.y - prevY) / dt;
     }
-
-    // Advance horizontal position
-    this.x += this.vx * dt;
 
     // Directional bank & rotation
     const bankAngle = Math.atan2(this.vy + Math.cos(this.flightTime * 4.5) * 80, this.vx) * 0.35;
@@ -9240,9 +9254,10 @@ class MainGameScene extends Phaser.Scene {
       this.hero.update(dt, this.inputMgr, false, 0);
     }
 
-    // Task 39: Final Proximity Check to Catch Bird
+    // Task 39: Practical Proximity & Web-Reach Catch Check
     const distToBird = Phaser.Math.Distance.Between(this.hero.x, this.hero.y, this.bird.x, this.bird.y);
-    if (this.bird.x >= CONFIG.BIRD.FINAL_CATCH_X - 180 && distToBird <= CONFIG.BIRD.CATCH_DISTANCE + 80) {
+    const inHorizontalCatchZone = this.hero.x >= this.bird.x - 160 && Math.abs(this.hero.y - this.bird.y) <= 340;
+    if (this.bird.x >= CONFIG.BIRD.FINAL_CATCH_X - 180 && (distToBird <= CONFIG.BIRD.CATCH_DISTANCE + 80 || inHorizontalCatchZone)) {
       this.triggerBirdCatch();
     }
   }
