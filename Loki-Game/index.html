@@ -372,8 +372,8 @@
    ========================================================================== */
     #tesseract-chamber {
       position: absolute;
-      top: 428px;
-      left: 1091px;
+      top: 385px;
+      left: 640px;
       transform: translate(-50%, -50%);
       width: 140px;
       height: 140px;
@@ -637,13 +637,13 @@
       transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
     }
 
-    /* Master high-fidelity Loki Art with Seamless Vignette Mask (No Box Borders!) */
+    /* Master high-fidelity Loki Art with Seamless Floor Fade */
     .loki-master-art {
       width: 100%;
       height: 100%;
       object-fit: contain;
-      -webkit-mask-image: radial-gradient(ellipse 85% 80% at 72% 38%, black 45%, rgba(0, 0, 0, 0.7) 65%, transparent 90%);
-      mask-image: radial-gradient(ellipse 85% 80% at 72% 38%, black 45%, rgba(0, 0, 0, 0.7) 65%, transparent 90%);
+      -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+      mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
       animation: lokiIdleBreath 4s ease-in-out infinite alternate;
       transition: filter 0.5s ease, transform 0.5s ease;
     }
@@ -655,15 +655,34 @@
     }
 
     .loki-actor-glitch .loki-master-art {
-      filter: brightness(1.1) contrast(1.14);
-      animation: lokiGlitchJitter 0.15s infinite alternate;
+      filter: brightness(1.15) contrast(1.18) drop-shadow(-12px 0 8px rgba(16, 185, 129, 0.55)) drop-shadow(12px 0 8px rgba(0, 210, 255, 0.45));
+      animation: lokiPhaseEcho 0.9s infinite alternate ease-in-out;
+    }
+
+    @keyframes lokiPhaseEcho {
+      0% {
+        transform: translateX(-3px) scale(1);
+        opacity: 0.92;
+      }
+
+      50% {
+        transform: translateX(3px) scale(1.015);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateX(-1px) scale(0.995);
+        opacity: 0.95;
+      }
     }
 
     .loki-actor-victory .loki-master-art {
-      filter: brightness(1.18) contrast(1.12);
+      filter: brightness(1.18) contrast(1.12) drop-shadow(0 0 22px rgba(16, 185, 129, 0.45));
     }
 
-    /* Hide legacy DOM particles & aura in cinematic mode so canvas renders seamlessly */
+    /* Hide legacy DOM actors/chamber in cinematic mode so 60fps Canvas layers Loki cleanly behind Tesseract */
+    .cinematic-active #loki-container,
+    .cinematic-finished #loki-container,
     .cinematic-active .loki-magic-aura,
     .cinematic-active .loki-particles,
     .cinematic-active .loki-casting-runes,
@@ -838,15 +857,81 @@
     #phase-intro {
       justify-content: center;
       align-items: center;
-      background: radial-gradient(circle at center, rgba(3, 4, 10, 0.65) 0%, rgba(3, 4, 10, 0.9) 100%);
+      background: radial-gradient(circle at center, rgba(3, 8, 16, 0.55) 0%, rgba(2, 4, 10, 0.92) 100%);
+      overflow: hidden;
+    }
+
+    #phase-intro::before {
+      content: "";
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      border: 1px dashed rgba(16, 185, 129, 0.28);
+      box-shadow: 0 0 60px rgba(0, 210, 255, 0.12), inset 0 0 40px rgba(16, 185, 129, 0.08);
+      animation: introAstrolabeSpin 28s linear infinite;
+      pointer-events: none;
+    }
+
+    #phase-intro::after {
+      content: "";
+      position: absolute;
+      width: 390px;
+      height: 390px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      border-top-color: rgba(242, 201, 76, 0.45);
+      border-bottom-color: rgba(0, 210, 255, 0.45);
+      animation: introAstrolabeSpinReverse 18s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes introAstrolabeSpin {
+      0% {
+        transform: rotate(0deg) scale(0.96);
+      }
+
+      50% {
+        transform: rotate(180deg) scale(1.03);
+      }
+
+      100% {
+        transform: rotate(360deg) scale(0.96);
+      }
+    }
+
+    @keyframes introAstrolabeSpinReverse {
+      0% {
+        transform: rotate(360deg);
+      }
+
+      100% {
+        transform: rotate(0deg);
+      }
     }
 
     .intro-titles {
+      position: relative;
+      z-index: 2;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      animation: introFadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: introPedestalSettle 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes introPedestalSettle {
+      0% {
+        opacity: 0;
+        transform: translateY(-28px) scale(0.94);
+        letter-spacing: 6px;
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        letter-spacing: normal;
+      }
     }
 
     .sub-title {
@@ -1855,9 +1940,18 @@
       animation: cameraImpulseShake 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
     }
 
-    /* Vault Cosmic Awakening Circuit Surge */
+    /* Temporal Bullet-Time Freeze & Vault Cosmic Surge */
+    .vault-chrono-freeze #bg-vault {
+      filter: contrast(1.32) brightness(0.72) saturate(0.45);
+      transition: filter 0.65s ease;
+    }
+
+    .vault-chrono-freeze .vault-lighting-overlay {
+      opacity: 0.35;
+    }
+
     .vault-cosmic-surge #bg-vault {
-      filter: contrast(1.28) brightness(1.22) drop-shadow(0 0 45px rgba(0, 210, 255, 0.6));
+      filter: contrast(1.26) brightness(1.18) drop-shadow(0 0 45px rgba(16, 185, 129, 0.55));
       transition: filter 1.2s ease;
     }
 
@@ -2585,7 +2679,7 @@
 
         <!-- Master Consistent Loki Character -->
         <div class="loki-sprite-wrapper" id="loki-actor">
-          <img id="loki-master" class="loki-master-art" src="assets/characters/loki-catch.png"
+          <img id="loki-master" class="loki-master-art" src="assets/characters/loki-walk.png"
             alt="Loki in dark green Asgardian armor">
           <div class="loki-casting-runes" id="loki-runes"></div>
           <div class="loki-tesseract-dock" id="loki-held-cube">
@@ -2898,7 +2992,8 @@
                 <div style="color:#fbbf24; font-weight:700; margin-bottom:4px;">💡 FOCUS AREA:</div>
                 <div>Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Elements</strong> tab, locate
                   <code>#tva-timeline-node</code>, and restore its <code>data-branch</code> attribute back to the Sacred
-                  Timeline.</div>
+                  Timeline.
+                </div>
               </div>
 
               <div class="terminal-actions">
@@ -2990,13 +3085,14 @@
       const lokiActor = document.getElementById('loki-actor');
       const lokiMasterArt = document.getElementById('loki-master');
       const LOKI_POSES = {
-        idle: 'assets/characters/loki-catch.png',
-        casting: 'assets/characters/loki-catch.png',
-        glitch: 'assets/characters/loki-surprise-cutout.png',
-        victory: 'assets/characters/loki-catch.png'
+        idle: 'assets/characters/loki-walk.png',
+        casting: 'assets/characters/loki-scepter.png',
+        glitch: 'assets/characters/loki-catch.png',
+        victory: 'assets/characters/loki-throne.png'
       };
 
-      // Phase Layers
+      // Also update Loki DOM image default source
+      if (lokiMasterArt) lokiMasterArt.src = LOKI_POSES.idle;
       const phases = {
         intro: document.getElementById('phase-intro'),
         puzzle: document.getElementById('phase-puzzle'),
@@ -3086,7 +3182,13 @@
             phases.intro.classList.add('active');
             setLokiState('');
             if (lokiContainer) lokiContainer.style.left = '-15px';
-            vaultScene.style.transform = 'translateZ(0px)';
+            vaultScene.style.transition = 'transform 2.4s cubic-bezier(0.16, 1, 0.3, 1)';
+            vaultScene.style.transform = 'scale(1.06) translateY(-16px)';
+            setTimeout(() => {
+              if (currentState === STATES.INTRO && vaultScene) {
+                vaultScene.style.transform = 'scale(1.0) translateY(0px)';
+              }
+            }, 80);
             dismissInfiltrationAlarms();
             isTransitioning = false;
             break;
@@ -3094,8 +3196,12 @@
           case STATES.MIRROR_PUZZLE:
             phases.puzzle.classList.add('active');
             setLokiState('loki-actor-casting');
-            if (lokiContainer) lokiContainer.style.left = '-15px';
-            vaultScene.style.transform = 'translateZ(0px)';
+            if (lokiContainer) {
+              lokiContainer.style.transition = 'left 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+              lokiContainer.style.left = '-15px';
+            }
+            vaultScene.style.transition = 'transform 0.9s cubic-bezier(0.16, 1, 0.3, 1)';
+            vaultScene.style.transform = 'scale(1.02) translate(8px, 0px)';
             showDialogue("A dual-harmonic containment grid. Let us see if its architects were clever.");
             initComplexMirrorPuzzle();
             isTransitioning = false;
@@ -3660,24 +3766,39 @@
             continue;
           }
 
+          const progress = 1 - arc.alpha;
           ctx.save();
+          // Twin counter-curved Seidr projection ribbons onto the rotated mirror
+          for (let strand = -1; strand <= 1; strand += 2) {
+            ctx.beginPath();
+            ctx.moveTo(arc.startX, arc.startY);
+            const midX = (arc.startX + arc.targetX) * 0.5;
+            const midY = (arc.startY + arc.targetY) * 0.5 + strand * (28 * arc.alpha);
+            ctx.quadraticCurveTo(midX, midY, arc.targetX, arc.targetY);
+            ctx.strokeStyle = strand > 0 ? `rgba(16, 216, 148, ${arc.alpha * 0.9})` : `rgba(242, 201, 76, ${arc.alpha * 0.65})`;
+            ctx.lineWidth = strand > 0 ? 2.8 : 1.6;
+            ctx.shadowColor = '#10d894';
+            ctx.shadowBlur = 14;
+            ctx.stroke();
+          }
+
+          // Rotating Norse rune sigil expanding around the mirror pivot
+          ctx.translate(arc.targetX, arc.targetY);
+          ctx.rotate(progress * Math.PI * 1.4);
+          const ringR = 16 + progress * 24;
           ctx.beginPath();
-          ctx.moveTo(arc.startX, arc.startY);
-
-          const midX = (arc.startX + arc.targetX) / 2;
-          const midY = (arc.startY + arc.targetY) / 2;
-          const jitterX = Math.sin(beamPulsePhase * 4 + i) * 18;
-          const jitterY = Math.cos(beamPulsePhase * 4 + i) * 18;
-
-          ctx.quadraticCurveTo(midX + jitterX, midY + jitterY, arc.targetX, arc.targetY);
-          ctx.strokeStyle = `rgba(0, 255, 119, ${arc.alpha})`;
-          ctx.lineWidth = 3.5;
-          ctx.shadowColor = '#00ff77';
-          ctx.shadowBlur = 18;
+          ctx.setLineDash([7, 5]);
+          ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(52, 211, 153, ${arc.alpha * 0.9})`;
+          ctx.lineWidth = 2;
           ctx.stroke();
 
-          ctx.strokeStyle = `rgba(255, 255, 255, ${arc.alpha * 0.9})`;
-          ctx.lineWidth = 1.2;
+          ctx.rotate(-progress * Math.PI * 2.8);
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(0, 0, ringR * 0.68, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(253, 224, 71, ${arc.alpha * 0.75})`;
+          ctx.lineWidth = 1.4;
           ctx.stroke();
           ctx.restore();
         }
@@ -3856,458 +3977,1055 @@
       }
 
       // ==========================================================================
-      // PHASE 4: CINEMATIC GRAND FINALE - CLAIM THE TESSERACT
+      // PHASE 4: CINEMATIC GRAND FINALE - CHRONO-ILLUSION HEIST SEQUENCE
       // ==========================================================================
       let cinematicVFXRunning = false;
       let cinematicVFXAnimId = null;
+      let heistTimers = [];
+
+      function clearHeistTimers() {
+        heistTimers.forEach(id => clearTimeout(id));
+        heistTimers = [];
+      }
 
       // --------------------------------------------------------------------------
-      // High-Performance 60fps 4D Hypercube & Particle Physics VFX Engine
+      // Multi-Pose Shot-Director Compositor Engine (Centered Tesseract + Exact Hand Magic)
+      // Draws Loki BEHIND the centered Tesseract (>90% visible) with hand-locked Seidr VFX
       // --------------------------------------------------------------------------
       const CinematicEngine = (() => {
         const vfxCanvas = document.getElementById('cinematic-vfx-canvas');
         const vfxCtx = vfxCanvas ? vfxCanvas.getContext('2d') : null;
 
-        // ------------------------------------------------------------------------
-        // 1. NEW SOLID 3D CRYSTALLINE TESSERACT GEOMETRY
-        // ------------------------------------------------------------------------
-        const cubeVerts = [
-          [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-          [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
-        ];
-        const cubeFaces = [
-          [0, 1, 2, 3], // back
-          [4, 5, 6, 7], // front
-          [0, 1, 5, 4], // bottom
-          [2, 3, 7, 6], // top
-          [0, 3, 7, 4], // left
-          [1, 2, 6, 5]  // right
-        ];
-        const cubeEdges = [
-          [0, 1], [1, 2], [2, 3], [3, 0],
-          [4, 5], [5, 6], [6, 7], [7, 4],
-          [0, 4], [1, 5], [2, 6], [3, 7]
-        ];
+        const tesseractImg = new Image();
+        tesseractImg.src = 'assets/images/tesseract.png';
 
-        const ambientDust = Array.from({ length: 40 }, (_, i) => ({
+        const LOKI_SPRITE_SPECS = {
+          stand: {
+            src: 'assets/characters/loki-stand.png',
+            flipX: false,
+            hands: [
+              { nx: 0.12, ny: 0.17, label: 'scepterGem', primary: true },
+              { nx: 0.89, ny: 0.67, label: 'anchorHand', primary: false }
+            ]
+          },
+          scepter: {
+            src: 'assets/characters/loki-scepter.png',
+            flipX: true,
+            hands: [
+              { nx: 0.42, ny: 0.24, label: 'castPalm', primary: true },
+              { nx: 0.87, ny: 0.20, label: 'scepterGem', primary: true }
+            ]
+          },
+          catchPose: {
+            src: 'assets/characters/loki-catch-pose.png',
+            flipX: false,
+            hands: [
+              { nx: 0.13, ny: 0.13, label: 'scepterGem', primary: true },
+              { nx: 0.70, ny: 0.56, label: 'anchorHand', primary: false }
+            ]
+          }
+        };
+
+        const loadedSprites = {};
+        Object.entries(LOKI_SPRITE_SPECS).forEach(([key, spec]) => {
+          const im = new Image();
+          im.src = spec.src;
+          loadedSprites[key] = im;
+        });
+
+        // Pre-baked soft Gaussian mist puff sprite for volumetric smoke
+        const smokePuffSprite = (() => {
+          const c = document.createElement('canvas');
+          c.width = 128;
+          c.height = 128;
+          const cx = c.getContext('2d');
+          const g = cx.createRadialGradient(64, 64, 4, 64, 64, 62);
+          g.addColorStop(0, 'rgba(180, 255, 226, 0.42)');
+          g.addColorStop(0.45, 'rgba(16, 185, 129, 0.16)');
+          g.addColorStop(1, 'transparent');
+          cx.fillStyle = g;
+          cx.fillRect(0, 0, 128, 128);
+          return c;
+        })();
+
+        const ambientDust = Array.from({ length: 50 }, (_, i) => ({
           x: (i * 97) % 1280,
-          y: 70 + ((i * 173) % 560),
-          vx: -0.18 + (i % 5) * 0.08,
-          vy: -0.12 - (i % 4) * 0.06,
-          r: 0.9 + (i % 3) * 0.7,
+          y: 60 + ((i * 173) % 580),
+          vx: -0.14 + (i % 5) * 0.06,
+          vy: -0.12 - (i % 4) * 0.05,
+          r: 0.7 + (i % 3) * 0.65,
           phase: i * 0.7,
-          color: i % 3 === 0 ? '#6ee7b7' : '#7dd3fc'
+          color: i % 3 === 0 ? '#a7f3d0' : '#bae6fd'
         }));
 
-        const cosmicMotes = Array.from({ length: 32 }, (_, i) => ({
-          angle: (i / 32) * Math.PI * 2,
-          orbitR: 28 + (i % 5) * 7,
-          speed: 0.022 + (i % 4) * 0.009,
-          tilt: 0.35 + (i % 3) * 0.22,
+        const cosmicMotes = Array.from({ length: 34 }, (_, i) => ({
+          angle: (i / 34) * Math.PI * 2,
+          orbitR: 34 + (i % 5) * 9,
+          speed: 0.9 + (i % 4) * 0.35,
+          tilt: 0.32 + (i % 3) * 0.2,
           yOffset: ((i % 7) - 3) * 4,
-          size: 1.1 + (i % 3) * 0.6,
-          alpha: 0.38 + (i % 4) * 0.16
+          size: 0.9 + (i % 3) * 0.55,
+          alpha: 0.35 + (i % 4) * 0.14
         }));
 
-        // ------------------------------------------------------------------------
-        // ------------------------------------------------------------------------
-        // 2. NEW ENERGY CONTAINMENT SHIELD & APERTURE DISSOLUTION (NO GLASS SHARDS)
-        // ------------------------------------------------------------------------
-        let shieldVisible = false;
-        let shieldState = 'INTACT'; // INTACT | OVERRIDING | DISSOLVING | OPEN
-        let shieldRadius = 82;
-        let shieldX = 900;
-        let shieldY = 410;
-        let shieldRot = 0;
-        let overrideProgress = 0; // 0 -> 1 Seidr frequency hijack
-        let irisOpen = 0;         // 0 -> 1 aperture peel + fade
-        let dissolveWisps = [];   // Upward evaporating plasma wisps
-        let implosionRings = [];
+        // Core Centered Choreography State
+        let freezeActive = false;
+        let shieldVisible = true;
+        let shieldHijack = 0;        // 0 -> 1 barrier shifts cyan -> emerald
+        let shieldBreak = 0;         // 0 -> 1 dissolving shatter outward
+        let handPower = 0;           // 0 -> 1 intensity of palm mandalas & Seidr streams
+        let beamConnect = 0;         // 0 -> 1 strength of streams linking hands to centered Tesseract
+        let cubeX = 640;
+        let cubeY = 365;
+        let cubeScale = 0.84;
+        let cubeAlpha = 1.0;
+        let cubeTilt = 0;
+        let cubeSpinMult = 1.0;
+
+        // Actor Pose Crossfade & Smooth Motion State (Planted Sideways Stance)
+        let actorPose = 'stand';
+        let prevPose = null;
+        let poseBlend = 1.0;
+        let actorX = 280;
+        let actorTargetX = 280;
+        let actorBottomY = 662;
+        let actorTargetBottomY = 662;
+        let actorHeight = 472;
+        let actorTargetHeight = 472;
+        let wakeTrail = [];
+        let illusionAlpha = 0;
+        let illusionTarget = 0;
+        let cloneProgress = [0, 0, 0, 0];
+        let cloneTargets = [0, 0, 0, 0];
+        let shieldImplode = 0;
+        let riftFlash = 0;
+
+        let smokePlumes = [];
+        let shardFragments = [];
         let shockwaves = [];
+        let eclipseRings = [];
         let sparks = [];
-        let ribbonHistory = [];
         let bloomSpot = null;
         let flareBurst = null;
-        let lightColumnAlpha = 0;
-
-        let cubeX = 900;
-        let cubeY = 410;
-        let cubeScale = 0.62;
-        let cubeVisible = true;
-        let cubeSpinMult = 1.0;
-        let cubeAngles = { x: 0.42, y: 0.65, z: 0.18 };
-        let runeAngle = 0;
-        let tendrilStrength = 0;
-        let caught = false;
-        let catchGlow = 0;
+        let lastRenderTime = 0;
 
         function reset() {
-          shieldVisible = false;
-          shieldState = 'INTACT';
-          shieldX = 900;
-          shieldY = 410;
-          shieldRot = 0;
-          overrideProgress = 0;
-          irisOpen = 0;
-          dissolveWisps = [];
-          implosionRings = [];
+          lastRenderTime = 0;
+          freezeActive = false;
+          shieldVisible = true;
+          shieldHijack = 0;
+          shieldBreak = 0;
+          handPower = 0;
+          beamConnect = 0;
+          cubeX = 640;
+          cubeY = 365;
+          cubeScale = 0.84;
+          cubeAlpha = 1.0;
+          cubeTilt = 0;
+          cubeSpinMult = 1.0;
+
+          actorPose = 'stand';
+          prevPose = null;
+          poseBlend = 1.0;
+          actorX = 280;
+          actorTargetX = 280;
+          actorBottomY = 662;
+          actorTargetBottomY = 662;
+          actorHeight = 472;
+          actorTargetHeight = 472;
+          wakeTrail = [];
+          illusionAlpha = 0;
+          illusionTarget = 0;
+          cloneProgress = [0, 0, 0, 0];
+          cloneTargets = [0, 0, 0, 0];
+          shieldImplode = 0;
+          riftFlash = 0;
+
+          smokePlumes = [];
+          shardFragments = [];
           shockwaves = [];
+          eclipseRings = [];
           sparks = [];
-          ribbonHistory = [];
           bloomSpot = null;
           flareBurst = null;
-          lightColumnAlpha = 0;
-          cubeX = 900;
-          cubeY = 410;
-          cubeScale = 0.62;
-          cubeVisible = true;
-          cubeSpinMult = 1.0;
-          cubeAngles = { x: 0.42, y: 0.65, z: 0.18 };
-          runeAngle = 0;
-          tendrilStrength = 0;
-          caught = false;
-          catchGlow = 0;
           if (vfxCtx && vfxCanvas) vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
         }
 
-        function startShieldFracture() {
-          shieldState = 'OVERRIDING';
-          overrideProgress = 0.05;
-        }
-
-        function triggerImplosionHold(cx, cy) {
-          for (let i = 0; i < 3; i++) {
-            implosionRings.push({
-              x: cx, y: cy,
-              radius: 138 + i * 32,
-              minRadius: 14,
-              speed: 5.0 + i * 0.8,
-              color: i % 2 === 0 ? '#34d399' : '#00e5ff'
-            });
+        function setActorStage(poseKey, targetX, bottomY, heightPx) {
+          if (poseKey && poseKey !== actorPose) {
+            prevPose = actorPose;
+            actorPose = poseKey;
+            poseBlend = 0.0;
+            spawnSmoke(actorX, bottomY - heightPx * 0.48, 8, 55);
           }
+          if (typeof targetX === 'number') actorTargetX = targetX;
+          if (typeof bottomY === 'number') actorTargetBottomY = bottomY;
+          if (typeof heightPx === 'number') actorTargetHeight = heightPx;
         }
 
-        function triggerShieldShatter(cx, cy) {
-          shieldState = 'DISSOLVING';
-          irisOpen = 0.02;
-          lightColumnAlpha = 0.92;
-          bloomSpot = { x: cx, y: cy, r: 300, alpha: 0.72, color: '52, 211, 153' };
-
-          shockwaves.push({ x: cx, y: cy, radius: 18, maxRadius: 380, speed: 15, alpha: 0.95, color: '#34d399' });
-          shockwaves.push({ x: cx, y: cy, radius: 10, maxRadius: 280, speed: 11, alpha: 0.85, color: '#00e5ff' });
-
-          for (let i = 0; i < 75; i++) {
+        function spawnSmoke(x, y, count = 6, spread = 35) {
+          for (let i = 0; i < count; i++) {
             const ang = Math.random() * Math.PI * 2;
-            const r = shieldRadius * (0.45 + Math.random() * 0.6);
-            dissolveWisps.push({
-              x: cx + Math.cos(ang) * r,
-              y: cy + Math.sin(ang) * r,
-              vx: Math.cos(ang) * 0.6 + (Math.random() - 0.5) * 0.8,
-              vy: -(1.8 + Math.random() * 3.4),
-              len: 10 + Math.random() * 22,
-              width: 1.5 + Math.random() * 2.2,
-              life: 0,
-              maxLife: 42 + Math.random() * 36,
-              color: i % 3 === 0 ? '#ffffff' : (i % 2 === 0 ? '#34d399' : '#00e5ff')
-            });
-          }
-        }
-
-        function triggerCatchBurst(handX, handY) {
-          caught = true;
-          catchGlow = 1.0;
-          cubeSpinMult = 1.0;
-          ribbonHistory = [];
-          bloomSpot = { x: handX, y: handY, r: 240, alpha: 0.72, color: '0, 245, 195' };
-          flareBurst = { x: handX, y: handY, width: 540, alpha: 0.96 };
-
-          shockwaves.push({ x: handX, y: handY, radius: 10, maxRadius: 740, speed: 25, alpha: 1.0, color: '#ffffff' });
-          shockwaves.push({ x: handX, y: handY, radius: 6, maxRadius: 600, speed: 19, alpha: 0.9, color: '#00e5ff' });
-          shockwaves.push({ x: handX, y: handY, radius: 4, maxRadius: 470, speed: 14, alpha: 0.85, color: '#10b981' });
-
-          for (let s = 0; s < 56; s++) {
-            const ang = -Math.PI * 0.8 + Math.random() * Math.PI * 1.6;
-            const spd = 4.5 + Math.random() * 17;
-            sparks.push({
-              x: handX, y: handY,
+            const spd = 12 + Math.random() * 44;
+            smokePlumes.push({
+              x: x + (Math.random() - 0.5) * spread,
+              y: y + (Math.random() - 0.5) * spread * 0.6,
               vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd,
-              life: 0, maxLife: 34 + Math.random() * 28,
-              alpha: 1.0,
-              color: s % 3 === 0 ? '#ffffff' : (s % 2 === 0 ? '#00e5ff' : '#34d399'),
-              size: 1.8 + Math.random() * 2.0
+              vy: Math.sin(ang) * spd * 0.5 - 16,
+              size: 52 + Math.random() * 64,
+              grow: 40 + Math.random() * 35,
+              life: 0,
+              maxLife: 1.05 + Math.random() * 0.65,
+              alpha: 0.22 + Math.random() * 0.14
             });
           }
         }
 
-        function projectCube3D(v, ang, size, cx, cy) {
-          let [x, y, z] = v;
-          const cy1 = Math.cos(ang.x), sy1 = Math.sin(ang.x);
-          const y1 = y * cy1 - z * sy1;
-          const z1 = y * sy1 + z * cy1;
-          const cx2 = Math.cos(ang.y), sx2 = Math.sin(ang.y);
-          const x2 = x * cx2 + z1 * sx2;
-          const z2 = -x * sx2 + z1 * cx2;
-          const cz3 = Math.cos(ang.z), sz3 = Math.sin(ang.z);
-          const x3 = x2 * cz3 - y1 * sz3;
-          const y3 = x2 * sz3 + y1 * cz3;
-          const persp = (size * 115) / (4.2 - z2);
-          return { x: cx + x3 * persp, y: cy + y3 * persp, z: z2 };
+        function spawnGlassShards(cx, cy, count = 56, emeraldTint = true) {
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+            const layer = i % 3;
+            const spd = (layer === 0 ? 75 : (layer === 1 ? 165 : 275)) + Math.random() * 85;
+            const ringR = 55 + layer * 22 + (Math.random() - 0.5) * 18;
+            shardFragments.push({
+              x: cx + Math.cos(ang) * ringR,
+              y: cy + Math.sin(ang) * ringR,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd * 0.82 - 18,
+              rot: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 9.5,
+              tilt: Math.random() * Math.PI,
+              vTilt: 3.5 + Math.random() * 5.5,
+              size: (layer === 0 ? 18 : (layer === 1 ? 13 : 8)) + Math.random() * 7,
+              sides: layer === 0 ? 6 : (layer === 1 ? 5 : 4),
+              delay: layer * 0.06,
+              life: 0,
+              maxLife: 1.55 + Math.random() * 0.65,
+              color: emeraldTint
+                ? (i % 4 === 0 ? 'rgba(224, 253, 255, 0.94)' : (i % 2 === 0 ? 'rgba(110, 231, 183, 0.86)' : 'rgba(16, 185, 129, 0.72)'))
+                : 'rgba(186, 230, 253, 0.88)'
+            });
+          }
         }
 
-        function drawNewTesseract(cx, cy, scale, time) {
-          cubeAngles.x += 0.011 * cubeSpinMult;
-          cubeAngles.y += 0.017 * cubeSpinMult;
-          cubeAngles.z += 0.007 * cubeSpinMult;
-
-          const pts = cubeVerts.map(v => projectCube3D(v, cubeAngles, scale, cx, cy));
-
-          vfxCtx.save();
-          vfxCtx.globalCompositeOperation = 'screen';
-          const auraR = 95 * scale;
-          const aura = vfxCtx.createRadialGradient(cx, cy, 4, cx, cy, auraR);
-          aura.addColorStop(0, 'rgba(186, 245, 255, 0.55)');
-          aura.addColorStop(0.45, 'rgba(0, 210, 255, 0.22)');
-          aura.addColorStop(1, 'transparent');
-          vfxCtx.fillStyle = aura;
-          vfxCtx.beginPath();
-          vfxCtx.arc(cx, cy, auraR, 0, Math.PI * 2);
-          vfxCtx.fill();
-          vfxCtx.restore();
-
-          const sortedFaces = cubeFaces
-            .map((face, idx) => ({
-              face,
-              idx,
-              avgZ: face.reduce((acc, vi) => acc + pts[vi].z, 0) / 4
-            }))
-            .sort((a, b) => a.avgZ - b.avgZ);
-
-          sortedFaces.filter(f => f.avgZ < 0).forEach(({ face }) => {
-            vfxCtx.save();
-            vfxCtx.beginPath();
-            vfxCtx.moveTo(pts[face[0]].x, pts[face[0]].y);
-            for (let i = 1; i < 4; i++) vfxCtx.lineTo(pts[face[i]].x, pts[face[i]].y);
-            vfxCtx.closePath();
-            vfxCtx.fillStyle = 'rgba(12, 74, 110, 0.42)';
-            vfxCtx.fill();
-            vfxCtx.restore();
-          });
-
-          vfxCtx.save();
-          vfxCtx.globalCompositeOperation = 'screen';
-          const coreR = (26 + Math.sin(time * 0.007) * 4) * scale;
-          const coreGrad = vfxCtx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
-          coreGrad.addColorStop(0, '#ffffff');
-          coreGrad.addColorStop(0.28, 'rgba(165, 243, 252, 0.95)');
-          coreGrad.addColorStop(0.65, 'rgba(14, 165, 233, 0.58)');
-          coreGrad.addColorStop(1, 'transparent');
-          vfxCtx.fillStyle = coreGrad;
-          vfxCtx.beginPath();
-          vfxCtx.arc(cx, cy, coreR, 0, Math.PI * 2);
-          vfxCtx.fill();
-          vfxCtx.restore();
-
-          sortedFaces.filter(f => f.avgZ >= 0).forEach(({ face, idx }) => {
-            vfxCtx.save();
-            vfxCtx.globalCompositeOperation = 'screen';
-            vfxCtx.beginPath();
-            vfxCtx.moveTo(pts[face[0]].x, pts[face[0]].y);
-            for (let i = 1; i < 4; i++) vfxCtx.lineTo(pts[face[i]].x, pts[face[i]].y);
-            vfxCtx.closePath();
-            const fx0 = pts[face[0]].x, fy0 = pts[face[0]].y;
-            const fx2 = pts[face[2]].x, fy2 = pts[face[2]].y;
-            const fg = vfxCtx.createLinearGradient(fx0, fy0, fx2, fy2);
-            fg.addColorStop(0, idx % 2 === 0 ? 'rgba(186, 245, 255, 0.34)' : 'rgba(56, 189, 248, 0.28)');
-            fg.addColorStop(0.5, 'rgba(14, 165, 233, 0.16)');
-            fg.addColorStop(1, 'rgba(224, 249, 255, 0.30)');
-            vfxCtx.fillStyle = fg;
-            vfxCtx.fill();
-            vfxCtx.restore();
-          });
-
-          vfxCtx.save();
-          vfxCtx.lineWidth = 2.6 * scale;
-          vfxCtx.strokeStyle = 'rgba(207, 250, 254, 0.96)';
-          vfxCtx.shadowColor = '#00e5ff';
-          vfxCtx.shadowBlur = 16;
-          cubeEdges.forEach(([a, b]) => {
-            vfxCtx.beginPath();
-            vfxCtx.moveTo(pts[a].x, pts[a].y);
-            vfxCtx.lineTo(pts[b].x, pts[b].y);
-            vfxCtx.stroke();
-          });
-          vfxCtx.restore();
-
-          vfxCtx.save();
-          cosmicMotes.forEach(m => {
-            m.angle += m.speed;
-            const mx = cx + Math.cos(m.angle) * m.orbitR * scale;
-            const my = cy + Math.sin(m.angle) * m.orbitR * m.tilt * scale + m.yOffset * scale;
-            vfxCtx.fillStyle = '#e0f8ff';
-            vfxCtx.globalAlpha = m.alpha;
-            vfxCtx.beginPath();
-            vfxCtx.arc(mx, my, m.size * scale, 0, Math.PI * 2);
-            vfxCtx.fill();
-          });
-          vfxCtx.restore();
+        function triggerTemporalFreeze(active) {
+          freezeActive = active;
+          if (active) {
+            shieldImplode = 0.01;
+            eclipseRings = [0, 1, 2].map(i => ({
+              x: cubeX,
+              y: cubeY,
+              radius: 195 + i * 52,
+              minRadius: 24,
+              speed: 240 + i * 40,
+              color: i === 0 ? '253, 224, 71' : (i === 1 ? '110, 231, 183' : '56, 189, 248')
+            }));
+          }
         }
 
-        function drawNewEnergyShield(time) {
-          if (!shieldVisible) return;
-          shieldRot += 0.015;
-
-          if (shieldState === 'OVERRIDING') {
-            overrideProgress = Math.min(1.0, overrideProgress + 0.016);
-          } else if (shieldState === 'DISSOLVING') {
-            irisOpen = Math.min(1.0, irisOpen + 0.032);
-            if (irisOpen >= 1.0) shieldState = 'OPEN';
+        function triggerShieldRelease() {
+          freezeActive = false;
+          shieldImplode = 0;
+          riftFlash = 0.85;
+          eclipseRings = [];
+          shieldBreak = 0.02;
+          bloomSpot = { x: cubeX, y: cubeY, r: 340, alpha: 0.78, color: '52, 211, 153' };
+          flareBurst = { x: cubeX, y: cubeY, width: 760, alpha: 0.72 };
+          // Animatic phase-dissolve: ascending luminous mist & fine sparks (no messy glass shard explosion)
+          spawnSmoke(cubeX, cubeY, 22, 95);
+          shockwaves.push({ x: cubeX, y: cubeY, radius: 60, maxRadius: 460, speed: 520, thickness: 48, color: '52, 211, 153' });
+          shockwaves.push({ x: cubeX, y: cubeY, radius: 42, maxRadius: 340, speed: 390, thickness: 32, color: '186, 245, 255' });
+          for (let s = 0; s < 44; s++) {
+            const ang = (s / 44) * Math.PI * 2;
+            const rPos = 86 + (s % 3) * 10;
+            sparks.push({
+              x: cubeX + Math.cos(ang) * rPos,
+              y: cubeY + Math.sin(ang) * rPos,
+              vx: Math.cos(ang) * (25 + Math.random() * 45),
+              vy: -55 - Math.random() * 110,
+              life: 0,
+              maxLife: 0.9 + Math.random() * 0.6,
+              size: 1.4 + Math.random() * 1.8,
+              color: s % 2 === 0 ? '#a7f3d0' : '#bae6fd'
+            });
           }
+        }
 
-          for (let i = dissolveWisps.length - 1; i >= 0; i--) {
-            const w = dissolveWisps[i];
-            w.life++;
-            w.x += w.vx + Math.sin(time * 0.01 + i) * 0.35;
-            w.y += w.vy;
-            const alpha = Math.max(0, 1 - w.life / w.maxLife);
-            vfxCtx.save();
-            vfxCtx.globalCompositeOperation = 'screen';
-            vfxCtx.strokeStyle = w.color;
-            vfxCtx.globalAlpha = alpha * 0.85;
-            vfxCtx.lineWidth = w.width;
-            vfxCtx.lineCap = 'round';
-            vfxCtx.shadowColor = w.color;
-            vfxCtx.shadowBlur = 10;
-            vfxCtx.beginPath();
-            vfxCtx.moveTo(w.x, w.y);
-            vfxCtx.lineTo(w.x - w.vx * 2, w.y + w.len);
-            vfxCtx.stroke();
-            vfxCtx.restore();
-            if (w.life >= w.maxLife) dissolveWisps.splice(i, 1);
+        function triggerTesseractAwaken() {
+          cubeSpinMult = 1.6;
+          bloomSpot = { x: cubeX, y: cubeY, r: 340, alpha: 0.85, color: '56, 189, 248' };
+          flareBurst = { x: cubeX, y: cubeY, width: 920, alpha: 1.0 };
+          spawnSmoke(cubeX, cubeY + 40, 12, 95);
+          shockwaves.push({ x: cubeX, y: cubeY, radius: 22, maxRadius: 680, speed: 740, thickness: 72, color: '186, 245, 255' });
+          shockwaves.push({ x: cubeX, y: cubeY, radius: 14, maxRadius: 520, speed: 560, thickness: 56, color: '16, 216, 148' });
+          for (let s = 0; s < 54; s++) {
+            const ang = (s / 54) * Math.PI * 2;
+            const spd = 120 + Math.random() * 400;
+            sparks.push({
+              x: cubeX,
+              y: cubeY,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd * 0.65,
+              life: 0,
+              maxLife: 0.65 + Math.random() * 0.4,
+              alpha: 1.0,
+              color: s % 3 === 0 ? '#fef08a' : (s % 2 === 0 ? '#6ee7b7' : '#e0f2fe'),
+              size: 1.3 + Math.random() * 1.9
+            });
           }
+        }
 
-          if (shieldState === 'OPEN') return;
-
-          const fadeOut = shieldState === 'DISSOLVING' ? Math.max(0, 1 - irisOpen) : 1.0;
-          const expandR = shieldRadius * (1 + irisOpen * 0.45);
-          const isOverride = shieldState === 'OVERRIDING' || shieldState === 'DISSOLVING';
-          const primaryRgb = isOverride ? '52, 211, 153' : '56, 189, 248';
-          const accentHex = isOverride ? '#34d399' : '#00e5ff';
+        function drawSpriteWithHands(poseKey, cx, bottomY, heightPx, alpha, time) {
+          const img = loadedSprites[poseKey];
+          const spec = LOKI_SPRITE_SPECS[poseKey];
+          if (!img || !spec || !img.complete || img.naturalWidth === 0 || alpha <= 0.01) return [];
+          const aspect = img.naturalWidth / img.naturalHeight;
+          const dw = heightPx * aspect;
+          const dh = heightPx;
+          const floatOffset = freezeActive ? 0 : Math.sin(time * 0.002) * 3.5;
+          const dx = cx - dw / 2;
+          const dy = bottomY - dh + floatOffset;
 
           vfxCtx.save();
-          vfxCtx.globalAlpha = fadeOut;
+          vfxCtx.globalAlpha = alpha;
 
+          // Subtle cobalt/emerald rim cast from Loki's casting direction
           vfxCtx.save();
+          const rimR = dw * 0.95;
+          const backGlow = vfxCtx.createRadialGradient(cx + dw * 0.25, dy + dh * 0.35, 10, cx + dw * 0.25, dy + dh * 0.35, rimR * 1.45);
+          backGlow.addColorStop(0, `rgba(56, 189, 248, ${0.22 * alpha})`);
+          backGlow.addColorStop(0.55, `rgba(16, 185, 129, ${0.14 * alpha})`);
+          backGlow.addColorStop(1, 'transparent');
           vfxCtx.globalCompositeOperation = 'screen';
-          const shellGrad = vfxCtx.createRadialGradient(shieldX, shieldY, expandR * 0.4, shieldX, shieldY, expandR * 1.12);
-          shellGrad.addColorStop(0, 'transparent');
-          shellGrad.addColorStop(0.7, `rgba(${primaryRgb}, 0.18)`);
-          shellGrad.addColorStop(0.92, `rgba(${primaryRgb}, 0.42)`);
-          shellGrad.addColorStop(1, 'transparent');
-          vfxCtx.fillStyle = shellGrad;
+          vfxCtx.fillStyle = backGlow;
           vfxCtx.beginPath();
-          vfxCtx.arc(shieldX, shieldY, expandR * 1.12, 0, Math.PI * 2);
+          vfxCtx.arc(cx + dw * 0.25, dy + dh * 0.35, rimR * 1.45, 0, Math.PI * 2);
           vfxCtx.fill();
           vfxCtx.restore();
 
-          const gapAngle = irisOpen * Math.PI * 0.92;
-          for (let side = -1; side <= 1; side += 2) {
-            const startA = (side === 1 ? 0 : Math.PI) + gapAngle * 0.5;
-            const endA = (side === 1 ? Math.PI : Math.PI * 2) - gapAngle * 0.5;
-            if (endA > startA) {
-              vfxCtx.save();
+          if (spec.flipX) {
+            vfxCtx.save();
+            vfxCtx.translate(dx + dw, dy);
+            vfxCtx.scale(-1, 1);
+            vfxCtx.drawImage(img, 0, 0, dw, dh);
+            vfxCtx.restore();
+          } else {
+            vfxCtx.drawImage(img, dx, dy, dw, dh);
+          }
+          vfxCtx.restore();
+
+          return spec.hands.map(h => ({
+            x: dx + (spec.flipX ? 1 - h.nx : h.nx) * dw,
+            y: dy + h.ny * dh,
+            label: h.label,
+            primary: h.primary,
+            alpha
+          }));
+        }
+
+        function drawStarGlint(ctx, x, y, r, color, alpha) {
+          if (alpha <= 0.01 || r <= 0.5) return;
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = alpha;
+          ctx.translate(x, y);
+          for (let a = 0; a < 2; a++) {
+            ctx.save();
+            ctx.rotate((a * Math.PI) / 2);
+            const g = ctx.createLinearGradient(-r, 0, r, 0);
+            g.addColorStop(0, 'transparent');
+            g.addColorStop(0.42, color);
+            g.addColorStop(0.5, '#ffffff');
+            g.addColorStop(0.58, color);
+            g.addColorStop(1, 'transparent');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r, Math.max(0.9, r * 0.065), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          // Subtle diagonal secondary diffraction spikes
+          for (let d = 0; d < 2; d++) {
+            ctx.save();
+            ctx.rotate(Math.PI / 4 + (d * Math.PI) / 2);
+            const dg = ctx.createLinearGradient(-r * 0.55, 0, r * 0.55, 0);
+            dg.addColorStop(0, 'transparent');
+            dg.addColorStop(0.5, color);
+            dg.addColorStop(1, 'transparent');
+            ctx.fillStyle = dg;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r * 0.55, Math.max(0.7, r * 0.045), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        function drawHandMandala(hx, hy, strength, alpha, time, isGem = false) {
+          if (strength <= 0.02 || alpha <= 0.02) return;
+          const t = freezeActive ? 1.8 : time * 0.0016;
+          const pulse = freezeActive ? 1.0 : (1 + Math.sin(t * 3.1) * 0.04);
+          const rBase = (isGem ? 32 : 52) * (0.76 + 0.30 * strength) * pulse;
+          const accent = isGem ? '253, 224, 71' : '52, 211, 153';
+          const secAccent = isGem ? '110, 231, 183' : '253, 224, 71';
+
+          vfxCtx.save();
+          vfxCtx.globalCompositeOperation = 'screen';
+          vfxCtx.globalAlpha = alpha;
+
+          // 1. Deep Atmospheric Plasma Core + Volumetric Light Rays
+          const outerR = rBase * 2.65;
+          const glow = vfxCtx.createRadialGradient(hx, hy, 1, hx, hy, outerR);
+          glow.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+          glow.addColorStop(0.14, `rgba(${accent}, 0.88)`);
+          glow.addColorStop(0.36, 'rgba(16, 185, 129, 0.42)');
+          glow.addColorStop(0.68, 'rgba(6, 95, 70, 0.14)');
+          glow.addColorStop(1, 'transparent');
+          vfxCtx.fillStyle = glow;
+          vfxCtx.beginPath();
+          vfxCtx.arc(hx, hy, outerR, 0, Math.PI * 2);
+          vfxCtx.fill();
+
+          // Soft painterly volumetric mist around palm
+          for (let m = 0; m < 4; m++) {
+            const ang = t * 0.75 + (m * Math.PI) / 2;
+            const ox = hx + Math.cos(ang) * rBase * 0.22;
+            const oy = hy + Math.sin(ang) * rBase * 0.18 - m * 2.5;
+            const pSize = rBase * (1.85 + m * 0.22);
+            vfxCtx.save();
+            vfxCtx.globalAlpha = alpha * 0.22 * strength;
+            vfxCtx.drawImage(smokePuffSprite, ox - pSize / 2, oy - pSize / 2, pSize, pSize);
+            vfxCtx.restore();
+          }
+
+          // 2. Perspective-Foreshortened Multi-Layer Eldritch-Asgardian Filigree Seal
+          vfxCtx.save();
+          vfxCtx.translate(hx, hy);
+          vfxCtx.rotate(isGem ? -0.16 : 0.20);
+          vfxCtx.scale(1, 0.82);
+
+          // Layer A: Rotating Volumetric Wedge Rays inside Seal
+          vfxCtx.save();
+          vfxCtx.rotate(t * 0.45);
+          for (let ray = 0; ray < 10; ray++) {
+            const ra = (ray / 10) * Math.PI * 2;
+            vfxCtx.save();
+            vfxCtx.rotate(ra);
+            const rg = vfxCtx.createLinearGradient(0, 0, rBase * 1.25, 0);
+            rg.addColorStop(0, `rgba(${accent}, 0.34)`);
+            rg.addColorStop(0.7, `rgba(${secAccent}, 0.09)`);
+            rg.addColorStop(1, 'transparent');
+            vfxCtx.fillStyle = rg;
+            vfxCtx.beginPath();
+            vfxCtx.moveTo(0, 0);
+            vfxCtx.lineTo(rBase * 1.25, -rBase * 0.11);
+            vfxCtx.lineTo(rBase * 1.25, rBase * 0.11);
+            vfxCtx.closePath();
+            vfxCtx.fill();
+            vfxCtx.restore();
+          }
+          vfxCtx.restore();
+
+          // Layer B: Outer Beveled Double Ring + 48 Micro Vernier Ticks + Diamond Nodes
+          vfxCtx.save();
+          vfxCtx.rotate(t * 0.48);
+          for (const radMult of [1.22, 1.15, 0.98]) {
+            vfxCtx.beginPath();
+            vfxCtx.arc(0, 0, rBase * radMult, 0, Math.PI * 2);
+            vfxCtx.strokeStyle = radMult === 1.15 ? `rgba(${secAccent}, 0.78)` : `rgba(${accent}, 0.72)`;
+            vfxCtx.lineWidth = radMult === 1.15 ? 1.5 : 0.85;
+            vfxCtx.stroke();
+          }
+          for (let tick = 0; tick < 48; tick++) {
+            const ang = (tick / 48) * Math.PI * 2;
+            const major = tick % 4 === 0;
+            const inner = rBase * (major ? 1.00 : 1.09);
+            const outer = rBase * (major ? 1.26 : 1.21);
+            vfxCtx.beginPath();
+            vfxCtx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
+            vfxCtx.lineTo(Math.cos(ang) * outer, Math.sin(ang) * outer);
+            vfxCtx.lineWidth = major ? 1.4 : 0.65;
+            vfxCtx.strokeStyle = major ? `rgba(${secAccent}, 0.88)` : 'rgba(209, 250, 229, 0.45)';
+            vfxCtx.stroke();
+            if (tick % 8 === 0) {
+              const nx = Math.cos(ang) * rBase * 1.22;
+              const ny = Math.sin(ang) * rBase * 1.22;
+              vfxCtx.fillStyle = '#ffffff';
               vfxCtx.beginPath();
-              vfxCtx.arc(shieldX, shieldY, expandR, startA, endA);
-              vfxCtx.lineWidth = 3.4 * fadeOut + 1;
-              vfxCtx.strokeStyle = accentHex;
-              vfxCtx.shadowColor = accentHex;
-              vfxCtx.shadowBlur = 20;
+              vfxCtx.arc(nx, ny, 1.8, 0, Math.PI * 2);
+              vfxCtx.fill();
+            }
+          }
+          vfxCtx.restore();
+
+          // Layer C: Intricate 12-Petal Curved Filigree Rosette (counter-rotating)
+          vfxCtx.save();
+          vfxCtx.rotate(-t * 0.62);
+          const petals = 12;
+          for (let p = 0; p < petals; p++) {
+            const a0 = (p / petals) * Math.PI * 2;
+            const a1 = ((p + 2) / petals) * Math.PI * 2;
+            const am = (a0 + a1) * 0.5;
+            vfxCtx.beginPath();
+            vfxCtx.moveTo(Math.cos(a0) * rBase * 0.96, Math.sin(a0) * rBase * 0.96);
+            vfxCtx.quadraticCurveTo(
+              Math.cos(am) * rBase * 0.42,
+              Math.sin(am) * rBase * 0.42,
+              Math.cos(a1) * rBase * 0.96,
+              Math.sin(a1) * rBase * 0.96
+            );
+            vfxCtx.strokeStyle = p % 2 === 0 ? `rgba(${accent}, 0.76)` : `rgba(${secAccent}, 0.52)`;
+            vfxCtx.lineWidth = p % 2 === 0 ? 1.15 : 0.85;
+            vfxCtx.stroke();
+          }
+
+          // Dense 16-Rune Elder Futhark Ring
+          const runes = ['ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᚺ', 'ᚾ', 'ᛁ', 'ᛃ', 'ᛇ', 'ᛈ', 'ᛉ', 'ᛊ'];
+          vfxCtx.font = `600 ${Math.max(7, Math.round(rBase * 0.175))}px Cinzel, serif`;
+          vfxCtx.textAlign = 'center';
+          vfxCtx.textBaseline = 'middle';
+          vfxCtx.fillStyle = 'rgba(240, 253, 250, 0.92)';
+          for (let rIdx = 0; rIdx < runes.length; rIdx++) {
+            const ra = (rIdx / runes.length) * Math.PI * 2;
+            vfxCtx.save();
+            vfxCtx.rotate(ra);
+            vfxCtx.translate(0, -rBase * 1.07);
+            vfxCtx.fillText(runes[rIdx], 0, 0);
+            vfxCtx.restore();
+          }
+          vfxCtx.restore();
+
+          // Layer D: Inner Yggdrasil Double-Triangle Hexagram Seal (fast counter-spin)
+          vfxCtx.save();
+          vfxCtx.rotate(t * 1.05);
+          for (let tri = 0; tri < 2; tri++) {
+            vfxCtx.save();
+            vfxCtx.rotate(tri * Math.PI);
+            for (const scaleR of [0.68, 0.58]) {
+              vfxCtx.beginPath();
+              for (let v = 0; v < 3; v++) {
+                const va = (v * Math.PI * 2) / 3 - Math.PI / 2;
+                const vx = Math.cos(va) * rBase * scaleR;
+                const vy = Math.sin(va) * rBase * scaleR;
+                if (v === 0) vfxCtx.moveTo(vx, vy);
+                else vfxCtx.lineTo(vx, vy);
+              }
+              vfxCtx.closePath();
+              vfxCtx.strokeStyle = scaleR === 0.68 ? 'rgba(236, 253, 245, 0.86)' : `rgba(${secAccent}, 0.68)`;
+              vfxCtx.lineWidth = scaleR === 0.68 ? 1.25 : 0.8;
+              vfxCtx.stroke();
+            }
+            vfxCtx.restore();
+          }
+          // Inner glowing ring + core diamond
+          vfxCtx.beginPath();
+          vfxCtx.arc(0, 0, rBase * 0.34, 0, Math.PI * 2);
+          vfxCtx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          vfxCtx.lineWidth = 1.1;
+          vfxCtx.stroke();
+          vfxCtx.restore();
+
+          // Layer E: Orbiting Luminous Magic Sparks & Micro-Diamonds
+          for (let sp = 0; sp < 14; sp++) {
+            const sa = t * (sp % 2 === 0 ? 1.25 : -0.95) + (sp / 14) * Math.PI * 2;
+            const sr = rBase * (1.28 + 0.14 * Math.sin(t * 2.4 + sp));
+            const sx = Math.cos(sa) * sr;
+            const sy = Math.sin(sa) * sr;
+            vfxCtx.fillStyle = sp % 3 === 0 ? 'rgba(253, 224, 71, 0.95)' : 'rgba(236, 253, 245, 0.95)';
+            vfxCtx.beginPath();
+            vfxCtx.arc(sx, sy, sp % 3 === 0 ? 2.0 : 1.2, 0, Math.PI * 2);
+            vfxCtx.fill();
+          }
+
+          vfxCtx.restore();
+
+          // 3. Sharp 8-Spike Optical Star Glint at Palm Core
+          drawStarGlint(vfxCtx, hx, hy, rBase * 1.05, `rgba(${accent}, 0.92)`, alpha * 0.9 * strength);
+          vfxCtx.restore();
+        }
+
+        function drawSeidrStream(x1, y1, x2, y2, strength, time, curveSign = 1, onShield = false) {
+          if (strength <= 0.02) return;
+          vfxCtx.save();
+          vfxCtx.globalCompositeOperation = 'screen';
+          const tBase = freezeActive ? 1.5 : time * 0.0044;
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const len = Math.max(1, Math.hypot(dx, dy));
+          const ux = dx / len;
+          const uy = dy / len;
+          const nx = -uy;
+          const ny = ux;
+
+          // Nozzle begins slightly forward of the palm center so energy visibly launches out of the hand
+          const sx = x1 + ux * 10;
+          const sy = y1 + uy * 10;
+          const cx = (sx + x2) * 0.5 + nx * (8 * curveSign);
+          const cy = (sy + y2) * 0.5 + ny * (8 * curveSign) - 6 * curveSign;
+
+          // 1. Finger-Origin Convergence Threads pulling from palm rim into beam nozzle
+          for (let f = -1; f <= 1; f += 2) {
+            const fx = x1 + nx * (18 * f);
+            const fy = y1 + ny * (18 * f);
+            vfxCtx.beginPath();
+            vfxCtx.moveTo(fx, fy);
+            vfxCtx.quadraticCurveTo(x1 + ux * 18 + nx * (6 * f), y1 + uy * 18 + ny * (6 * f), sx + ux * 26, sy + uy * 26);
+            vfxCtx.lineWidth = 1.6 * strength;
+            vfxCtx.strokeStyle = `rgba(167, 243, 208, ${0.75 * strength})`;
+            vfxCtx.stroke();
+          }
+
+          // 2. Volumetric Smoke-Mist Envelope along the Beam Conduit
+          for (let m = 0; m < 6; m++) {
+            const p = (m + 0.5) / 6;
+            const inv = 1 - p;
+            const mx = inv * inv * sx + 2 * inv * p * cx + p * p * x2;
+            const my = inv * inv * sy + 2 * inv * p * cy + p * p * y2;
+            const ms = (28 + p * 22) * strength;
+            vfxCtx.save();
+            vfxCtx.globalAlpha = 0.16 * strength * Math.sin(p * Math.PI);
+            vfxCtx.drawImage(smokePuffSprite, mx - ms / 2, my - ms / 2, ms, ms);
+            vfxCtx.restore();
+          }
+
+          // 3. Tapered Photonic Energy Funnel (razor-focused at hand -> swells -> locks onto target)
+          const segs = 22;
+          const leftPts = [];
+          const rightPts = [];
+          for (let i = 0; i <= segs; i++) {
+            const p = i / segs;
+            const inv = 1 - p;
+            const bx = inv * inv * sx + 2 * inv * p * cx + p * p * x2;
+            const by = inv * inv * sy + 2 * inv * p * cy + p * p * y2;
+            const halfW = (2.5 + 11.5 * Math.pow(p, 0.72)) * strength;
+            leftPts.push([bx + nx * halfW, by + ny * halfW]);
+            rightPts.push([bx - nx * halfW, by - ny * halfW]);
+          }
+          const funnelGrad = vfxCtx.createLinearGradient(sx, sy, x2, y2);
+          funnelGrad.addColorStop(0, `rgba(236, 253, 245, ${0.65 * strength})`);
+          funnelGrad.addColorStop(0.35, `rgba(52, 211, 153, ${0.42 * strength})`);
+          funnelGrad.addColorStop(1, onShield ? `rgba(56, 189, 248, ${0.58 * strength})` : `rgba(110, 231, 183, ${0.62 * strength})`);
+          vfxCtx.beginPath();
+          vfxCtx.moveTo(leftPts[0][0], leftPts[0][1]);
+          for (let i = 1; i <= segs; i++) vfxCtx.lineTo(leftPts[i][0], leftPts[i][1]);
+          for (let i = segs; i >= 0; i--) vfxCtx.lineTo(rightPts[i][0], rightPts[i][1]);
+          vfxCtx.closePath();
+          vfxCtx.fillStyle = funnelGrad;
+          vfxCtx.fill();
+
+          // 4. Tight Braided Double-Helix Gold & Emerald Filaments hugging beam axis
+          for (let hIdx = 0; hIdx < 2; hIdx++) {
+            const hSign = hIdx === 0 ? 1 : -1;
+            vfxCtx.beginPath();
+            for (let i = 0; i <= segs; i++) {
+              const p = i / segs;
+              const inv = 1 - p;
+              const bx = inv * inv * sx + 2 * inv * p * cx + p * p * x2;
+              const by = inv * inv * sy + 2 * inv * p * cy + p * p * y2;
+              const env = Math.sin(p * Math.PI);
+              const offset = Math.sin(p * 14.0 - tBase * 2.4 + hIdx * Math.PI) * (5.5 * p + 1.5) * env * hSign;
+              const px = bx + nx * offset;
+              const py = by + ny * offset;
+              if (i === 0) vfxCtx.moveTo(px, py);
+              else vfxCtx.lineTo(px, py);
+            }
+            vfxCtx.lineWidth = (hIdx === 0 ? 2.2 : 1.7) * strength;
+            vfxCtx.strokeStyle = hIdx === 0 ? `rgba(253, 224, 71, ${0.84 * strength})` : `rgba(110, 231, 183, ${0.88 * strength})`;
+            vfxCtx.stroke();
+          }
+
+          // 5. Focused White-Mint Photonic Core
+          vfxCtx.beginPath();
+          vfxCtx.moveTo(sx, sy);
+          vfxCtx.quadraticCurveTo(cx, cy, x2, y2);
+          vfxCtx.lineWidth = 2.8 * strength;
+          vfxCtx.strokeStyle = `rgba(248, 255, 252, ${0.98 * strength})`;
+          vfxCtx.stroke();
+
+          // 6. Streaming Stardust Motes along Beam
+          for (let pIdx = 0; pIdx < 10; pIdx++) {
+            const p = ((tBase * 0.48 + pIdx / 10) % 1.0);
+            const inv = 1 - p;
+            const bx = inv * inv * sx + 2 * inv * p * cx + p * p * x2;
+            const by = inv * inv * sy + 2 * inv * p * cy + p * p * y2;
+            const env = Math.sin(p * Math.PI);
+            const spread = Math.sin(pIdx * 2.7 + tBase) * 7 * p * env;
+            const px = bx + nx * spread;
+            const py = by + ny * spread;
+            const rad = (pIdx % 3 === 0 ? 9.5 : 5.0) * strength;
+            const pg = vfxCtx.createRadialGradient(px, py, 0, px, py, rad);
+            pg.addColorStop(0, `rgba(255, 255, 255, ${0.95 * env * strength})`);
+            pg.addColorStop(0.45, pIdx % 2 === 0 ? `rgba(110, 231, 183, ${0.75 * env * strength})` : `rgba(253, 224, 71, ${0.75 * env * strength})`);
+            pg.addColorStop(1, 'transparent');
+            vfxCtx.fillStyle = pg;
+            vfxCtx.beginPath();
+            vfxCtx.arc(px, py, rad, 0, Math.PI * 2);
+            vfxCtx.fill();
+          }
+
+          // 7. Accurate Shield-Surface / Crystal-Face Impact Splash & Star Flare
+          if (onShield) {
+            vfxCtx.save();
+            vfxCtx.translate(x2, y2);
+            vfxCtx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
+            for (let ring = 0; ring < 2; ring++) {
+              const rr = (14 + ring * 11 + Math.sin(tBase * 3) * 2) * strength;
+              vfxCtx.beginPath();
+              vfxCtx.ellipse(0, 0, rr, rr * 0.36, 0, 0, Math.PI * 2);
+              vfxCtx.strokeStyle = ring === 0 ? `rgba(236, 253, 245, ${0.9 * strength})` : `rgba(110, 231, 183, ${0.7 * strength})`;
+              vfxCtx.lineWidth = ring === 0 ? 1.8 : 1.0;
+              vfxCtx.stroke();
+            }
+            vfxCtx.restore();
+          }
+          drawStarGlint(vfxCtx, x2, y2, (onShield ? 38 : 30) * strength, 'rgba(110, 231, 183, 0.92)', 0.85 * strength);
+          vfxCtx.restore();
+        }
+
+        function drawContainmentSphere(time) {
+          if (!shieldVisible || shieldBreak >= 1.0) return;
+          const fade = Math.max(0, 1 - Math.pow(shieldBreak, 0.72));
+          const compress = shieldImplode > 0 ? (1 - shieldImplode * 0.14) : 1.0;
+          const r = 108 * compress * (1 + shieldBreak * 0.22);
+          const rgb = shieldHijack > 0.45 ? '16, 216, 148' : '56, 189, 248';
+          const rot = freezeActive ? 0.5 : time * 0.00085;
+
+          vfxCtx.save();
+          vfxCtx.globalCompositeOperation = 'screen';
+          vfxCtx.globalAlpha = fade;
+
+          // 1. Protective Vault Pedestal Pillar anchoring the Shield Dome
+          const pillarGrad = vfxCtx.createLinearGradient(cubeX - 105, 0, cubeX + 105, 0);
+          pillarGrad.addColorStop(0, 'transparent');
+          pillarGrad.addColorStop(0.5, `rgba(${rgb}, 0.16)`);
+          pillarGrad.addColorStop(1, 'transparent');
+          vfxCtx.fillStyle = pillarGrad;
+          vfxCtx.fillRect(cubeX - 105, 30, 210, 580);
+
+          // 2. Reinforced Double-Wall Fresnel Plasma Dome
+          const sg = vfxCtx.createRadialGradient(cubeX, cubeY, r * 0.30, cubeX, cubeY, r);
+          sg.addColorStop(0, `rgba(${rgb}, 0.06)`);
+          sg.addColorStop(0.62, `rgba(${rgb}, 0.16)`);
+          sg.addColorStop(0.86, `rgba(${rgb}, 0.42)`);
+          sg.addColorStop(0.95, `rgba(224, 249, 255, 0.78)`);
+          sg.addColorStop(1, 'transparent');
+          vfxCtx.fillStyle = sg;
+          vfxCtx.beginPath();
+          vfxCtx.arc(cubeX, cubeY, r, 0, Math.PI * 2);
+          vfxCtx.fill();
+
+          // Thick Armored Outer & Inner Containment Rim
+          for (const [rimR, lw, op] of [[r * 0.985, 2.4, 0.78], [r * 0.90, 1.3, 0.46]]) {
+            vfxCtx.beginPath();
+            vfxCtx.arc(cubeX, cubeY, rimR, 0, Math.PI * 2);
+            vfxCtx.lineWidth = lw;
+            vfxCtx.strokeStyle = `rgba(224, 249, 255, ${op * fade})`;
+            vfxCtx.stroke();
+          }
+
+          // 3. Dense 5-Tier 3D Hexagonal Armor Mesh with Translucent Energy Panels
+          const latBands = [-0.72, -0.36, 0, 0.36, 0.72];
+          for (const lat of latBands) {
+            const cols = Math.abs(lat) > 0.6 ? 10 : 14;
+            const ringR = Math.cos(lat) * r * 0.95;
+            const ringY = cubeY + Math.sin(lat) * r * 0.92;
+            const cellSize = (Math.abs(lat) > 0.6 ? 13 : 15.5) * compress;
+            for (let c = 0; c < cols; c++) {
+              const lon = (c / cols) * Math.PI * 2 + rot + lat * 0.35;
+              const zDepth = Math.cos(lon);
+              if (zDepth < -0.1) continue;
+              const cx = cubeX + Math.sin(lon) * ringR;
+              const cy = ringY + Math.cos(lon) * ringR * 0.16;
+              const cellAlpha = (0.26 + 0.56 * Math.max(0, zDepth)) * fade;
+              vfxCtx.save();
+              vfxCtx.translate(cx, cy);
+              vfxCtx.scale(Math.max(0.24, Math.abs(zDepth) * 0.96), 0.92);
+              vfxCtx.beginPath();
+              for (let v = 0; v < 6; v++) {
+                const va = (v / 6) * Math.PI * 2;
+                const vx = Math.cos(va) * cellSize;
+                const vy = Math.sin(va) * cellSize;
+                if (v === 0) vfxCtx.moveTo(vx, vy);
+                else vfxCtx.lineTo(vx, vy);
+              }
+              vfxCtx.closePath();
+              vfxCtx.fillStyle = `rgba(${rgb}, ${0.14 * Math.max(0, zDepth) * fade})`;
+              vfxCtx.fill();
+              vfxCtx.strokeStyle = `rgba(${rgb}, ${cellAlpha})`;
+              vfxCtx.lineWidth = 1.35;
               vfxCtx.stroke();
               vfxCtx.restore();
             }
           }
 
-          vfxCtx.save();
-          vfxCtx.beginPath();
-          vfxCtx.arc(shieldX, shieldY, expandR * 0.96, 0, Math.PI * 2);
-          vfxCtx.clip();
-          for (let b = 0; b < 7; b++) {
-            const yOff = ((time * 0.04 + b * 24) % (expandR * 2)) - expandR;
-            const jitter = isOverride ? Math.sin(time * 0.03 + b) * 5 * overrideProgress : 0;
-            vfxCtx.strokeStyle = `rgba(${primaryRgb}, ${0.28 * fadeOut})`;
-            vfxCtx.lineWidth = 1.6;
+          // 4. Heavy Rotating Aegis Gimbal Belts + Projector Nodes
+          for (let ring = 0; ring < 3; ring++) {
+            vfxCtx.save();
+            vfxCtx.translate(cubeX, cubeY);
+            vfxCtx.rotate(rot * (ring === 1 ? -1.15 : 0.8 + ring * 0.25) + ring * 0.85);
+            const rx = r * (1.04 + ring * 0.08);
+            const ry = r * (0.28 + ring * 0.10);
             vfxCtx.beginPath();
-            vfxCtx.moveTo(shieldX - expandR, shieldY + yOff + jitter);
-            vfxCtx.lineTo(shieldX + expandR, shieldY + yOff - jitter);
+            vfxCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            vfxCtx.lineWidth = ring === 0 ? 2.1 : 1.35;
+            vfxCtx.strokeStyle = shieldHijack > (ring * 0.3) ? 'rgba(110, 231, 183, 0.88)' : 'rgba(186, 230, 253, 0.72)';
             vfxCtx.stroke();
-          }
-          vfxCtx.restore();
 
-          vfxCtx.save();
-          vfxCtx.translate(shieldX, shieldY);
-          vfxCtx.rotate(Math.sin(time * 0.0014) * 0.16);
-          vfxCtx.beginPath();
-          vfxCtx.ellipse(0, 0, expandR * 1.18, expandR * 0.40, 0, 0, Math.PI * 2);
-          vfxCtx.setLineDash([20, 8, 6, 8]);
-          vfxCtx.lineDashOffset = -time * (isOverride ? 0.065 : 0.028);
-          vfxCtx.strokeStyle = isOverride ? `rgba(52, 211, 153, ${0.95 * fadeOut})` : `rgba(251, 191, 36, ${0.85 * fadeOut})`;
-          vfxCtx.lineWidth = 2.6;
-          vfxCtx.shadowColor = isOverride ? '#34d399' : '#fbbf24';
-          vfxCtx.shadowBlur = 16;
-          vfxCtx.stroke();
-          vfxCtx.setLineDash([]);
-          vfxCtx.restore();
+            for (let n = 0; n < 4; n++) {
+              const na = (n * Math.PI) / 2 + rot * (ring === 1 ? -1.4 : 1.4);
+              const nx = Math.cos(na) * rx;
+              const ny = Math.sin(na) * ry;
+              vfxCtx.fillStyle = shieldHijack > 0.5 ? '#a7f3d0' : '#e0f2fe';
+              vfxCtx.beginPath();
+              vfxCtx.arc(nx, ny, 3.0, 0, Math.PI * 2);
+              vfxCtx.fill();
+            }
+            vfxCtx.restore();
+          }
+
+          // 5. Glowing Energy Overload Seams as Hijack Approaches 100%
+          const stress = Math.max(0, (shieldHijack - 0.30) / 0.70);
+          if (stress > 0.05 && shieldBreak === 0) {
+            const crackAlpha = Math.min(1, stress) * fade;
+            const origins = [[-0.68, -0.22], [0.68, -0.18], [0.0, 0.56]];
+            origins.forEach(([ox, oy], oIdx) => {
+              const sx = cubeX + ox * r;
+              const sy = cubeY + oy * r;
+              for (let br = 0; br < 4; br++) {
+                const baseAng = Math.atan2(-oy, -ox) + (br - 1.5) * 0.52;
+                vfxCtx.beginPath();
+                vfxCtx.moveTo(sx, sy);
+                let px = sx, py = sy;
+                for (let step = 1; step <= 4; step++) {
+                  const lenStep = (12 + step * 5) * Math.min(1.15, stress);
+                  const jag = Math.sin(oIdx * 7 + br * 3 + step * 5.2) * 0.42;
+                  px += Math.cos(baseAng + jag) * lenStep;
+                  py += Math.sin(baseAng + jag) * lenStep;
+                  vfxCtx.lineTo(px, py);
+                }
+                vfxCtx.lineWidth = 1.5;
+                vfxCtx.strokeStyle = `rgba(253, 224, 71, ${0.78 * crackAlpha})`;
+                vfxCtx.stroke();
+              }
+            });
+          }
+
+          if (freezeActive) {
+            vfxCtx.save();
+            vfxCtx.translate(cubeX, cubeY);
+            vfxCtx.beginPath();
+            vfxCtx.arc(0, 0, 76, 0, Math.PI * 2);
+            vfxCtx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+            vfxCtx.lineWidth = 1.4;
+            vfxCtx.stroke();
+            vfxCtx.restore();
+          }
 
           vfxCtx.restore();
         }
 
-        function drawBraidedSeidr(x1, y1, x2, y2, time, strength) {
-          const dx = x2 - x1;
-          const dy = y2 - y1;
-          for (let s = 0; s < 4; s++) {
-            const phase = time * 0.0058 + s * 1.55;
-            const segs = 14;
+        function drawCenteredTesseract(time, dt) {
+          if (cubeAlpha <= 0.01) return;
+          if (!freezeActive) cubeTilt += dt * 0.42 * cubeSpinMult;
+          const bob = freezeActive ? 0 : Math.sin(time * 0.0024) * 3.5;
+          const drawY = cubeY + bob;
+          const sizePx = 110 * cubeScale * (1 + Math.sin(time * 0.004) * 0.025);
+
+          vfxCtx.save();
+          vfxCtx.globalAlpha = cubeAlpha;
+
+          // 1. Volumetric God-Ray Cones fanning out from Centered Tesseract
+          vfxCtx.save();
+          vfxCtx.globalCompositeOperation = 'screen';
+          for (let ray = 0; ray < 8; ray++) {
+            const ang = cubeTilt * 0.35 + (ray / 8) * Math.PI * 2;
             vfxCtx.save();
+            vfxCtx.translate(cubeX, drawY);
+            vfxCtx.rotate(ang);
+            const rLen = sizePx * (2.6 + (ray % 2) * 0.7);
+            const rg = vfxCtx.createLinearGradient(0, 0, rLen, 0);
+            rg.addColorStop(0, ray % 2 === 0 ? 'rgba(125, 211, 252, 0.24)' : 'rgba(110, 231, 183, 0.20)');
+            rg.addColorStop(0.55, 'rgba(56, 189, 248, 0.07)');
+            rg.addColorStop(1, 'transparent');
+            vfxCtx.fillStyle = rg;
             vfxCtx.beginPath();
-            vfxCtx.moveTo(x1, y1);
-            for (let i = 1; i <= segs; i++) {
-              const t = i / segs;
-              const env = Math.sin(t * Math.PI);
-              const wave = Math.sin(t * 9.5 - phase) * (20 + s * 6) * env;
-              const jitter = Math.cos(t * 17 + phase * 1.3) * 6 * env;
-              vfxCtx.lineTo(x1 + dx * t, y1 + dy * t + wave + jitter - 16 * env);
+            vfxCtx.moveTo(0, 0);
+            vfxCtx.lineTo(rLen, -rLen * 0.14);
+            vfxCtx.lineTo(rLen, rLen * 0.14);
+            vfxCtx.closePath();
+            vfxCtx.fill();
+            vfxCtx.restore();
+          }
+
+          // 2. Atmospheric Nebula Corona + Emerald Floor Light Pool Reflection
+          const haloR = sizePx * 1.95;
+          const halo = vfxCtx.createRadialGradient(cubeX, drawY, sizePx * 0.12, cubeX, drawY, haloR);
+          halo.addColorStop(0, 'rgba(235, 252, 255, 0.85)');
+          halo.addColorStop(0.32, 'rgba(14, 165, 233, 0.44)');
+          halo.addColorStop(0.68, 'rgba(16, 185, 129, 0.18)');
+          halo.addColorStop(1, 'transparent');
+          vfxCtx.fillStyle = halo;
+          vfxCtx.beginPath();
+          vfxCtx.arc(cubeX, drawY, haloR, 0, Math.PI * 2);
+          vfxCtx.fill();
+
+          // Vault floor reflection pool directly beneath Loki & Tesseract
+          vfxCtx.save();
+          vfxCtx.translate(cubeX, 646);
+          vfxCtx.scale(1, 0.24);
+          const floorGlow = vfxCtx.createRadialGradient(0, 0, 12, 0, 0, 260);
+          floorGlow.addColorStop(0, shieldHijack > 0.5 ? 'rgba(52, 211, 153, 0.36)' : 'rgba(56, 189, 248, 0.30)');
+          floorGlow.addColorStop(0.55, 'rgba(16, 185, 129, 0.14)');
+          floorGlow.addColorStop(1, 'transparent');
+          vfxCtx.fillStyle = floorGlow;
+          vfxCtx.beginPath();
+          vfxCtx.arc(0, 0, 260, 0, Math.PI * 2);
+          vfxCtx.fill();
+          vfxCtx.restore();
+          vfxCtx.restore();
+
+          // 3. Real Photorealistic Crystal Tesseract Sprite
+          if (tesseractImg && tesseractImg.complete && tesseractImg.naturalWidth > 0) {
+            vfxCtx.save();
+            vfxCtx.translate(cubeX, drawY);
+            vfxCtx.rotate(Math.sin(cubeTilt) * 0.12);
+            vfxCtx.shadowColor = 'rgba(56, 189, 248, 0.95)';
+            vfxCtx.shadowBlur = 28 * cubeScale;
+            vfxCtx.drawImage(tesseractImg, -sizePx / 2, -sizePx / 2, sizePx, sizePx);
+            vfxCtx.restore();
+          }
+
+          // 4. 3D Projected Rotating Inner Hypercube Lattice Overlay
+          vfxCtx.save();
+          vfxCtx.globalCompositeOperation = 'screen';
+          vfxCtx.translate(cubeX, drawY);
+          const ry = cubeTilt * 0.9;
+          const rx = 0.42 + Math.sin(cubeTilt * 0.5) * 0.18;
+          const cy1 = Math.cos(ry), sy1 = Math.sin(ry);
+          const cx1 = Math.cos(rx), sx1 = Math.sin(rx);
+          const proj = (x, y, z) => {
+            const x1 = x * cy1 - z * sy1;
+            const z1 = x * sy1 + z * cy1;
+            const y2 = y * cx1 - z1 * sx1;
+            const z2 = y * sx1 + z1 * cx1;
+            const p = 3.2 / (3.2 - z2);
+            return [x1 * p, y2 * p];
+          };
+          const edges = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+          for (const [rad, col, lw] of [[sizePx * 0.34, 'rgba(224, 249, 255, 0.72)', 1.2], [sizePx * 0.18, 'rgba(253, 224, 71, 0.55)', 0.9]]) {
+            const pts = [];
+            for (let i = 0; i < 8; i++) {
+              pts.push(proj((i & 1 ? 1 : -1) * rad, (i & 2 ? 1 : -1) * rad, (i & 4 ? 1 : -1) * rad));
             }
-            vfxCtx.lineWidth = 11 * strength;
-            vfxCtx.strokeStyle = 'rgba(16, 185, 129, 0.18)';
-            vfxCtx.shadowColor = '#10b981';
-            vfxCtx.shadowBlur = 22;
+            vfxCtx.beginPath();
+            for (const [a, b] of edges) {
+              vfxCtx.moveTo(pts[a][0], pts[a][1]);
+              vfxCtx.lineTo(pts[b][0], pts[b][1]);
+            }
+            vfxCtx.strokeStyle = col;
+            vfxCtx.lineWidth = lw;
             vfxCtx.stroke();
+          }
+          vfxCtx.restore();
 
-            vfxCtx.lineWidth = 3.6 * strength;
-            vfxCtx.strokeStyle = s % 2 === 0 ? 'rgba(0, 235, 255, 0.85)' : 'rgba(52, 211, 153, 0.9)';
-            vfxCtx.shadowColor = '#00e5ff';
-            vfxCtx.shadowBlur = 12;
-            vfxCtx.stroke();
-
-            vfxCtx.lineWidth = 1.3 * strength;
-            vfxCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+          // 5. Orbital Asgardian Precision Rings + Soft Anamorphic Flare + Multi-Depth Bokeh
+          vfxCtx.save();
+          vfxCtx.globalCompositeOperation = 'screen';
+          for (let orb = 0; orb < 2; orb++) {
+            vfxCtx.save();
+            vfxCtx.translate(cubeX, drawY);
+            vfxCtx.rotate((orb === 0 ? 0.32 : -0.38) + Math.sin(cubeTilt * 0.6) * 0.1);
+            vfxCtx.beginPath();
+            vfxCtx.ellipse(0, 0, sizePx * (0.95 + orb * 0.25), sizePx * (0.28 + orb * 0.08), 0, 0, Math.PI * 2);
+            vfxCtx.strokeStyle = orb === 0 ? 'rgba(110, 231, 183, 0.42)' : 'rgba(125, 211, 252, 0.36)';
+            vfxCtx.lineWidth = 1.0;
             vfxCtx.stroke();
             vfxCtx.restore();
           }
+
+          const streakW = sizePx * 3.4;
+          const streak = vfxCtx.createLinearGradient(cubeX - streakW / 2, drawY, cubeX + streakW / 2, drawY);
+          streak.addColorStop(0, 'transparent');
+          streak.addColorStop(0.28, 'rgba(56, 189, 248, 0.16)');
+          streak.addColorStop(0.45, 'rgba(110, 231, 183, 0.38)');
+          streak.addColorStop(0.5, 'rgba(255, 255, 255, 0.94)');
+          streak.addColorStop(0.55, 'rgba(110, 231, 183, 0.38)');
+          streak.addColorStop(0.72, 'rgba(56, 189, 248, 0.16)');
+          streak.addColorStop(1, 'transparent');
+
+          vfxCtx.save();
+          vfxCtx.translate(cubeX, drawY);
+          vfxCtx.scale(1, 0.04);
+          vfxCtx.fillStyle = streak;
+          vfxCtx.beginPath();
+          vfxCtx.arc(0, 0, streakW * 0.5, 0, Math.PI * 2);
+          vfxCtx.fill();
+          vfxCtx.restore();
+
+          drawStarGlint(vfxCtx, cubeX, drawY, sizePx * 0.72, 'rgba(125, 211, 252, 0.85)', 0.62 * cubeAlpha);
+
+          cosmicMotes.forEach((m, idx) => {
+            if (!freezeActive) m.angle += m.speed * dt;
+            const mx = cubeX + Math.cos(m.angle) * m.orbitR * cubeScale;
+            const my = drawY + Math.sin(m.angle) * m.orbitR * m.tilt * cubeScale + m.yOffset * cubeScale;
+            const mRad = m.size * cubeScale * (idx % 4 === 0 ? 2.6 : 1.2);
+            const mg = vfxCtx.createRadialGradient(mx, my, 0, mx, my, mRad * 1.9);
+            mg.addColorStop(0, idx % 5 === 0 ? 'rgba(253, 224, 71, 0.92)' : 'rgba(224, 242, 254, 0.95)');
+            mg.addColorStop(0.5, 'rgba(52, 211, 153, 0.38)');
+            mg.addColorStop(1, 'transparent');
+            vfxCtx.fillStyle = mg;
+            vfxCtx.globalAlpha = m.alpha * cubeAlpha;
+            vfxCtx.beginPath();
+            vfxCtx.arc(mx, my, mRad * 1.9, 0, Math.PI * 2);
+            vfxCtx.fill();
+          });
+          vfxCtx.restore();
+
+          vfxCtx.restore();
         }
 
         function render(time) {
           if (!vfxCtx || !vfxCanvas) return;
+          const dt = lastRenderTime ? Math.min(0.05, Math.max(0.001, (time - lastRenderTime) / 1000)) : 0.016;
+          lastRenderTime = time;
           vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
 
-          const lokiHandX = (lokiContainer ? lokiContainer.offsetLeft : 295) + 178;
-          const lokiHandY = 535;
+          // Interpolate actor position, height & cross-pose dissolve smoothly
+          if (!freezeActive) {
+            const k = Math.min(1, dt * 3.4);
+            actorX += (actorTargetX - actorX) * k;
+            actorBottomY += (actorTargetBottomY - actorBottomY) * k;
+            actorHeight += (actorTargetHeight - actorHeight) * k;
+            if (poseBlend < 1.0) {
+              poseBlend = Math.min(1.0, poseBlend + dt * 2.6);
+              if (poseBlend >= 1.0) prevPose = null;
+            }
+          }
+          if (shieldImplode > 0 && shieldImplode < 1.0) {
+            shieldImplode = Math.min(1.0, shieldImplode + dt * 1.9);
+          }
+          if (riftFlash > 0.01) {
+            riftFlash *= Math.pow(0.06, dt);
+          }
+          if (shieldBreak > 0 && shieldBreak < 1.0) {
+            shieldBreak = Math.min(1.0, shieldBreak + dt * 0.92);
+          }
+          if (!freezeActive) {
+            illusionAlpha += (illusionTarget - illusionAlpha) * Math.min(1, dt * 3.8);
+            for (let i = 0; i < 4; i++) {
+              const rate = cloneTargets[i] > cloneProgress[i] ? 1.45 : 3.2;
+              cloneProgress[i] += (cloneTargets[i] - cloneProgress[i]) * Math.min(1, dt * rate);
+            }
+          }
 
+          // 1. Background Ambient Dust
           vfxCtx.save();
           ambientDust.forEach(d => {
-            d.x = (d.x + d.vx + 1280) % 1280;
-            d.y = (d.y + d.vy + 720) % 720;
-            vfxCtx.globalAlpha = Math.max(0.08, 0.25 + 0.35 * Math.sin(time * 0.002 + d.phase));
+            if (!freezeActive) {
+              d.x = (d.x + d.vx * dt * 60 + 1280) % 1280;
+              d.y = (d.y + d.vy * dt * 60 + 720) % 720;
+            }
+            vfxCtx.globalAlpha = freezeActive ? 0.24 : Math.max(0.06, 0.2 + 0.25 * Math.sin(time * 0.002 + d.phase));
             vfxCtx.fillStyle = d.color;
             vfxCtx.beginPath();
             vfxCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
@@ -4315,151 +5033,401 @@
           });
           vfxCtx.restore();
 
-          if (lightColumnAlpha > 0.01) {
-            vfxCtx.save();
-            vfxCtx.globalCompositeOperation = 'screen';
-            const colGrad = vfxCtx.createLinearGradient(shieldX - 85, 0, shieldX + 85, 0);
-            colGrad.addColorStop(0, 'transparent');
-            colGrad.addColorStop(0.5, `rgba(0, 230, 255, ${lightColumnAlpha * 0.42})`);
-            colGrad.addColorStop(1, 'transparent');
-            vfxCtx.fillStyle = colGrad;
-            vfxCtx.fillRect(shieldX - 85, 0, 170, 560);
-            vfxCtx.restore();
-            lightColumnAlpha *= 0.955;
-          }
-
+          // 2. Back Mist & Bloom behind Loki
           if (bloomSpot && bloomSpot.alpha > 0.01) {
             vfxCtx.save();
             vfxCtx.globalCompositeOperation = 'screen';
             const bGrad = vfxCtx.createRadialGradient(bloomSpot.x, bloomSpot.y, 0, bloomSpot.x, bloomSpot.y, bloomSpot.r);
             bGrad.addColorStop(0, `rgba(225, 253, 255, ${bloomSpot.alpha})`);
-            bGrad.addColorStop(0.35, `rgba(${bloomSpot.color}, ${bloomSpot.alpha * 0.55})`);
+            bGrad.addColorStop(0.35, `rgba(${bloomSpot.color}, ${bloomSpot.alpha * 0.45})`);
             bGrad.addColorStop(1, 'transparent');
             vfxCtx.fillStyle = bGrad;
             vfxCtx.beginPath();
             vfxCtx.arc(bloomSpot.x, bloomSpot.y, bloomSpot.r, 0, Math.PI * 2);
             vfxCtx.fill();
             vfxCtx.restore();
-            bloomSpot.alpha *= 0.88;
+            bloomSpot.alpha *= Math.pow(0.018, dt);
           }
 
-          if (cubeVisible) {
-            drawNewTesseract(cubeX, cubeY, cubeScale, time);
+          // 3. LOKI LAYER (Drawn BEHIND centered Tesseract so 93%+ of Loki remains visible!)
+          let activeHands = [];
+          if (prevPose && poseBlend < 1.0) {
+            drawSpriteWithHands(prevPose, actorX, actorBottomY, actorHeight, 1.0 - poseBlend, time);
+          }
+          activeHands = drawSpriteWithHands(actorPose, actorX, actorBottomY, actorHeight, poseBlend, time);
+
+          // 3b. Loki's 4 Astral Illusion Clones with Dedicated Emerald Materialization Animation
+          const CLONE_SPECS = [
+            { cx: 1095, by: 635, h: 350, flip: false, op: 0.58, bob: Math.sin(time * 0.004) * 5 },
+            { cx: 430, by: 525, h: 295, flip: true, op: 0.46, bob: Math.cos(time * 0.0045) * 4 },
+            { cx: 1035, by: 480, h: 265, flip: false, op: 0.50, bob: Math.sin(time * 0.005 + 1.4) * 4 },
+            { cx: 605, by: 600, h: 275, flip: true, op: 0.48, bob: Math.cos(time * 0.0038 + 2.1) * 5 }
+          ];
+          let illusionHands = [];
+          if (loadedSprites.scepter && loadedSprites.scepter.complete) {
+            const img = loadedSprites.scepter;
+            const aspect = img.naturalWidth / img.naturalHeight;
+            CLONE_SPECS.forEach((cl, cIdx) => {
+              const p = cloneProgress[cIdx];
+              if (p <= 0.015) return;
+              const isSpawning = cloneTargets[cIdx] > 0.5;
+              const ease = 1 - Math.pow(1 - Math.min(1, p), 2.4);
+              const shiftX = isSpawning ? (cl.flip ? -1 : 1) * (1 - ease) * 26 : 0;
+              const scaleP = isSpawning ? 0.88 + 0.12 * ease : 1.0;
+              const dw = cl.h * aspect * scaleP;
+              const dh = cl.h * scaleP;
+              const dx = cl.cx + shiftX - dw / 2;
+              const dy = cl.by - dh + cl.bob;
+              const wipeFrac = isSpawning ? Math.min(1, p * 1.15) : 1.0;
+              const sweepY = cl.by - wipeFrac * (dh + 18);
+
+              // A. Ground Summon Seal + Rising Seidr Portal Ring during materialization
+              if (isSpawning && p < 0.96) {
+                const portalFade = Math.sin(Math.min(1, p / 0.96) * Math.PI);
+                vfxCtx.save();
+                vfxCtx.globalCompositeOperation = 'screen';
+                vfxCtx.globalAlpha = portalFade * 0.85;
+                vfxCtx.translate(cl.cx, cl.by - 6);
+                vfxCtx.scale(1, 0.28);
+                const pr = 56 * (0.5 + 0.65 * ease);
+                const pg = vfxCtx.createRadialGradient(0, 0, 4, 0, 0, pr);
+                pg.addColorStop(0, 'rgba(236, 253, 245, 0.9)');
+                pg.addColorStop(0.5, 'rgba(16, 185, 129, 0.55)');
+                pg.addColorStop(1, 'transparent');
+                vfxCtx.fillStyle = pg;
+                vfxCtx.beginPath();
+                vfxCtx.arc(0, 0, pr, 0, Math.PI * 2);
+                vfxCtx.fill();
+                vfxCtx.beginPath();
+                vfxCtx.arc(0, 0, pr * 0.88, 0, Math.PI * 2);
+                vfxCtx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+                vfxCtx.lineWidth = 2.2;
+                vfxCtx.stroke();
+                vfxCtx.restore();
+              }
+
+              vfxCtx.save();
+              vfxCtx.globalCompositeOperation = 'screen';
+
+              // Emerald astral aura behind each illusion
+              vfxCtx.globalAlpha = cl.op * ease;
+              const ag = vfxCtx.createRadialGradient(cl.cx + shiftX, dy + dh * 0.45, 8, cl.cx + shiftX, dy + dh * 0.45, dw * 0.9);
+              ag.addColorStop(0, 'rgba(52, 211, 153, 0.48)');
+              ag.addColorStop(1, 'transparent');
+              vfxCtx.fillStyle = ag;
+              vfxCtx.beginPath();
+              vfxCtx.arc(cl.cx + shiftX, dy + dh * 0.45, dw * 0.9, 0, Math.PI * 2);
+              vfxCtx.fill();
+
+              // B. Shimmering Echo After-Image stepping into alignment
+              if (isSpawning && p < 0.88) {
+                vfxCtx.save();
+                vfxCtx.globalAlpha = 0.24 * (1 - p / 0.88);
+                vfxCtx.filter = 'hue-rotate(-18deg) saturate(1.8) brightness(1.25)';
+                const gx = dx + (cl.flip ? -1 : 1) * 18;
+                if (cl.flip) {
+                  vfxCtx.translate(gx + dw, dy);
+                  vfxCtx.scale(-1, 1);
+                  vfxCtx.drawImage(img, 0, 0, dw, dh);
+                } else {
+                  vfxCtx.drawImage(img, gx, dy, dw, dh);
+                }
+                vfxCtx.restore();
+              }
+
+              // C. Bottom-to-Top Emerald Assembly Wipe Clip
+              vfxCtx.save();
+              if (wipeFrac < 0.99) {
+                vfxCtx.beginPath();
+                vfxCtx.rect(dx - 30, sweepY, dw + 60, dh + 40);
+                vfxCtx.clip();
+              }
+              vfxCtx.globalAlpha = cl.op * ease;
+              vfxCtx.filter = 'hue-rotate(-12deg) saturate(1.4) brightness(1.05)';
+              if (cl.flip) {
+                vfxCtx.translate(dx + dw, dy);
+                vfxCtx.scale(-1, 1);
+                vfxCtx.drawImage(img, 0, 0, dw, dh);
+              } else {
+                vfxCtx.drawImage(img, dx, dy, dw, dh);
+              }
+              vfxCtx.restore();
+
+              // D. Glowing Emerald-Gold Materialize Sweep Wave Band across assembly frontier
+              if (wipeFrac > 0.04 && wipeFrac < 0.96) {
+                const waveFade = Math.sin(wipeFrac * Math.PI);
+                vfxCtx.globalAlpha = waveFade * 0.95;
+                const wg = vfxCtx.createLinearGradient(dx - 20, sweepY, dx + dw + 20, sweepY);
+                wg.addColorStop(0, 'transparent');
+                wg.addColorStop(0.25, 'rgba(52, 211, 153, 0.72)');
+                wg.addColorStop(0.5, 'rgba(240, 255, 250, 0.98)');
+                wg.addColorStop(0.75, 'rgba(253, 224, 71, 0.72)');
+                wg.addColorStop(1, 'transparent');
+                vfxCtx.fillStyle = wg;
+                vfxCtx.fillRect(dx - 20, sweepY - 3, dw + 40, 6);
+                drawStarGlint(vfxCtx, cl.cx + shiftX, sweepY, 44 * waveFade, 'rgba(110, 231, 183, 0.9)', waveFade * 0.85);
+              }
+
+              vfxCtx.restore();
+
+              const hx = dx + (cl.flip ? 1 - 0.42 : 0.42) * dw;
+              const hy = dy + 0.24 * dh;
+              const beamReady = Math.max(0, (p - 0.55) / 0.45);
+              illusionHands.push({ x: hx, y: hy, alpha: beamReady * 0.88 });
+            });
           }
 
-          drawNewEnergyShield(time);
-
-          for (let i = implosionRings.length - 1; i >= 0; i--) {
-            const ir = implosionRings[i];
-            ir.radius -= ir.speed;
+          // Soft cloak-hem mist bed blending boots/cloak cleanly into the vault floor
+          for (let f = -1; f <= 1; f += 2) {
             vfxCtx.save();
+            vfxCtx.globalCompositeOperation = 'screen';
+            vfxCtx.globalAlpha = 0.16;
+            vfxCtx.drawImage(smokePuffSprite, actorX + f * 48 - 70, actorBottomY - 56, 140, 88);
+            vfxCtx.restore();
+          }
+
+          // 5. TESSERACT, TELEKINETIC WAKE & CONTAINMENT FIELD
+          for (let i = wakeTrail.length - 1; i >= 0; i--) {
+            const wk = wakeTrail[i];
+            wk.life += dt;
+            const a = Math.max(0, 1 - wk.life / wk.maxLife);
+            vfxCtx.save();
+            vfxCtx.globalCompositeOperation = 'screen';
+            vfxCtx.globalAlpha = a * 0.55;
+            const wg = vfxCtx.createRadialGradient(wk.x, wk.y, 0, wk.x, wk.y, wk.r);
+            wg.addColorStop(0, 'rgba(236, 253, 245, 0.9)');
+            wg.addColorStop(0.45, wk.color);
+            wg.addColorStop(1, 'transparent');
+            vfxCtx.fillStyle = wg;
             vfxCtx.beginPath();
-            vfxCtx.arc(ir.x, ir.y, Math.max(2, ir.radius), 0, Math.PI * 2);
-            vfxCtx.lineWidth = 2.6;
-            vfxCtx.strokeStyle = ir.color;
-            vfxCtx.globalAlpha = 0.85;
-            vfxCtx.shadowColor = ir.color;
-            vfxCtx.shadowBlur = 16;
+            vfxCtx.arc(wk.x, wk.y, wk.r, 0, Math.PI * 2);
+            vfxCtx.fill();
+            vfxCtx.restore();
+            if (wk.life >= wk.maxLife) wakeTrail.splice(i, 1);
+          }
+
+          const shieldActive = shieldVisible && shieldBreak < 0.35;
+          const hitRadius = shieldActive ? 98 : 34;
+          const distToCube = activeHands.find(h => h.label === 'castPalm')
+            ? Math.hypot(activeHands.find(h => h.label === 'castPalm').x - cubeX, activeHands.find(h => h.label === 'castPalm').y - cubeY)
+            : 200;
+          const cubeCaughtInHand = !shieldActive && distToCube < 42;
+
+          if (!cubeCaughtInHand) {
+            drawCenteredTesseract(time, dt);
+          }
+          drawContainmentSphere(time);
+
+          // 5b. Accurate Hand-to-Shield / Hand-to-Tesseract Seidr Beams (Main Loki + Flanking Astral Illusions!)
+
+          activeHands.forEach((hand, idx) => {
+            if (hand.primary && hand.label !== 'scepterGem' && beamConnect > 0.02 && !cubeCaughtInHand) {
+              const angToHand = Math.atan2(hand.y - cubeY, hand.x - cubeX);
+              const tx = cubeX + Math.cos(angToHand) * hitRadius;
+              const ty = cubeY + Math.sin(angToHand) * hitRadius;
+              drawSeidrStream(hand.x, hand.y, tx, ty, beamConnect * hand.alpha, time, idx % 2 === 0 ? 1 : -1, shieldActive);
+            }
+          });
+          illusionHands.forEach((ih, idx) => {
+            if (beamConnect > 0.02 && shieldActive) {
+              const ang = Math.atan2(ih.y - cubeY, ih.x - cubeX);
+              const tx = cubeX + Math.cos(ang) * hitRadius;
+              const ty = cubeY + Math.sin(ang) * hitRadius;
+              drawSeidrStream(ih.x, ih.y, tx, ty, beamConnect * ih.alpha * 0.72, time, idx % 2 === 0 ? -1 : 1, true);
+              drawHandMandala(ih.x, ih.y, handPower * 0.72, ih.alpha, time, false);
+            }
+          });
+
+          // 6. FOREGROUND HAND POWERS (Palm Mandala on casting hand + Pure Crystal Flare on Scepter tip, no circle on stick)
+          activeHands.forEach((hand) => {
+            if (hand.primary && hand.label === 'scepterGem') {
+              vfxCtx.save();
+              vfxCtx.globalCompositeOperation = 'screen';
+              vfxCtx.globalAlpha = hand.alpha;
+              const gr = 34 * (0.75 + 0.3 * handPower);
+              const gg = vfxCtx.createRadialGradient(hand.x, hand.y, 1, hand.x, hand.y, gr);
+              gg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+              gg.addColorStop(0.28, 'rgba(125, 211, 252, 0.72)');
+              gg.addColorStop(0.62, 'rgba(56, 189, 248, 0.24)');
+              gg.addColorStop(1, 'transparent');
+              vfxCtx.fillStyle = gg;
+              vfxCtx.beginPath();
+              vfxCtx.arc(hand.x, hand.y, gr, 0, Math.PI * 2);
+              vfxCtx.fill();
+              drawStarGlint(vfxCtx, hand.x, hand.y, 26 * (0.7 + 0.3 * handPower), 'rgba(125, 211, 252, 0.9)', hand.alpha * 0.9);
+              vfxCtx.restore();
+            } else if (hand.primary) {
+              if (shieldActive) {
+                drawHandMandala(hand.x, hand.y, handPower, hand.alpha, time, false);
+              } else {
+                // After shield breaks: pure emerald Seidr palm aura + soft star glint (no circular ring)
+                vfxCtx.save();
+                vfxCtx.globalCompositeOperation = 'screen';
+                vfxCtx.globalAlpha = hand.alpha * 0.88;
+                const pr = 46 * (0.7 + 0.3 * handPower);
+                const pg = vfxCtx.createRadialGradient(hand.x, hand.y, 1, hand.x, hand.y, pr);
+                pg.addColorStop(0, 'rgba(236, 253, 245, 0.92)');
+                pg.addColorStop(0.32, 'rgba(52, 211, 153, 0.56)');
+                pg.addColorStop(0.7, 'rgba(16, 185, 129, 0.16)');
+                pg.addColorStop(1, 'transparent');
+                vfxCtx.fillStyle = pg;
+                vfxCtx.beginPath();
+                vfxCtx.arc(hand.x, hand.y, pr, 0, Math.PI * 2);
+                vfxCtx.fill();
+                drawStarGlint(vfxCtx, hand.x, hand.y, 24 * (0.65 + 0.3 * handPower), 'rgba(110, 231, 183, 0.85)', hand.alpha * 0.75);
+                vfxCtx.restore();
+              }
+            } else if (handPower > 0.2) {
+              // Subtle ambient emerald mist aura on resting left hand (no rigid circle glyph)
+              vfxCtx.save();
+              vfxCtx.globalCompositeOperation = 'screen';
+              vfxCtx.globalAlpha = hand.alpha * 0.65;
+              const mg = vfxCtx.createRadialGradient(hand.x, hand.y, 2, hand.x, hand.y, 38);
+              mg.addColorStop(0, 'rgba(167, 243, 208, 0.58)');
+              mg.addColorStop(0.5, 'rgba(16, 185, 129, 0.24)');
+              mg.addColorStop(1, 'transparent');
+              vfxCtx.fillStyle = mg;
+              vfxCtx.beginPath();
+              vfxCtx.arc(hand.x, hand.y, 38, 0, Math.PI * 2);
+              vfxCtx.fill();
+              vfxCtx.restore();
+            }
+          });
+
+          if (cubeCaughtInHand) {
+            drawCenteredTesseract(time, dt);
+          }
+
+          for (let i = smokePlumes.length - 1; i >= 0; i--) {
+            const sm = smokePlumes[i];
+            sm.life += dt;
+            sm.x += sm.vx * dt;
+            sm.y += sm.vy * dt;
+            sm.vx *= Math.pow(0.25, dt);
+            const curSize = sm.size + sm.grow * sm.life;
+            const env = Math.sin(Math.min(1, sm.life / sm.maxLife) * Math.PI);
+            vfxCtx.save();
+            vfxCtx.globalCompositeOperation = 'screen';
+            vfxCtx.globalAlpha = sm.alpha * env;
+            vfxCtx.drawImage(smokePuffSprite, sm.x - curSize / 2, sm.y - curSize / 2, curSize, curSize);
+            vfxCtx.restore();
+            if (sm.life >= sm.maxLife) smokePlumes.splice(i, 1);
+          }
+
+          // Vertical Spatial-Rift Column at Shield Shatter
+          if (riftFlash > 0.02) {
+            vfxCtx.save();
+            vfxCtx.globalCompositeOperation = 'screen';
+            vfxCtx.globalAlpha = riftFlash;
+            const rw = 160 * riftFlash + 32;
+            const rg = vfxCtx.createLinearGradient(cubeX - rw, 0, cubeX + rw, 0);
+            rg.addColorStop(0, 'transparent');
+            rg.addColorStop(0.35, 'rgba(16, 185, 129, 0.35)');
+            rg.addColorStop(0.5, 'rgba(236, 253, 245, 0.92)');
+            rg.addColorStop(0.65, 'rgba(56, 189, 248, 0.35)');
+            rg.addColorStop(1, 'transparent');
+            vfxCtx.fillStyle = rg;
+            vfxCtx.fillRect(cubeX - rw, 40, rw * 2, 640);
+            vfxCtx.restore();
+          }
+
+          for (let i = shardFragments.length - 1; i >= 0; i--) {
+            const sh = shardFragments[i];
+            sh.life += dt;
+            if (sh.life > (sh.delay || 0)) {
+              sh.x += sh.vx * dt;
+              sh.y += sh.vy * dt;
+              sh.vy += 95 * dt;
+              sh.vx *= Math.pow(0.48, dt);
+            }
+            sh.rot += sh.vRot * dt;
+            sh.tilt = (sh.tilt || 0) + (sh.vTilt || 4) * dt;
+            const alpha = Math.max(0, 1 - sh.life / sh.maxLife);
+            const pitchScale = Math.max(0.28, Math.abs(Math.cos(sh.tilt)));
+            vfxCtx.save();
+            vfxCtx.globalCompositeOperation = 'screen';
+            vfxCtx.translate(sh.x, sh.y);
+            vfxCtx.rotate(sh.rot);
+            vfxCtx.scale(1, pitchScale);
+            vfxCtx.globalAlpha = alpha;
+            const sides = sh.sides || 6;
+            vfxCtx.beginPath();
+            for (let v = 0; v < sides; v++) {
+              const va = (v / sides) * Math.PI * 2;
+              const vx = Math.cos(va) * sh.size;
+              const vy = Math.sin(va) * sh.size * 0.86;
+              if (v === 0) vfxCtx.moveTo(vx, vy);
+              else vfxCtx.lineTo(vx, vy);
+            }
+            vfxCtx.closePath();
+            vfxCtx.fillStyle = sh.color;
+            vfxCtx.fill();
+            vfxCtx.strokeStyle = 'rgba(245, 255, 252, 0.94)';
+            vfxCtx.lineWidth = 1.4;
             vfxCtx.stroke();
             vfxCtx.restore();
-            if (ir.radius <= ir.minRadius) implosionRings.splice(i, 1);
+            if (sh.life >= sh.maxLife) shardFragments.splice(i, 1);
+          }
+
+          for (let i = eclipseRings.length - 1; i >= 0; i--) {
+            const ir = eclipseRings[i];
+            ir.radius -= ir.speed * dt;
+            const fade = Math.max(0, Math.min(1, (ir.radius - ir.minRadius) / 90));
+            const rOuter = Math.max(8, ir.radius + 18);
+            const rInner = Math.max(2, ir.radius - 18);
+            vfxCtx.save();
+            vfxCtx.globalCompositeOperation = 'screen';
+            const g = vfxCtx.createRadialGradient(ir.x, ir.y, rInner, ir.x, ir.y, rOuter);
+            g.addColorStop(0, 'transparent');
+            g.addColorStop(0.5, `rgba(${ir.color}, ${0.42 * fade})`);
+            g.addColorStop(1, 'transparent');
+            vfxCtx.fillStyle = g;
+            vfxCtx.beginPath();
+            vfxCtx.arc(ir.x, ir.y, rOuter, 0, Math.PI * 2);
+            vfxCtx.fill();
+            vfxCtx.restore();
+            if (ir.radius <= ir.minRadius) eclipseRings.splice(i, 1);
           }
 
           for (let i = shockwaves.length - 1; i >= 0; i--) {
             const sw = shockwaves[i];
-            sw.radius += sw.speed;
-            sw.alpha = Math.max(0, 1 - sw.radius / sw.maxRadius);
+            sw.radius += sw.speed * dt;
+            const alpha = Math.max(0, 1 - sw.radius / sw.maxRadius);
+            const rOuter = sw.radius + sw.thickness * 0.5;
+            const rInner = Math.max(1, sw.radius - sw.thickness * 0.5);
             vfxCtx.save();
+            vfxCtx.globalCompositeOperation = 'screen';
+            vfxCtx.translate(sw.x, sw.y);
+            vfxCtx.scale(1, 0.44);
+            const rg = vfxCtx.createRadialGradient(0, 0, rInner, 0, 0, rOuter);
+            rg.addColorStop(0, 'transparent');
+            rg.addColorStop(0.5, `rgba(${sw.color}, ${alpha * 0.48})`);
+            rg.addColorStop(1, 'transparent');
+            vfxCtx.fillStyle = rg;
             vfxCtx.beginPath();
-            vfxCtx.ellipse(sw.x, sw.y, sw.radius, sw.radius * 0.56, 0, 0, Math.PI * 2);
-            vfxCtx.lineWidth = Math.max(1, (1 - sw.radius / sw.maxRadius) * 6);
-            vfxCtx.strokeStyle = sw.color;
-            vfxCtx.globalAlpha = sw.alpha;
-            vfxCtx.shadowColor = sw.color;
-            vfxCtx.shadowBlur = 22;
-            vfxCtx.stroke();
+            vfxCtx.arc(0, 0, rOuter, 0, Math.PI * 2);
+            vfxCtx.fill();
             vfxCtx.restore();
             if (sw.radius >= sw.maxRadius) shockwaves.splice(i, 1);
           }
 
           for (let i = sparks.length - 1; i >= 0; i--) {
             const sp = sparks[i];
-            sp.life++;
-            sp.x += sp.vx;
-            sp.y += sp.vy;
-            sp.vy += 0.08;
-            sp.vx *= 0.97;
+            sp.life += dt;
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            sp.vy += 170 * dt;
+            sp.vx *= Math.pow(0.18, dt);
             sp.alpha = Math.max(0, 1 - sp.life / sp.maxLife);
             vfxCtx.save();
+            vfxCtx.globalCompositeOperation = 'screen';
             vfxCtx.fillStyle = sp.color;
             vfxCtx.globalAlpha = sp.alpha;
-            vfxCtx.shadowColor = sp.color;
-            vfxCtx.shadowBlur = 8;
-            vfxCtx.fillRect(sp.x - sp.size / 2, sp.y - sp.size / 2, sp.size, sp.size);
+            vfxCtx.beginPath();
+            vfxCtx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+            vfxCtx.fill();
             vfxCtx.restore();
             if (sp.life >= sp.maxLife) sparks.splice(i, 1);
-          }
-
-          if (tendrilStrength > 0.01) {
-            runeAngle += 0.038;
-            vfxCtx.save();
-            vfxCtx.translate(lokiHandX, lokiHandY);
-            vfxCtx.scale(1, 0.44);
-            vfxCtx.rotate(runeAngle);
-
-            vfxCtx.beginPath();
-            vfxCtx.arc(0, 0, 54 * tendrilStrength, 0, Math.PI * 2);
-            vfxCtx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
-            vfxCtx.lineWidth = 2.4;
-            vfxCtx.shadowColor = '#10b981';
-            vfxCtx.shadowBlur = 18;
-            vfxCtx.stroke();
-
-            vfxCtx.rotate(-runeAngle * 2.1);
-            vfxCtx.beginPath();
-            vfxCtx.arc(0, 0, 36 * tendrilStrength, 0, Math.PI * 2);
-            vfxCtx.setLineDash([7, 5]);
-            vfxCtx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
-            vfxCtx.lineWidth = 1.8;
-            vfxCtx.stroke();
-            vfxCtx.setLineDash([]);
-
-            const runes = ['ᛚ', 'ᛟ', 'ᚲ', 'ᛁ', 'ᚨ', 'ᛋ', 'ᚷ', 'ᚱ'];
-            vfxCtx.font = 'bold 13px Cinzel, serif';
-            vfxCtx.fillStyle = 'rgba(254, 240, 138, 0.92)';
-            runes.forEach((glyph, idx) => {
-              const rA = (idx / runes.length) * Math.PI * 2;
-              vfxCtx.fillText(glyph, Math.cos(rA) * 44 * tendrilStrength - 4, Math.sin(rA) * 44 * tendrilStrength + 4);
-            });
-            vfxCtx.restore();
-
-            const targetX = (shieldState === 'DISSOLVING' || shieldState === 'OPEN') ? cubeX : (shieldX - shieldRadius * 0.72);
-            const targetY = (shieldState === 'DISSOLVING' || shieldState === 'OPEN') ? cubeY : shieldY;
-            drawBraidedSeidr(lokiHandX, lokiHandY, targetX, targetY, time, tendrilStrength);
-          }
-
-          if (ribbonHistory.length > 2) {
-            for (let i = 1; i < ribbonHistory.length; i++) {
-              const prev = ribbonHistory[i - 1];
-              const curr = ribbonHistory[i];
-              const t = i / ribbonHistory.length;
-              vfxCtx.save();
-              vfxCtx.globalCompositeOperation = 'screen';
-              vfxCtx.beginPath();
-              vfxCtx.moveTo(prev.x, prev.y);
-              vfxCtx.lineTo(curr.x, curr.y);
-              vfxCtx.lineWidth = 16 * t;
-              vfxCtx.lineCap = 'round';
-              vfxCtx.strokeStyle = `rgba(0, 225, 255, ${t * 0.45})`;
-              vfxCtx.shadowColor = '#00e5ff';
-              vfxCtx.shadowBlur = 16;
-              vfxCtx.stroke();
-
-              vfxCtx.lineWidth = 4 * t;
-              vfxCtx.strokeStyle = `rgba(255, 255, 255, ${t * 0.85})`;
-              vfxCtx.stroke();
-              vfxCtx.restore();
-            }
           }
 
           if (flareBurst && flareBurst.alpha > 0.01) {
@@ -4467,50 +5435,69 @@
             vfxCtx.globalCompositeOperation = 'screen';
             const fg = vfxCtx.createLinearGradient(flareBurst.x - flareBurst.width / 2, flareBurst.y, flareBurst.x + flareBurst.width / 2, flareBurst.y);
             fg.addColorStop(0, 'transparent');
-            fg.addColorStop(0.35, `rgba(0, 225, 255, ${flareBurst.alpha * 0.45})`);
+            fg.addColorStop(0.32, `rgba(52, 211, 153, ${flareBurst.alpha * 0.38})`);
             fg.addColorStop(0.5, `rgba(255, 255, 255, ${flareBurst.alpha * 0.95})`);
-            fg.addColorStop(0.65, `rgba(0, 225, 255, ${flareBurst.alpha * 0.45})`);
+            fg.addColorStop(0.68, `rgba(56, 189, 248, ${flareBurst.alpha * 0.38})`);
             fg.addColorStop(1, 'transparent');
             vfxCtx.fillStyle = fg;
-            vfxCtx.fillRect(flareBurst.x - flareBurst.width / 2, flareBurst.y - 3, flareBurst.width, 6);
+            vfxCtx.fillRect(flareBurst.x - flareBurst.width / 2, flareBurst.y - 2.5, flareBurst.width, 5);
             vfxCtx.restore();
-            flareBurst.alpha *= 0.91;
-          }
-
-          if (caught && catchGlow > 0.01) {
-            if (catchGlow > 0.24) catchGlow = Math.max(0.24, catchGlow * 0.93);
-            vfxCtx.save();
-            vfxCtx.globalCompositeOperation = 'screen';
-            const auraR = 64 * catchGlow;
-            const cGrad = vfxCtx.createRadialGradient(lokiHandX, lokiHandY, 0, lokiHandX, lokiHandY, auraR);
-            cGrad.addColorStop(0, 'rgba(255, 255, 255, 0.65)');
-            cGrad.addColorStop(0.4, 'rgba(0, 225, 255, 0.42)');
-            cGrad.addColorStop(0.75, 'rgba(16, 185, 129, 0.22)');
-            cGrad.addColorStop(1, 'transparent');
-            vfxCtx.beginPath();
-            vfxCtx.arc(lokiHandX, lokiHandY, auraR, 0, Math.PI * 2);
-            vfxCtx.fillStyle = cGrad;
-            vfxCtx.fill();
-            vfxCtx.restore();
+            flareBurst.alpha *= Math.pow(0.025, dt);
           }
         }
 
         return {
           reset,
           render,
-          setShieldVisible: (v) => { shieldVisible = v; },
-          startShieldFracture,
-          triggerImplosionHold,
-          triggerShieldShatter,
-          triggerCatchBurst,
-          pushRibbonPoint: (x, y) => {
-            ribbonHistory.push({ x, y });
-            if (ribbonHistory.length > 26) ribbonHistory.shift();
+          setActorStage,
+          setHandPower: (p) => { handPower = p; },
+          setBeamConnect: (b) => { beamConnect = b; },
+          setShieldHijack: (h) => { shieldHijack = h; },
+          setCubePos: (x, y, scale = 0.84, alpha = 1.0) => {
+            if (Math.hypot(x - cubeX, y - cubeY) > 1.5 && shieldBreak >= 0.35) {
+              wakeTrail.push({
+                x: cubeX + (Math.random() - 0.5) * 16,
+                y: cubeY + (Math.random() - 0.5) * 16,
+                r: 14 + Math.random() * 18,
+                life: 0,
+                maxLife: 0.75 + Math.random() * 0.35,
+                color: Math.random() > 0.4 ? 'rgba(52, 211, 153, 0.65)' : 'rgba(56, 189, 248, 0.65)'
+              });
+            }
+            cubeX = x;
+            cubeY = y;
+            cubeScale = scale;
+            cubeAlpha = alpha;
           },
           setSpinMult: (m) => { cubeSpinMult = m; },
-          setCubePos: (x, y, scale = 0.62) => { cubeX = x; cubeY = y; cubeScale = scale; },
-          setCubeVisible: (v) => { cubeVisible = v; },
-          setTendrilStrength: (s) => { tendrilStrength = s; }
+          setIllusions: (v) => { illusionTarget = v; cloneTargets = [v, v, v, v]; },
+          setClone: (idx, v) => {
+            if (idx >= 0 && idx < 4) {
+              cloneTargets[idx] = v;
+              if (v > 0.5) {
+                const coords = [[1095, 635, 350], [430, 525, 295], [1035, 480, 265], [605, 600, 275]][idx];
+                const [cx, by, h] = coords;
+                spawnSmoke(cx, by - h * 0.45, 10, 62);
+                for (let k = 0; k < 18; k++) {
+                  sparks.push({
+                    x: cx + (Math.random() - 0.5) * 90,
+                    y: by - Math.random() * h * 0.6,
+                    vx: (Math.random() - 0.5) * 45,
+                    vy: -75 - Math.random() * 120,
+                    life: 0,
+                    maxLife: 0.7 + Math.random() * 0.45,
+                    size: 1.5 + Math.random() * 2.0,
+                    color: k % 3 === 0 ? '#fde047' : '#6ee7b7'
+                  });
+                }
+              }
+            }
+          },
+          triggerTemporalFreeze,
+          triggerShieldRelease,
+          triggerTesseractAwaken,
+          spawnGlassShards,
+          spawnSmoke
         };
       })();
 
@@ -4531,27 +5518,28 @@
           cancelAnimationFrame(cinematicVFXAnimId);
           cinematicVFXAnimId = null;
         }
+        clearHeistTimers();
         CinematicEngine.reset();
       }
 
       // --------------------------------------------------------------------------
-      // Directed 5-Shot Sequence: New Shield + New Breaking + New Tesseract
+      // Directed 6-Shot Sideways Sequence: Planted Loki (`stand` -> `scepter`) -> Shield Shatter -> Telekinetic Pull
       // --------------------------------------------------------------------------
       function executeVaultRebootSequence() {
+        clearHeistTimers();
         dismissInfiltrationAlarms();
         phases.debug.classList.remove('active');
         if (dialogueBox) dialogueBox.classList.add('dialogue-hidden');
 
         gameContainer.classList.add('cinematic-active');
-        gameContainer.classList.remove('cinematic-finished');
+        gameContainer.classList.remove('cinematic-finished', 'vault-chrono-freeze', 'vault-cosmic-surge', 'loki-specular-active');
 
-        const pedestalX = 900;
-        const pedestalY = 410;
-        const lokiTargetLeft = 295;
-        const lokiHandX = lokiTargetLeft + 178;
-        const lokiHandY = 535;
+        const startCubeX = 885;
+        const startCubeY = 418;
+        // Final floating levitation position beside Loki in `loki-catch-pose.png`
+        const finalCubeX = 436;
+        const finalCubeY = 338;
 
-        // Hide all legacy static dome/cube DOM elements so the new 3D canvas renders 100% cleanly
         if (barrierDome) { barrierDome.style.opacity = '0'; barrierDome.style.display = 'none'; }
         if (tesseractCube) { tesseractCube.style.opacity = '0'; tesseractCube.style.display = 'none'; }
         if (greenMagicBridge) { greenMagicBridge.style.opacity = '0'; greenMagicBridge.style.display = 'none'; }
@@ -4559,143 +5547,149 @@
         if (lokiHeldCube) { lokiHeldCube.style.opacity = '0'; lokiHeldCube.style.display = 'none'; }
 
         CinematicEngine.reset();
-        CinematicEngine.setShieldVisible(true);
-        CinematicEngine.setCubeVisible(true);
-        CinematicEngine.setCubePos(pedestalX, pedestalY, 0.62);
+        CinematicEngine.setCubePos(startCubeX, startCubeY, 0.88, 1.0);
+        CinematicEngine.setActorStage('stand', 278, 662, 472);
         startCinematicVFXLoop();
-
-        const tesseractChamber = document.getElementById('tesseract-chamber');
-        if (tesseractChamber) {
-          tesseractChamber.style.transition = 'left 1.3s cubic-bezier(0.25, 1, 0.5, 1), top 1.3s ease';
-          tesseractChamber.style.left = `${pedestalX}px`;
-          tesseractChamber.style.top = `${pedestalY}px`;
-        }
-
-        if (lokiContainer) {
-          lokiContainer.style.transition = 'left 1.5s cubic-bezier(0.25, 1, 0.5, 1)';
-          lokiContainer.style.left = `${lokiTargetLeft}px`;
-        }
-
-        // Shot 1 (0.0s - 1.8s): Establishing Push-In on Intact Geodesic Shield + Tesseract Inside
-        if (vaultScene) {
-          vaultScene.style.transition = 'transform 1.8s cubic-bezier(0.25, 1, 0.5, 1)';
-          vaultScene.style.transform = 'scale(1.06) translate(-24px, -8px)';
-        }
-        setLokiState('loki-actor-casting');
 
         const conduitAlpha = document.getElementById('conduit-alpha');
         const conduitBeta = document.getElementById('conduit-beta');
         if (conduitAlpha) conduitAlpha.classList.add('conduit-venting');
         if (conduitBeta) conduitBeta.classList.add('conduit-venting');
 
-        // Shot 2 (1.8s - 3.55s): Seidr Strikes Shield -> Cell-by-Cell Heat Stress & Fracture
-        setTimeout(() => {
-          let str = 0;
-          const ramp = setInterval(() => {
-            str = Math.min(1.0, str + 0.08);
-            CinematicEngine.setTendrilStrength(str);
-            if (str >= 1.0) clearInterval(ramp);
-          }, 28);
+        // Shot 1 (0.0s - 2.2s): Sideways Standoff — Planted Loki gazes across the vault as Mind Stone awakens
+        if (vaultScene) {
+          vaultScene.style.transition = 'transform 2.2s cubic-bezier(0.25, 1, 0.5, 1)';
+          vaultScene.style.transform = 'scale(1.05) translate(-8px, -2px)';
+        }
+        showDialogue("Look closely at the vault's heart... locks bow even from afar.", 3800);
 
-          CinematicEngine.startShieldFracture();
+        heistTimers.push(setTimeout(() => {
+          CinematicEngine.setActorStage('stand', 284, 662, 472);
+          CinematicEngine.setHandPower(0.68);
+          CinematicEngine.setBeamConnect(0.0);
+        }, 320));
+
+        // Shot 2 (2.2s - 4.8s): Mischief Duplication — 4 Astral Illusions Appear One by One with Time Gap!
+        heistTimers.push(setTimeout(() => {
+          CinematicEngine.setActorStage('scepter', 292, 646, 428);
+          CinematicEngine.setHandPower(1.02);
+          CinematicEngine.setBeamConnect(0.95);
+          showDialogue("Why break a lock from one side... when I am already everywhere?", 3400);
+
+          heistTimers.push(setTimeout(() => CinematicEngine.setClone(0, 1.0), 500));
+          heistTimers.push(setTimeout(() => CinematicEngine.setClone(1, 1.0), 1100));
+          heistTimers.push(setTimeout(() => CinematicEngine.setClone(2, 1.0), 1700));
+          heistTimers.push(setTimeout(() => CinematicEngine.setClone(3, 1.0), 2300));
 
           if (vaultScene) {
-            vaultScene.style.transition = 'transform 1.35s cubic-bezier(0.2, 0.8, 0.2, 1)';
-            vaultScene.style.transform = 'scale(1.18) translate(-105px, -18px)';
+            vaultScene.style.transition = 'transform 2.4s cubic-bezier(0.22, 1, 0.36, 1)';
+            vaultScene.style.transform = 'scale(1.09) translate(0px, -6px)';
           }
-        }, 1800);
 
-        // Held tension breath (3.15s)
-        setTimeout(() => {
-          CinematicEngine.triggerImplosionHold(pedestalX, pedestalY);
-        }, 3150);
+          let h = 0;
+          const ramp = setInterval(() => {
+            if (!cinematicVFXRunning) { clearInterval(ramp); return; }
+            h = Math.min(1.0, h + 0.048);
+            CinematicEngine.setShieldHijack(h);
+            if (h >= 1.0) clearInterval(ramp);
+          }, 55);
+        }, 2200));
 
-        // Shot 3 (3.55s - 4.8s): Crash Push + Geodesic Shield Breaks Cell-by-Cell + Tesseract Rises
-        setTimeout(() => {
-          CinematicEngine.triggerShieldShatter(pedestalX, pedestalY);
+        // Shot 3 (4.8s - 7.3s): Overwhelming Sideways Surge & Critical Fracture
+        heistTimers.push(setTimeout(() => {
+          CinematicEngine.setActorStage('scepter', 296, 646, 430);
+          CinematicEngine.setHandPower(1.22);
+          CinematicEngine.setBeamConnect(1.15);
 
           if (vaultScene) {
-            vaultScene.style.transition = 'transform 0.75s cubic-bezier(0.16, 1, 0.3, 1)';
-            vaultScene.style.transform = 'scale(1.34) translate(-210px, -30px)';
+            vaultScene.style.transition = 'transform 2.2s cubic-bezier(0.22, 1, 0.36, 1)';
+            vaultScene.style.transform = 'scale(1.13) translate(-12px, -8px)';
+          }
+        }, 4800));
+
+        // Shot 4 (7.3s - 9.6s): Chrono Tension Breath -> Explosive Shield Shatter & Detachment
+        heistTimers.push(setTimeout(() => {
+          gameContainer.classList.add('vault-chrono-freeze');
+          CinematicEngine.triggerTemporalFreeze(true);
+        }, 7300));
+
+        heistTimers.push(setTimeout(() => {
+          gameContainer.classList.remove('vault-chrono-freeze');
+          CinematicEngine.setIllusions(0.0);
+          CinematicEngine.triggerShieldRelease();
+          CinematicEngine.setHandPower(1.25);
+          CinematicEngine.setBeamConnect(1.1);
+          gameContainer.classList.add('vault-cosmic-surge');
+
+          if (vaultScene) {
             vaultScene.classList.remove('camera-shaking');
             void vaultScene.offsetWidth;
             vaultScene.classList.add('camera-shaking');
-            setTimeout(() => vaultScene.classList.remove('camera-shaking'), 480);
+            heistTimers.push(setTimeout(() => {
+              vaultScene.classList.remove('camera-shaking');
+              vaultScene.style.transition = 'transform 1.4s cubic-bezier(0.22, 1, 0.36, 1)';
+              vaultScene.style.transform = 'scale(1.08) translate(10px, -4px)';
+            }, 380));
           }
 
-          setTimeout(() => {
-            CinematicEngine.setSpinMult(1.3);
-            let lift = 0;
-            const liftTimer = setInterval(() => {
-              lift = Math.min(1.0, lift + 0.055);
-              const curY = pedestalY - Math.sin(lift * Math.PI * 0.5) * 68;
-              CinematicEngine.setCubePos(pedestalX, curY, 0.62 + lift * 0.22);
-              if (lift >= 1.0) clearInterval(liftTimer);
-            }, 22);
-          }, 240);
-        }, 3550);
+          // Freed Tesseract jolts off its pedestal anchor
+          const joltDur = 1100;
+          let jStart = null;
+          function animateJolt(now) {
+            if (!cinematicVFXRunning) return;
+            if (!jStart) jStart = now;
+            const p = Math.min(1.0, (now - jStart) / joltDur);
+            const ease = 1 - Math.pow(1 - p, 3);
+            CinematicEngine.setCubePos(startCubeX - ease * 65, startCubeY - ease * 24, 0.88 + ease * 0.06, 1.0);
+            if (p < 1.0) requestAnimationFrame(animateJolt);
+          }
+          requestAnimationFrame(animateJolt);
+        }, 7800));
 
-        // Shot 4 (4.8s - 6.7s): Whip-Track Left Following Tesseract Extraction
-        setTimeout(() => {
-          const startX = pedestalX;
-          const startY = pedestalY - 68;
+        // Shot 5 (9.6s - 12.0s): Telekinetic Pull Across the Vault into Loki's Outstretched Hand
+        heistTimers.push(setTimeout(() => {
+          CinematicEngine.triggerTesseractAwaken();
+          showDialogue("For all time. Always. The Space Stone answers to me.", 4400);
 
           if (vaultScene) {
-            vaultScene.style.transition = 'transform 1.9s cubic-bezier(0.22, 1, 0.36, 1)';
-            vaultScene.style.transform = 'scale(1.14) translate(-18px, -10px)';
+            vaultScene.style.transition = 'transform 2.4s cubic-bezier(0.22, 1, 0.36, 1)';
+            vaultScene.style.transform = 'scale(1.04) translate(22px, 0px)';
           }
 
-          const flightDuration = 1900;
-          let flightStart = null;
-
-          function animateFlight(now) {
-            if (!flightStart) flightStart = now;
-            const p = Math.min(1.0, (now - flightStart) / flightDuration);
-            const easeP = Math.pow(p, 1.55);
-            const cpX = (startX + lokiHandX) * 0.5;
-            const cpY = Math.min(startY, lokiHandY) - 72;
-
-            const curX = Math.pow(1 - easeP, 2) * startX + 2 * (1 - easeP) * easeP * cpX + Math.pow(easeP, 2) * lokiHandX;
-            const curY = Math.pow(1 - easeP, 2) * startY + 2 * (1 - easeP) * easeP * cpY + Math.pow(easeP, 2) * lokiHandY;
-            const curScale = 0.84 - easeP * 0.36;
-
-            CinematicEngine.setCubePos(curX, curY, curScale);
-            CinematicEngine.setSpinMult(1.3 + easeP * 2.1);
-            CinematicEngine.pushRibbonPoint(curX, curY);
-
-            if (p > 0.55) gameContainer.classList.add('loki-specular-active');
-
-            if (p < 1.0) {
-              requestAnimationFrame(animateFlight);
-            } else {
-              // Shot 5 (6.7s+): Catch Impact + Anamorphic Flare + Held Hero Tableau
-              CinematicEngine.setCubePos(lokiHandX, lokiHandY, 0.48);
-              CinematicEngine.setTendrilStrength(0);
-              CinematicEngine.triggerCatchBurst(lokiHandX, lokiHandY);
-              setLokiState('loki-actor-victory');
-
-              if (vaultScene) {
-                vaultScene.classList.remove('camera-shaking');
-                void vaultScene.offsetWidth;
-                vaultScene.classList.add('camera-shaking');
-                setTimeout(() => {
-                  vaultScene.classList.remove('camera-shaking');
-                  vaultScene.style.transition = 'transform 1.6s cubic-bezier(0.16, 1, 0.3, 1)';
-                  vaultScene.style.transform = 'scale(1.06) translate(-18px, -8px)';
-                }, 460);
-              }
-
-              gameContainer.classList.add('vault-cosmic-surge');
-
-              setTimeout(() => {
-                setPhase(STATES.COMPLETED);
-                gameContainer.classList.add('cinematic-finished');
-              }, 1250);
-            }
+          const pullStartX = startCubeX - 65;
+          const pullStartY = startCubeY - 24;
+          const pullDur = 2150;
+          let pStart = null;
+          function animateTelekineticPull(now) {
+            if (!cinematicVFXRunning) return;
+            if (!pStart) pStart = now;
+            const p = Math.min(1.0, (now - pStart) / pullDur);
+            const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+            const arcY = Math.sin(p * Math.PI) * 32;
+            const curX = pullStartX + (finalCubeX - pullStartX) * ease;
+            const curY = pullStartY + (finalCubeY - pullStartY) * ease - arcY;
+            CinematicEngine.setCubePos(curX, curY, 0.94 - ease * 0.20, 1.0);
+            if (p < 1.0) requestAnimationFrame(animateTelekineticPull);
           }
+          requestAnimationFrame(animateTelekineticPull);
+        }, 9600));
 
-          requestAnimationFrame(animateFlight);
-        }, 4800);
+        // Shot 6 (11.75s - 13.8s): Switch cleanly to `loki-catch-pose.png` as Tesseract floats beside Loki!
+        heistTimers.push(setTimeout(() => {
+          CinematicEngine.setActorStage('catchPose', 294, 646, 428);
+          if (vaultScene) {
+            vaultScene.style.transition = 'transform 1.8s cubic-bezier(0.16, 1, 0.3, 1)';
+            vaultScene.style.transform = 'scale(1.02) translate(12px, 0px)';
+          }
+          CinematicEngine.setSpinMult(0.85);
+          CinematicEngine.setHandPower(0.62);
+          CinematicEngine.setBeamConnect(0.0);
+        }, 11750));
+
+        heistTimers.push(setTimeout(() => {
+          setPhase(STATES.COMPLETED);
+          gameContainer.classList.add('cinematic-finished');
+        }, 13600));
       }
 
       // ==========================================================================
@@ -4718,6 +5712,7 @@
               'cinematic-active',
               'cinematic-finished',
               'loki-specular-active',
+              'vault-chrono-freeze',
               'vault-cosmic-surge'
             );
             if (vaultScene) {
@@ -4736,23 +5731,33 @@
             const tChamber = document.getElementById('tesseract-chamber');
             if (tChamber) {
               tChamber.style.transition = 'none';
-              tChamber.style.left = '1091px';
-              tChamber.style.top = '428px';
+              tChamber.style.left = '640px';
+              tChamber.style.top = '385px';
             }
             if (barrierDome) {
+              barrierDome.style.display = '';
+              barrierDome.style.opacity = '1';
               barrierDome.classList.remove('dissolved');
               barrierDome.classList.add('active');
             }
             if (tesseractCube) {
+              tesseractCube.style.display = '';
               tesseractCube.style.transition = 'none';
               tesseractCube.style.transform = 'none';
               tesseractCube.style.opacity = '1';
               tesseractCube.classList.remove('scripted-motion', 'surging', 'in-flight');
             }
             if (greenMagicBridge) {
+              greenMagicBridge.style.display = '';
+              greenMagicBridge.style.opacity = '';
               greenMagicBridge.classList.remove('active');
               greenMagicBridge.style.transform = 'none';
               greenMagicBridge.style.width = '';
+            }
+            const lokiHeld = document.getElementById('loki-held-cube');
+            if (lokiHeld) {
+              lokiHeld.style.display = '';
+              lokiHeld.style.opacity = '';
             }
             const dockPulse = document.getElementById('tesseract-dock-pulse');
             if (dockPulse) dockPulse.classList.remove('pulsing');

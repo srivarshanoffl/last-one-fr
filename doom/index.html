@@ -2199,14 +2199,14 @@
         });
 
         if (state.act === ACTS.OPENING) {
-          state.targetCamX = 18 - state.actTimer * 6;
-          state.targetCamScale = 1.01 + Math.min(0.065, state.actTimer * 0.021);
+          state.targetCamX = 18 - state.actTimer * 4;
+          state.targetCamScale = 1.01 + Math.min(0.065, state.actTimer * 0.014);
           if (Math.random() < dt * 5.0) {
             spawnBolt(468 + (Math.random() - 0.5) * 42, 0, 468, 420, '#7dd3fc', 1.8);
           }
-          if (state.actTimer >= 3.2) enterAct(ACTS.CLASH_1);
+          if (state.actTimer >= 4.8) enterAct(ACTS.CLASH_1);
         } else if (state.act === ACTS.CLASH_1) {
-          if (state.actTimer < 2.0) {
+          if (state.actTimer < 3.0) {
             state.targetCamX = -16;
             state.targetCamY = -8;
             state.targetCamScale = 1.11;
@@ -2215,12 +2215,12 @@
               spawnParticles(1005, 422, Math.random() < 0.35 ? '#fef3c7' : '#f59e0b', 7, 420, 440, true);
               spawnParticles(558, 502, '#fb923c', 3, 180, 260, true);
               state.shake = Math.max(state.shake, 7.5);
-              if (state.actTimer > 0.30 && state.doomHitTimer <= 0.04) {
+              if (state.actTimer > 0.45 && state.doomHitTimer <= 0.04) {
                 triggerDoomHit(150 + Math.random() * 85, (Math.random() - 0.5) * 55, 0.38, 0.14);
               }
             }
-          } else if (state.actTimer < 3.8) {
-            if (state.actTimer - dt < 2.0) {
+          } else if (state.actTimer < 5.7) {
+            if (state.actTimer - dt < 3.0) {
               state.impactFlash = 0.30;
               state.impactColor = '#bae6fd';
               spawnShockwave(1005, 560, '#00f0ff', 360, 640);
@@ -2232,7 +2232,7 @@
             state.targetCamY = -18;
             state.targetCamScale = 1.06;
             beatBanner.textContent = 'BIFROST ORBITAL STORM & VIBRANIUM GROUND SHOCKWAVE!';
-            if (state.actTimer >= 2.72 && state.actTimer - dt < 2.72) {
+            if (state.actTimer >= 4.08 && state.actTimer - dt < 4.08) {
               // Cap Vibranium shield kinetic impact recoil onto Doom
               triggerDoomHit(320, -34, 0.98, 0.24);
               spawnShockwave(994, 432, '#00f0ff', 360, 640);
@@ -2244,7 +2244,7 @@
               state.shake = Math.max(state.shake, 11.5);
             }
           } else {
-            if (state.actTimer - dt < 3.8) {
+            if (state.actTimer - dt < 5.7) {
               state.impactFlash = 0.35;
               state.impactColor = '#6ee7b7';
               spawnShockwave(1005, 435, '#10d894', 420, 640);
@@ -2257,16 +2257,16 @@
             state.shake = Math.max(state.shake, 6.0);
             beatBanner.textContent = 'LOKI’S SCEPTER & ASTRAL ILLUSIONS LOCK DOOM IN TIME MONOLITHS!';
           }
-          if (state.actTimer >= 5.0) enterAct(ACTS.CHECKPOINT_1);
+          if (state.actTimer >= 7.5) enterAct(ACTS.CHECKPOINT_1);
         } else if (state.act === ACTS.CHECKPOINT_1) {
-          if (!state.checkpointOpened && state.actTimer >= 2.8) {
+          if (!state.checkpointOpened && state.actTimer >= 4.2) {
             state.checkpointOpened = true;
             beatBanner.textContent = 'DOOM SEALED IN LOKI’S RUNES · RESTORE THE SACRED TIMELINE';
             buildCheckpoint1UI();
             cp1Overlay.classList.add('is-open');
           }
         } else if (state.act === ACTS.CLASH_2) {
-          if (state.actTimer < 2.8) {
+          if (state.actTimer < 4.2) {
             state.targetCamX = -16;
             state.targetCamY = -14;
             state.targetCamScale = 1.07;
@@ -2314,7 +2314,7 @@
               }
             }
           } else {
-            if (state.actTimer - dt < 2.8) {
+            if (state.actTimer - dt < 4.2) {
               triggerDoomHit(125, 36, 0.38, 0.18);
             }
             state.meteors = [];
@@ -2322,12 +2322,12 @@
             state.targetCamX = -42;
             state.targetCamY = -10;
             state.targetCamScale = 1.09;
-            beatBanner.textContent = 'HULK THUNDERCLAP & PYM QUANTUM SEAL LOCK DOOM IN MIRROR PRISM!';
+            beatBanner.textContent = 'HULK THUNDERCLAP & ELDRITCH SEAL LOCK DOOM IN MIRROR PRISM!';
             if (Math.random() < dt * 16) spawnParticles(1005, 430, '#fbbf24', 4, 240, 220, true);
           }
-          if (state.actTimer >= 5.0) enterAct(ACTS.BUG_LOCK);
+          if (state.actTimer >= 7.5) enterAct(ACTS.BUG_LOCK);
         } else if (state.act === ACTS.BUG_LOCK) {
-          if (!state.checkpointOpened && state.actTimer >= 2.2) {
+          if (!state.checkpointOpened && state.actTimer >= 3.3) {
             state.checkpointOpened = true;
             beatBanner.textContent = 'MIRROR-DIMENSION PRISM CAGE LOCKED · OVERRIDE DOOM_CORE';
             openBugWindow();
@@ -2345,35 +2345,35 @@
             sh.rot += sh.vrot * dt;
             if (sh.life >= sh.maxLife) state.mirrorShards.splice(i, 1);
           }
-          if (state.actTimer < 1.5 && Math.random() < dt * 14) {
+          if (state.actTimer < 2.25 && Math.random() < dt * 14) {
             // Chaotic upper-sky storm arc above Doom/citadel instead of rigid vertical lines across heroes
             const xA = 560 + Math.random() * 520;
             const yA = 20 + Math.random() * 140;
             spawnBolt(xA, yA, xA + (Math.random() - 0.5) * 260, yA + 90 + Math.random() * 160, Math.random() > 0.4 ? '#10d894' : '#c084fc', 2.2);
             state.shake = Math.max(state.shake, 10);
-          } else if (state.actTimer >= 1.5) {
+          } else if (state.actTimer >= 2.25) {
             state.restraintMode = 'NONE';
             state.doomPowerTier = 1;
             beatBanner.textContent = 'DOOM FAILSAFE SHATTERED · PREPARE TO NAVIGATE THE FRACTURED TIMELINE!';
           }
-          if (state.actTimer >= 2.6) enterAct(ACTS.CHECKPOINT_2);
+          if (state.actTimer >= 3.9) enterAct(ACTS.CHECKPOINT_2);
         } else if (state.act === ACTS.CHECKPOINT_2) {
-          if (!state.checkpointOpened && state.actTimer >= 2.6) {
+          if (!state.checkpointOpened && state.actTimer >= 3.9) {
             state.checkpointOpened = true;
             beatBanner.textContent = 'NAVIGATE THE FRACTURED MULTIVERSE TIMELINE';
             buildCheckpoint2UI();
             cp2Overlay.classList.add('is-open');
           }
         } else if (state.act === ACTS.FINAL_CONFRONTATION) {
-          if (state.actTimer < 1.4) {
+          if (state.actTimer < 2.1) {
             state.targetCamX = 28;
             state.targetCamY = -6;
             state.targetCamScale = 1.13;
             state.matrixStability = 0.94;
             state.shake = 4.5;
             beatBanner.textContent = 'THOR CALLS THE HEAVENS · AVENGERS CHARGE OMEGA CONVERGENCE!';
-          } else if (state.actTimer < 3.5) {
-            if (state.actTimer - dt < 1.4) {
+          } else if (state.actTimer < 5.25) {
+            if (state.actTimer - dt < 2.1) {
               state.impactFlash = 0.30;
               state.impactColor = '#fef3c7';
               spawnThorThunderStrike(1006, 352, 1.15);
@@ -2382,7 +2382,7 @@
             state.targetCamX = -30;
             state.targetCamY = -12;
             state.targetCamScale = 1.09;
-            state.matrixStability = Math.max(0.10, 1 - (state.actTimer - 1.4) / 2.1);
+            state.matrixStability = Math.max(0.10, 1 - (state.actTimer - 2.1) / 3.15);
             state.shake = 12.0;
             beatBanner.textContent = 'OMEGA TRI-VECTOR ASSAULT · BIFROST, DRAGON HELIX & GAMMA RUPTURE!';
             if (Math.random() < dt * 11.5) {
@@ -2392,7 +2392,7 @@
             if (Math.random() < dt * 32) {
               spawnParticles(1005, 425, Math.random() > 0.45 ? '#fbbf24' : '#6ee7b7', 8, 520, 440, true);
             }
-          } else if (state.actTimer >= 3.5 && state.matrixStability > 0) {
+          } else if (state.actTimer >= 5.25 && state.matrixStability > 0) {
             state.targetCamX = 0;
             state.targetCamY = 0;
             state.targetCamScale = 1.03;
@@ -2409,9 +2409,9 @@
             beatBanner.textContent = 'DOOM VAPORIZED · MULTIVERSE HEALED!';
           }
           if (state.doomKnockback > 0) {
-            state.doomAlpha = Math.max(0, state.doomAlpha - dt * 1.8);
+            state.doomAlpha = Math.max(0, state.doomAlpha - dt * 1.2);
           }
-          if (state.actTimer >= 5.6) enterAct(ACTS.VICTORY);
+          if (state.actTimer >= 8.4) enterAct(ACTS.VICTORY);
         }
 
         // Shattered Comet Rock Shards Physics
@@ -3747,8 +3747,8 @@
         });
 
         // 3.5. Strange's Rear Mirror-Dimension Portal in CLASH_1 drawn BEHIND Doctor Doom
-        if (state.act === ACTS.CLASH_1 && state.actTimer < 2.0) {
-          const pOpen = Math.max(0.15, Math.min(1, state.actTimer / 0.30));
+        if (state.act === ACTS.CLASH_1 && state.actTimer < 3.0) {
+          const pOpen = Math.max(0.15, Math.min(1, state.actTimer / 0.45));
           drawSlingPortal(1136, 408, 60 * pOpen, 118 * pOpen, -6.8, 0.98);
         }
 
@@ -3798,11 +3798,11 @@
             rimRgb = 'rgba(0, 240, 255, 0.99)';
             rimAlpha = 0.98;
           } else if (state.act === ACTS.CLASH_1) {
-            if (state.actTimer < 2.0) {
+            if (state.actTimer < 3.0) {
               rimKey = 'gold';
               rimRgb = 'rgba(253, 224, 71, 0.96)';
               rimAlpha = 0.84;
-            } else if (state.actTimer < 3.8) {
+            } else if (state.actTimer < 5.7) {
               rimKey = 'cyan';
               rimRgb = 'rgba(0, 240, 255, 0.99)';
               rimAlpha = 0.96;
@@ -3815,7 +3815,7 @@
             rimKey = 'gold';
             rimRgb = 'rgba(251, 191, 36, 0.92)';
             rimAlpha = 0.62;
-          } else if (state.act === ACTS.FINAL_CONFRONTATION && state.actTimer >= 1.4) {
+          } else if (state.act === ACTS.FINAL_CONFRONTATION && state.actTimer >= 2.1) {
             rimKey = Math.sin(now * 28) > 0 ? 'gold' : 'cyan';
             rimRgb = rimKey === 'gold' ? 'rgba(254, 240, 138, 0.98)' : 'rgba(186, 230, 253, 0.98)';
             rimAlpha = 0.96;
@@ -3848,7 +3848,7 @@
 
         // 6. Restraint: PURE MAGICAL CONTROL — LOKI SEIDR TELEKINETIC LOCK & AURORA SURGE (No Arches, No Wireframe Scaffolds)
         if (state.restraintMode === 'ROOTS') {
-          const rProg = state.act === ACTS.CHECKPOINT_1 ? 1 : Math.min(1, (state.actTimer - 3.8) / 0.85);
+          const rProg = state.act === ACTS.CHECKPOINT_1 ? 1 : Math.min(1, (state.actTimer - 5.7) / 1.275);
           const lx = 438;
           const ly = 411;
           const impactX = doomX - 18;
@@ -4058,9 +4058,9 @@
           renderIonizedLightning(doomX + 24, 140, doomX + 18, 540, 28, '#10d894', 2.2, 2);
         } else if (state.act === ACTS.CLASH_1) {
           const at = state.actTimer;
-          if (at < 2.0) {
+          if (at < 3.0) {
             // Beat 1: Detailed Kamar-Taj Entry Portal + Ten Rings Whip-Chain emerging from Rear Portal Behind Doom!
-            const pOpen = Math.max(0.15, Math.min(1, at / 0.30));
+            const pOpen = Math.max(0.15, Math.min(1, at / 0.45));
             renderCurvedConduit(290, 305, 558, 496, SPRITES.goldGlow, '#fbbf24', 8 * pOpen, now, 0.6, -42);
             drawSlingPortal(558, 496, 46 * pOpen, 88 * pOpen, 6.4, 0.98);
 
@@ -4068,7 +4068,7 @@
             const ringPtsLeft = [];
             const ringPtsRight = [];
             for (let r = 0; r < 10; r++) {
-              const rawP = (at - r * 0.11) / 0.88;
+              const rawP = (at - r * 0.165) / 1.32;
               if (rawP <= 0 || rawP >= 1) continue;
               if (rawP < 0.34) {
                 const subP = rawP / 0.34;
@@ -4124,7 +4124,7 @@
                 renderLensOptics(doomX - 10, ry, 340, 251, 191, 36, 0.78);
               }
             });
-          } else if (at < 3.8) {
+          } else if (at < 5.7) {
             // Beat 2: Darker Storm Bifrost Sky-Column + Gritty Thor Thunder Landing ON Doom's Head + Cap Shield
             renderCloudShaft(doomX, 155, 175, 430, 7, 89, 133, 0.34);
             renderCloudShaft(doomX, 45, 70, 510, 56, 189, 248, 0.26);
@@ -4140,7 +4140,7 @@
             renderLensOptics(doomX, 435, 320, 14, 116, 144, 0.48);
 
             // Cap's High-Velocity Whip-Snap Vibranium Shield Strike & Catch (298,456 -> Doom -> 298,456)
-            const sp = (at - 2.0) / 1.7;
+            const sp = (at - 3.0) / 2.55;
             if (sp >= 0 && sp <= 1) {
               const outRatio = 0.44;
               const isOutbound = sp <= outRatio;
@@ -4217,7 +4217,7 @@
             }
           }
         } else if (state.act === ACTS.CLASH_2) {
-          if (state.actTimer < 2.8) {
+          if (state.actTimer < 4.2) {
             // Beat 1: Torn Obsidian/Emerald Sky Singularity Rift raining ACTUAL Cap-Game Lava Rock Comets onto Strange + Loki Combined Dome
             ctx.save();
             ctx.globalAlpha = 0.68;
@@ -4320,8 +4320,8 @@
             drawEldritchMandala(wardX - 12, wardY, 138, 0.44, -now * 1.25, 'rgba(110, 231, 183, 0.92)', 'rgba(254, 243, 199, 0.88)', false);
             renderLensOptics(wardX, wardY, 460, 251, 191, 36, 0.78);
           } else {
-            // Beat 2: Pym Quantum Compression Bands sealing Mirror Prism
-            const cProg = Math.min(1, (state.actTimer - 2.8) / 0.85);
+            // Beat 2: Eldritch Quantum Compression Bands sealing Mirror Prism
+            const cProg = Math.min(1, (state.actTimer - 4.2) / 1.275);
             ctx.save();
             ctx.globalCompositeOperation = 'screen';
             ctx.globalAlpha = 0.45 * cProg;
@@ -4337,11 +4337,11 @@
           }
         } else if (state.act === ACTS.FINAL_CONFRONTATION) {
           const at = state.actTimer;
-          if (at < 1.4) {
+          if (at < 2.1) {
             // Beat 1: Tri-Vector Charge (Thor Sky Lightning + Rear Sanctum Gate rendered behind Doom)
             renderCloudShaft(468, 40, 130, 440, 56, 189, 248, 0.32);
             renderIonizedLightning(468, 0, 468, 420, 26, '#bae6fd', 2.6, 2);
-          } else if (at < 3.5) {
+          } else if (at < 5.25) {
             // Beat 2: Multi-Vector Omega Assault!
             // 1. Dark-Storm Bifrost Sky Pillar onto Doom
             renderCloudShaft(doomX, 145, 195, 445, 7, 89, 133, 0.34);
@@ -4484,6 +4484,18 @@
         render();
         requestAnimationFrame(loop);
       }
+
+      // Enforce unskippable attack sequences (ignore Space/Enter/Escape during combat choreography)
+      document.addEventListener('keydown', (e) => {
+        const modalOpen = cp1Overlay.classList.contains('is-open') ||
+          cp2Overlay.classList.contains('is-open') ||
+          doomBugOverlay.classList.contains('is-open') ||
+          victoryOverlay.classList.contains('is-open');
+        if (!modalOpen && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
 
       enterAct(ACTS.OPENING);
       requestAnimationFrame(loop);
