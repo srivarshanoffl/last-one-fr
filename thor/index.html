@@ -1804,14 +1804,19 @@ body::after {
       right: clamp(20px, 3.5vw, 36px);
       left: auto;
       transform: none;
-      z-index: 35;
+      z-index: 45;
       display: flex;
       gap: 12px;
+      pointer-events: none;
+    }
+
+    .fs-controls-container > button {
       pointer-events: auto;
     }
 
     /* Primary Action Button — Sleek, Minimal, Premium */
     .cinematic-action-btn {
+      position: relative;
       background: rgba(6, 12, 24, 0.85);
       backdrop-filter: blur(14px);
       border: 1.5px solid rgba(0, 240, 255, 0.6);
@@ -1823,19 +1828,27 @@ body::after {
       padding: 12px 28px;
       border-radius: 8px;
       cursor: pointer;
+      touch-action: manipulation;
       display: inline-flex;
       align-items: center;
       gap: 10px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(0, 240, 255, 0.2);
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
       text-transform: uppercase;
     }
 
-    .cinematic-action-btn:hover:not(:disabled) {
+    .cinematic-action-btn > *,
+    .overlay-btn > *,
+    .terminal-close-btn > * {
+      pointer-events: none;
+    }
+
+    .cinematic-action-btn:hover:not(:disabled),
+    .cinematic-action-btn:focus-visible:not(:disabled) {
       background: #00f0ff;
       color: #03050a;
       box-shadow: 0 10px 32px rgba(0, 240, 255, 0.45);
-      transform: translateY(-2px);
+      outline: none;
     }
 
     .cinematic-action-btn.solve-mode {
@@ -1871,11 +1884,11 @@ body::after {
       letter-spacing: 2px;
     }
 
-    .cinematic-action-btn.continue-mode:hover:not(:disabled) {
+    .cinematic-action-btn.continue-mode:hover:not(:disabled),
+    .cinematic-action-btn.continue-mode:focus-visible:not(:disabled) {
       background: #00f0ff;
       color: #03050a;
       box-shadow: 0 10px 32px rgba(0, 240, 255, 0.6);
-      transform: translateY(-2px);
     }
 
     .cinematic-action-btn:disabled {
@@ -1993,7 +2006,6 @@ body::after {
     }
 
     .overlay-btn:hover {
-      transform: translateY(-2px);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
     }
 
@@ -2067,8 +2079,9 @@ body::after {
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 60;
+      z-index: 100;
       padding: 20px;
+      pointer-events: auto;
     }
 
     .debug-terminal-window {
@@ -2267,10 +2280,10 @@ body::after {
 
     <!-- DISCREET ESSENTIAL CONTROLS (BOTTOM-RIGHT) -->
     <div class="fs-controls-container" id="fsControlsContainer">
-      <button class="cinematic-action-btn continue-mode" id="continueBtn">
+      <button class="cinematic-action-btn continue-mode" id="continueBtn" type="button">
         <span>CONTINUE</span>
       </button>
-      <button class="cinematic-action-btn solve-mode" id="primaryActionBtn" style="display: none;">
+      <button class="cinematic-action-btn solve-mode" id="primaryActionBtn" type="button" style="display: none;">
         <span>🛠️ DEBUG CODE</span>
       </button>
     </div>
@@ -2322,31 +2335,39 @@ body::after {
     </div>
 
     <!-- ASGARDIAN RUNIC DEBUGGING TERMINAL OVERLAY -->
-    <div class="debug-terminal-overlay hidden" id="debugTerminalOverlay">
-      <div class="debug-terminal-window" style="background:linear-gradient(160deg, rgba(8,18,34,0.97), rgba(14,10,28,0.97)); border:1.5px solid rgba(56,189,248,0.6); box-shadow:0 0 42px rgba(56,189,248,0.25), inset 0 0 24px rgba(245,158,11,0.08);">
+    <div class="debug-terminal-overlay hidden" id="debugTerminalOverlay" role="dialog" aria-modal="true" aria-labelledby="thorBugTitle">
+      <div class="debug-terminal-window" style="background:linear-gradient(160deg, rgba(8,18,34,0.97), rgba(14,10,28,0.97)); border:1.5px solid rgba(56,189,248,0.65); box-shadow:0 0 46px rgba(56,189,248,0.28), inset 0 0 24px rgba(245,158,11,0.08);">
         <div class="terminal-header" style="border-bottom:1px solid rgba(56,189,248,0.35);">
-          <div class="terminal-title">
+          <div class="terminal-title" id="thorBugTitle">
             <span style="color:#7dd3fc;">⚡ ASGARDIAN BIFROST TERMINAL &bull; HTML ATTRIBUTE LOCK</span>
           </div>
-          <button class="terminal-close-btn" id="terminalCloseBtn" title="Close Inspector">&times;</button>
+          <button class="terminal-close-btn" id="terminalCloseBtn" type="button" title="Minimize Bug Window">&times;</button>
         </div>
         <div class="terminal-body">
-          <div class="terminal-briefing">
-            <div style="font-weight: 700; color: #fbbf24; margin-bottom: 8px; font-size: 15px; letter-spacing: 0.5px;">
+          <div class="terminal-briefing" style="margin:0;">
+            <div style="font-weight: 800; color: #fbbf24; margin-bottom: 6px; font-size: 15px; letter-spacing: 0.5px;">
               ⚠️ BIFROST GATE SEALED: <code>#bifrostWard</code>
             </div>
-            <p style="margin: 0 0 10px 0; line-height: 1.55; color: #e2e8f0;">
-              Thor's celestial Thunder cannot channel through the Bifrost while the HTML gate element is marked blocked.
+            <p style="margin: 0; line-height: 1.55; color: #e2e8f0;">
+              Thor's celestial Thunder is locked because the Bifrost gate element in the HTML DOM is marked <code>blocked</code>, leaving civilians exposed.
             </p>
-            <div style="font-size: 13px; color: #cbd5e1; line-height: 1.55; background: rgba(15, 23, 42, 0.78); border:1px solid rgba(56,189,248,0.3); padding: 10px 14px; border-radius: 6px;">
-              <b style="color:#fde68a;">💡 FOCUS AREA:</b><br>
-              Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Elements</strong> tab, find <code>#bifrostWard</code>, and update its <code>data-bifrost</code> HTML attribute to unseal the gate.
+          </div>
+
+          <div class="code-editor-box" aria-label="Broken HTML Element Preview" style="border:1px solid rgba(56,189,248,0.3); padding:10px 14px;">
+            <div class="code-line error-target" style="cursor: default;">
+              <span class="line-num">DOM</span>
+              <span class="line-code">&lt;<span class="kw">div</span> <span class="prop">id</span>=<span class="val">"bifrostWard"</span> <span class="prop">data-bifrost</span>=<span class="val" id="bugPreviewAttr">"blocked"</span>&gt;&lt;/<span class="kw">div</span>&gt;</span>
             </div>
+          </div>
+
+          <div style="font-size: 13px; color: #cbd5e1; line-height: 1.55; background: rgba(15, 23, 42, 0.82); border:1px solid rgba(56,189,248,0.3); padding: 10px 14px; border-radius: 6px;">
+            <b style="color:#fde68a;">💡 FOCUS AREA:</b><br>
+            Open DevTools (<kbd>F12</kbd>) &rarr; <strong>Elements</strong> tab, locate <code>#bifrostWard</code>, and change <code>data-bifrost="blocked"</code> to <code>data-bifrost="open"</code> to unseal the Bifrost!
           </div>
 
           <div class="terminal-footer">
             <div class="terminal-status-msg" id="terminalStatusMsg">⚡ Listening for HTML attribute fix on #bifrostWard...</div>
-            <button class="overlay-btn secondary" id="terminalSolveBtn" type="button" onclick="document.getElementById('bifrostWard').setAttribute('data-bifrost','open')" style="font-size: 12px; padding: 6px 14px; border-color: #00ff88; color: #00ff88; cursor: pointer;">⚡ AUTO-FIX (TESTING)</button>
+            <button class="overlay-btn secondary" id="terminalSolveBtn" type="button" onclick="document.getElementById('bifrostWard').setAttribute('data-bifrost','open')" style="font-size: 12px; padding: 8px 16px; border-color: #00ff88; color: #00ff88; cursor: pointer;">⚡ AUTO-FIX (TESTING)</button>
           </div>
         </div>
       </div>
@@ -3694,6 +3715,8 @@ class ThorHammerGame extends GameEngine {
   // GAME INITIALIZATION & DETERMINISTIC RESTART
   // ===========================================================================
   reset() {
+    clearTimeout(this._solveTimeout);
+    clearTimeout(this._exposureTimeout);
     this.state = 'PLAYING';
     this.powerLocked = true;
     this.powerUnlocked = false;
@@ -3856,12 +3879,13 @@ class ThorHammerGame extends GameEngine {
   // ===========================================================================
   // DEBUG TERMINAL INTERACTION
   // ===========================================================================
-  openDebugTerminal() {
-    if (this.missionState !== 'SHIELDS_ACTIVE') return;
+  openDebugTerminal(silent = false) {
+    if (this.missionState !== 'SHIELDS_ACTIVE' || this.bugSolved) return;
+    const wasOpen = this.terminalOpen;
     this.terminalOpen = true;
     const overlay = document.getElementById('debugTerminalOverlay');
     if (overlay) overlay.classList.remove('hidden');
-    this.playSound('click');
+    if (!silent && !wasOpen) this.playSound('click');
   }
 
   closeDebugTerminal() {
@@ -3906,8 +3930,11 @@ class ThorHammerGame extends GameEngine {
     this.updateHUD();
 
     // Automatically initiate the civilian rescue thunder sequence after power restoration burst
-    setTimeout(() => {
-      this.startThunderSequence();
+    clearTimeout(this._solveTimeout);
+    this._solveTimeout = setTimeout(() => {
+      if (this.missionState === 'REPAIRING') {
+        this.startThunderSequence();
+      }
     }, 750);
   }
 
@@ -3951,7 +3978,8 @@ class ThorHammerGame extends GameEngine {
     this.updateHUD();
 
     // Unlock combat after short exposure lock-on transition
-    setTimeout(() => {
+    clearTimeout(this._exposureTimeout);
+    this._exposureTimeout = setTimeout(() => {
       if (this.missionState === 'TRAITORS_EXPOSED') {
         this.missionState = 'COMBAT';
         this.updateHUD();
@@ -4391,35 +4419,48 @@ class ThorHammerGame extends GameEngine {
     const primaryBtn = document.getElementById('primaryActionBtn');
 
     if (primaryBtn) {
+      let mode = 'default';
+      let className = 'cinematic-action-btn';
+      let disabled = true;
+      let html = '';
+
       if (this.progressionState === 'powerLocked' || this.missionState === 'SHIELDS_ACTIVE') {
-        primaryBtn.className = 'cinematic-action-btn solve-mode';
-        primaryBtn.disabled = false;
-        primaryBtn.innerHTML = '<span>🛠️ DEBUG CODE</span>';
-
+        mode = 'powerLocked';
+        className = 'cinematic-action-btn solve-mode';
+        disabled = false;
+        html = '<span>🛠️ DEBUG CODE</span>';
       } else if (this.progressionState === 'powerUnlocked' && this.missionState === 'REPAIRING') {
-        primaryBtn.className = 'cinematic-action-btn solve-mode';
-        primaryBtn.disabled = false;
-        primaryBtn.innerHTML = '<span>⚡ CALL THUNDER</span>';
-
+        mode = 'powerUnlocked';
+        className = 'cinematic-action-btn solve-mode';
+        disabled = false;
+        html = '<span>⚡ CALL THUNDER</span>';
       } else if (this.missionState === 'THUNDER_SEQUENCE') {
-        primaryBtn.className = 'cinematic-action-btn';
-        primaryBtn.disabled = true;
-        primaryBtn.innerHTML = '<span>⚡ EVACUATING...</span>';
-
+        mode = 'thunder';
+        className = 'cinematic-action-btn';
+        disabled = true;
+        html = '<span>⚡ EVACUATING...</span>';
       } else if (this.missionState === 'TRAITORS_EXPOSED') {
-        primaryBtn.className = 'cinematic-action-btn combat-mode';
-        primaryBtn.disabled = true;
-        primaryBtn.innerHTML = '<span>🎯 TARGETING...</span>';
-
+        mode = 'exposed';
+        className = 'cinematic-action-btn combat-mode';
+        disabled = true;
+        html = '<span>🎯 TARGETING...</span>';
       } else if (this.progressionState === 'civiliansRescued' || this.missionState === 'COMBAT') {
-        primaryBtn.className = 'cinematic-action-btn combat-mode';
-        primaryBtn.disabled = false;
-        primaryBtn.innerHTML = '<span>🔨 THROW MJÖLNIR</span>';
-
+        mode = 'combat';
+        className = 'cinematic-action-btn combat-mode';
+        disabled = false;
+        html = '<span>🔨 THROW MJÖLNIR</span>';
       } else if (this.progressionState === 'intrudersDefeated' || this.missionState === 'VICTORY') {
-        primaryBtn.className = 'cinematic-action-btn';
-        primaryBtn.disabled = true;
-        primaryBtn.innerHTML = '<span>✓ REALM SECURED</span>';
+        mode = 'victory';
+        className = 'cinematic-action-btn';
+        disabled = true;
+        html = '<span>✓ REALM SECURED</span>';
+      }
+
+      if (primaryBtn.dataset.hudMode !== mode) {
+        primaryBtn.dataset.hudMode = mode;
+        primaryBtn.className = className;
+        primaryBtn.disabled = disabled;
+        primaryBtn.innerHTML = html;
       }
     }
   }
@@ -5110,6 +5151,7 @@ window.ThorHammerGame = ThorHammerGame;
           continueBtn.style.opacity = '0';
           continueBtn.style.transform = 'translateY(12px)';
           continueBtn.style.pointerEvents = 'none';
+          continueBtn.blur();
         }
 
         setTimeout(() => {
@@ -5129,6 +5171,10 @@ window.ThorHammerGame = ThorHammerGame;
           if (game) {
             game.state = 'PLAYING';
             game.updateHUD();
+            checkDevToolsFix();
+            if (game.progressionState === 'powerLocked' && !game.bugSolved) {
+              game.openDebugTerminal(true);
+            }
           }
         }, 450);
       }
@@ -5209,7 +5255,9 @@ window.ThorHammerGame = ThorHammerGame;
 
       // Victory Restart Button
       function restartThor() {
+        isTransitioning = false;
         document.getElementById('victoryOverlay')?.classList.add('hidden');
+        document.getElementById('debugTerminalOverlay')?.classList.add('hidden');
         resetTerminalUI();
         if (game) {
           game.reset();
@@ -5254,10 +5302,15 @@ window.ThorHammerGame = ThorHammerGame;
       const terminalStatusMsg = document.getElementById('terminalStatusMsg');
       const terminalCloseBtn = document.getElementById('terminalCloseBtn');
       const terminalSolveBtn = document.getElementById('terminalSolveBtn');
+      const bugPreviewAttr = document.getElementById('bugPreviewAttr');
 
       function resetTerminalUI() {
         const testEl = document.getElementById('bifrostWard');
         if (testEl) testEl.setAttribute('data-bifrost', 'blocked');
+        if (bugPreviewAttr) {
+          bugPreviewAttr.textContent = '"blocked"';
+          bugPreviewAttr.style.color = '#f59e0b';
+        }
         if (terminalStatusMsg) {
           terminalStatusMsg.className = 'terminal-status-msg';
           terminalStatusMsg.textContent = '⚡ Listening for HTML attribute fix on #bifrostWard...';
@@ -5279,6 +5332,10 @@ window.ThorHammerGame = ThorHammerGame;
         if (testEl) {
           testEl.style.display = 'flex';
         }
+        if (bugPreviewAttr) {
+          bugPreviewAttr.textContent = '"open"';
+          bugPreviewAttr.style.color = '#00ff88';
+        }
 
         if (terminalStatusMsg) {
           terminalStatusMsg.className = 'terminal-status-msg success';
@@ -5295,11 +5352,17 @@ window.ThorHammerGame = ThorHammerGame;
 
       // Real Developer Tools live inspection observer
       function checkDevToolsFix() {
-        if (!game || game.bugSolved || game.progressionState !== 'powerLocked') return;
+        if (!game || game.bugSolved || game.progressionState !== 'powerLocked' || game.state !== 'PLAYING') return;
         const testEl = document.getElementById('bifrostWard');
         if (testEl && testEl.getAttribute('data-bifrost') === 'open') {
           applyBugFixSuccess();
         }
+      }
+
+      if (terminalSolveBtn) {
+        terminalSolveBtn.addEventListener('click', () => {
+          setTimeout(checkDevToolsFix, 20);
+        });
       }
 
       const wardEl = document.getElementById('bifrostWard');
