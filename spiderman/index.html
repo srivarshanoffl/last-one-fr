@@ -1599,8 +1599,8 @@ const CONFIG = {
     MIN_SPEED: 180,
     CATCH_DISTANCE: 220, // Practical proximity required for web capture
     CHASE_ASSIST_MIN: 160,
-    CHASE_ASSIST_MAX: 480,
-    MAX_LEAD_DISTANCE: 740, // Right screen-edge limit: CAMERA.LEAD_X (160) + CANVAS_WIDTH/2 (640) - 60px margin
+    CHASE_ASSIST_MAX: 900,
+    MAX_LEAD_DISTANCE: 1100, // Fallback screen-width cap when camera worldView is unavailable
     MALFUNCTION_TRIGGER_X: 3800, // Distance when bird triggers the misfire moment
     FINAL_CATCH_X: 6200
   },
@@ -5741,8 +5741,7 @@ class BirdTarget {
       }
     }
 
-    // Task 9: Dynamic Chase Assist & Practical Distance Limit
-    // Keep bird within readable distance (<= MAX_LEAD_DISTANCE) and hover at Oscorp Summit instead of escaping off-map
+    // Task 9: Normal Energetic Bird Speed + Live Screen Right-Edge Clamp (no slow-motion!)
     const distanceToHero = this.x - hero.x;
     const hoverCenterX = CONFIG.BIRD.FINAL_CATCH_X - 40;
     let desiredSpeed = targetWp ? targetWp.speed : CONFIG.BIRD.BASE_SPEED;
@@ -5754,22 +5753,22 @@ class BirdTarget {
       this.x = Phaser.Math.Linear(this.x, hoverX, 0.05);
       this.vx = dt > 0 ? (this.x - prevX) / dt : 0;
     } else {
-      if (distanceToHero > CONFIG.BIRD.CHASE_ASSIST_MAX) {
-        // Spider-Man fell behind: bird glides noticeably slower so player closes the gap
-        desiredSpeed = Math.max(40, Math.min(CONFIG.BIRD.MIN_SPEED, (hero.vx || 180) * 0.55));
-      } else if (distanceToHero < CONFIG.BIRD.CHASE_ASSIST_MIN) {
+      if (distanceToHero < CONFIG.BIRD.CHASE_ASSIST_MIN) {
         // Spider-Man is getting close before the scripted moment: bird accelerates with evasive flutter
         desiredSpeed = Math.min(CONFIG.BIRD.MAX_SPEED, desiredSpeed * 1.35);
       }
 
-      // Smooth acceleration toward desired speed
+      // Smooth acceleration toward normal desired speed (no slow-motion slowdown)
       this.vx = Phaser.Math.Linear(this.vx, desiredSpeed, 0.05);
       this.x += this.vx * dt;
 
-      // Hard distance limit so the falcon never escapes out of practical web-chase range
-      if (this.x - hero.x > CONFIG.BIRD.MAX_LEAD_DISTANCE) {
-        this.x = hero.x + CONFIG.BIRD.MAX_LEAD_DISTANCE;
-        this.vx = Math.min(this.vx, Math.max(0, hero.vx || 0));
+      // Clamp strictly to the actual right edge of the live camera viewport (with 65px wing margin)
+      const cam = this.scene && this.scene.cameras && this.scene.cameras.main;
+      const rightEdge = cam && cam.worldView && cam.worldView.width > 0
+        ? (cam.worldView.right - 65)
+        : (hero.x + CONFIG.BIRD.MAX_LEAD_DISTANCE);
+      if (this.x > rightEdge) {
+        this.x = rightEdge;
       }
     }
 
@@ -6211,10 +6210,11 @@ class CameraController {
     let targetFocalX;
     let targetFocalY;
 
-    if (bird && bird.x > heroX && bird.x - heroX < 900) {
-      // Composition framing: Spider-Man -> space -> bird
-      // Weighted towards the bird ahead so the player always sees their objective clearly
-      targetFocalX = heroX * 0.42 + bird.x * 0.58 + 40;
+    if (bird && bird.x > heroX && bird.x - heroX < 1300) {
+      // Composition framing: keep Spider-Man visible on the left (~140px from left edge) while bird reaches right edge
+      const halfVisW = (canvasW / 2) / curZoom;
+      const maxFocalForHero = heroX + halfVisW - 140;
+      targetFocalX = Math.min(heroX * 0.42 + bird.x * 0.58 + 40, maxFocalForHero);
       targetFocalY = heroY * 0.65 + bird.y * 0.35 + 20;
     } else {
       const leadX = (heroVx > 0) ? Math.min(heroVx * 0.28, leadLimit) : -60;
