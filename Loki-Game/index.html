@@ -4008,12 +4008,12 @@
               { nx: 0.89, ny: 0.67, label: 'anchorHand', primary: false }
             ]
           },
-          catchPose: {
-            src: 'assets/characters/loki-catch-pose.png',
+          scepter: {
+            src: 'assets/characters/loki-scepter.png',
             flipX: true,
             hands: [
-              { nx: 0.13, ny: 0.13, label: 'scepterGem', primary: true },
-              { nx: 0.70, ny: 0.56, label: 'anchorHand', primary: false }
+              { nx: 0.42, ny: 0.24, label: 'castPalm', primary: true },
+              { nx: 0.87, ny: 0.20, label: 'scepterGem', primary: true }
             ]
           }
         };
@@ -4080,10 +4080,10 @@
         let poseBlend = 1.0;
         let actorX = 280;
         let actorTargetX = 280;
-        let actorBottomY = 662;
-        let actorTargetBottomY = 662;
-        let actorHeight = 472;
-        let actorTargetHeight = 472;
+        let actorBottomY = 648;
+        let actorTargetBottomY = 648;
+        let actorHeight = 435;
+        let actorTargetHeight = 435;
         let wakeTrail = [];
         let illusionAlpha = 0;
         let illusionTarget = 0;
@@ -4121,10 +4121,10 @@
           poseBlend = 1.0;
           actorX = 280;
           actorTargetX = 280;
-          actorBottomY = 662;
-          actorTargetBottomY = 662;
-          actorHeight = 472;
-          actorTargetHeight = 472;
+          actorBottomY = 648;
+          actorTargetBottomY = 648;
+          actorHeight = 435;
+          actorTargetHeight = 435;
           wakeTrail = [];
           illusionAlpha = 0;
           illusionTarget = 0;
@@ -4280,93 +4280,30 @@
 
           vfxCtx.save();
           vfxCtx.globalAlpha = alpha;
-          const auraStr = Math.min(1.2, 0.45 + handPower * 0.65);
-          const pulseA = freezeActive ? 1.0 : (0.92 + 0.08 * Math.sin(time * 0.0035));
 
-          const drawPoseTransformed = () => {
-            if (spec.flipX) {
-              vfxCtx.save();
-              vfxCtx.translate(dx + dw, dy);
-              vfxCtx.scale(-1, 1);
-              vfxCtx.drawImage(img, 0, 0, dw, dh);
-              vfxCtx.restore();
-            } else {
-              vfxCtx.drawImage(img, dx, dy, dw, dh);
-            }
-          };
-
-          // 1. Emerald Seidr Floor Light Reflection under Loki's Boots & Cape
+          // Subtle cobalt/emerald rim cast from Loki's casting direction
           vfxCtx.save();
-          vfxCtx.globalCompositeOperation = 'screen';
-          vfxCtx.translate(cx, bottomY - 4);
-          vfxCtx.scale(1, 0.22);
-          const floorR = dw * 1.15;
-          const fg = vfxCtx.createRadialGradient(0, 0, 6, 0, 0, floorR);
-          fg.addColorStop(0, `rgba(52, 211, 153, ${0.42 * auraStr * alpha})`);
-          fg.addColorStop(0.55, `rgba(16, 185, 129, ${0.18 * auraStr * alpha})`);
-          fg.addColorStop(1, 'transparent');
-          vfxCtx.fillStyle = fg;
-          vfxCtx.beginPath();
-          vfxCtx.arc(0, 0, floorR, 0, Math.PI * 2);
-          vfxCtx.fill();
-          vfxCtx.restore();
-
-          // 2. Wide Atmospheric Volumetric Green Aura behind Silhouette
-          vfxCtx.save();
-          vfxCtx.globalCompositeOperation = 'screen';
-          const auraR = Math.max(dw, dh) * 0.56;
-          const backGlow = vfxCtx.createRadialGradient(cx, dy + dh * 0.46, 16, cx, dy + dh * 0.46, auraR);
-          backGlow.addColorStop(0, `rgba(16, 185, 129, ${0.28 * auraStr * pulseA * alpha})`);
-          backGlow.addColorStop(0.5, `rgba(5, 150, 105, ${0.14 * auraStr * pulseA * alpha})`);
+          const rimR = dw * 0.95;
+          const backGlow = vfxCtx.createRadialGradient(cx + dw * 0.25, dy + dh * 0.35, 10, cx + dw * 0.25, dy + dh * 0.35, rimR * 1.45);
+          backGlow.addColorStop(0, `rgba(56, 189, 248, ${0.22 * alpha})`);
+          backGlow.addColorStop(0.55, `rgba(16, 185, 129, ${0.14 * alpha})`);
           backGlow.addColorStop(1, 'transparent');
+          vfxCtx.globalCompositeOperation = 'screen';
           vfxCtx.fillStyle = backGlow;
           vfxCtx.beginPath();
-          vfxCtx.arc(cx, dy + dh * 0.46, auraR, 0, Math.PI * 2);
+          vfxCtx.arc(cx + dw * 0.25, dy + dh * 0.35, rimR * 1.45, 0, Math.PI * 2);
           vfxCtx.fill();
+          vfxCtx.restore();
 
-          // Soft drifting emerald mist puffs hugging cloak & shoulders
-          for (let m = 0; m < 5; m++) {
-            const mt = (freezeActive ? 0.5 : (time * 0.00045 + m * 0.21)) % 1.0;
-            const mx = cx + Math.sin(m * 2.3 + mt * 4) * dw * 0.34;
-            const my = (dy + dh * 0.88) - mt * dh * 0.72;
-            const ms = dw * (0.68 + 0.32 * Math.sin(mt * Math.PI));
+          if (spec.flipX) {
             vfxCtx.save();
-            vfxCtx.globalAlpha = Math.sin(mt * Math.PI) * 0.16 * auraStr * alpha;
-            vfxCtx.drawImage(smokePuffSprite, mx - ms / 2, my - ms / 2, ms, ms);
+            vfxCtx.translate(dx + dw, dy);
+            vfxCtx.scale(-1, 1);
+            vfxCtx.drawImage(img, 0, 0, dw, dh);
             vfxCtx.restore();
+          } else {
+            vfxCtx.drawImage(img, dx, dy, dw, dh);
           }
-
-          // 3. Dual Contour-Matched Silhouette Rim-Light Passes (horns, shoulders, scepter, cape!)
-          vfxCtx.save();
-          vfxCtx.globalAlpha = (0.34 + 0.28 * auraStr) * pulseA * alpha;
-          vfxCtx.shadowColor = 'rgba(16, 216, 136, 0.88)';
-          vfxCtx.shadowBlur = 34 + auraStr * 16;
-          drawPoseTransformed();
-          vfxCtx.restore();
-
-          vfxCtx.save();
-          vfxCtx.globalAlpha = (0.45 + 0.35 * auraStr) * pulseA * alpha;
-          vfxCtx.shadowColor = 'rgba(110, 231, 183, 0.96)';
-          vfxCtx.shadowBlur = 11 + auraStr * 5;
-          drawPoseTransformed();
-          vfxCtx.restore();
-
-          // 4. Rising Fine Emerald-Gold Seidr Embers around Silhouette
-          for (let e = 0; e < 14; e++) {
-            const et = (freezeActive ? 0.45 : (time * 0.00038 + e * 0.173)) % 1.0;
-            const ex = cx + Math.sin(e * 3.1 + et * 5.0) * (dw * 0.44);
-            const ey = (dy + dh * 0.92) - et * (dh * 0.88);
-            const eFade = Math.sin(et * Math.PI) * (0.45 + 0.4 * auraStr) * alpha;
-            const er = 1.1 + (e % 3) * 0.65;
-            vfxCtx.fillStyle = e % 4 === 0 ? `rgba(253, 224, 71, ${eFade})` : `rgba(167, 243, 208, ${eFade})`;
-            vfxCtx.beginPath();
-            vfxCtx.arc(ex, ey, er, 0, Math.PI * 2);
-            vfxCtx.fill();
-          }
-          vfxCtx.restore();
-
-          // 5. Crisp Foreground Actor Sprite (un-blurred sharp details inside the green rim aura)
-          drawPoseTransformed();
           vfxCtx.restore();
 
           return spec.hands.map(h => ({
@@ -5111,7 +5048,7 @@
           }
           activeHands = drawSpriteWithHands(actorPose, actorX, actorBottomY, actorHeight, poseBlend, time);
 
-          // 3b. Loki's 4 Astral Illusion Clones (`catchPose`) with Dedicated Emerald Materialization Animation
+          // 3b. Loki's 4 Astral Illusion Clones with Dedicated Emerald Materialization Animation
           const CLONE_SPECS = [
             { cx: 1095, by: 635, h: 350, flip: false, op: 0.58, bob: Math.sin(time * 0.004) * 5 },
             { cx: 430, by: 525, h: 295, flip: true, op: 0.46, bob: Math.cos(time * 0.0045) * 4 },
@@ -5119,8 +5056,8 @@
             { cx: 605, by: 600, h: 275, flip: true, op: 0.48, bob: Math.cos(time * 0.0038 + 2.1) * 5 }
           ];
           let illusionHands = [];
-          if (loadedSprites.catchPose && loadedSprites.catchPose.complete) {
-            const img = loadedSprites.catchPose;
+          if (loadedSprites.scepter && loadedSprites.scepter.complete) {
+            const img = loadedSprites.scepter;
             const aspect = img.naturalWidth / img.naturalHeight;
             CLONE_SPECS.forEach((cl, cIdx) => {
               const p = cloneProgress[cIdx];
@@ -5225,8 +5162,8 @@
 
               vfxCtx.restore();
 
-              const hx = dx + (cl.flip ? 1 - 0.13 : 0.13) * dw;
-              const hy = dy + 0.13 * dh;
+              const hx = dx + (cl.flip ? 1 - 0.42 : 0.42) * dw;
+              const hy = dy + 0.24 * dh;
               const beamReady = Math.max(0, (p - 0.55) / 0.45);
               illusionHands.push({ x: hx, y: hy, alpha: beamReady * 0.88 });
             });
@@ -5263,20 +5200,19 @@
 
           const shieldActive = shieldVisible && shieldBreak < 0.35;
           const hitRadius = shieldActive ? 98 : 34;
-          const stickTip = activeHands.find(h => h.label === 'scepterGem');
-          const distToCube = stickTip
-            ? Math.hypot(stickTip.x - cubeX, stickTip.y - cubeY)
+          const distToCube = activeHands.find(h => h.label === 'castPalm')
+            ? Math.hypot(activeHands.find(h => h.label === 'castPalm').x - cubeX, activeHands.find(h => h.label === 'castPalm').y - cubeY)
             : 200;
-          const cubeCaughtInHand = !shieldActive && distToCube < 95;
+          const cubeCaughtInHand = !shieldActive && distToCube < 42;
 
           if (!cubeCaughtInHand) {
             drawCenteredTesseract(time, dt);
           }
           drawContainmentSphere(time);
 
-          // 5b. Accurate Stick-to-Shield / Stick-to-Tesseract Seidr Beams (Power comes strictly from the scepter stick, no hand ring)
+          // 5b. Accurate Hand-to-Shield / Hand-to-Tesseract Seidr Beams (Main Loki + Flanking Astral Illusions!)
           activeHands.forEach((hand, idx) => {
-            if (hand.primary && hand.label === 'scepterGem' && beamConnect > 0.02 && !cubeCaughtInHand) {
+            if (hand.primary && hand.label !== 'scepterGem' && beamConnect > 0.02 && !cubeCaughtInHand) {
               const angToHand = Math.atan2(hand.y - cubeY, hand.x - cubeX);
               const tx = cubeX + Math.cos(angToHand) * hitRadius;
               const ty = cubeY + Math.sin(angToHand) * hitRadius;
@@ -5289,51 +5225,60 @@
               const tx = cubeX + Math.cos(ang) * hitRadius;
               const ty = cubeY + Math.sin(ang) * hitRadius;
               drawSeidrStream(ih.x, ih.y, tx, ty, beamConnect * ih.alpha * 0.72, time, idx % 2 === 0 ? -1 : 1, true);
-              // Pure crystal glow at clone stick tip — NO circular ring animation
-              vfxCtx.save();
-              vfxCtx.globalCompositeOperation = 'screen';
-              vfxCtx.globalAlpha = ih.alpha * 0.88;
-              const cg = vfxCtx.createRadialGradient(ih.x, ih.y, 1, ih.x, ih.y, 26);
-              cg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-              cg.addColorStop(0.35, 'rgba(110, 231, 183, 0.75)');
-              cg.addColorStop(1, 'transparent');
-              vfxCtx.fillStyle = cg;
-              vfxCtx.beginPath();
-              vfxCtx.arc(ih.x, ih.y, 26, 0, Math.PI * 2);
-              vfxCtx.fill();
-              drawStarGlint(vfxCtx, ih.x, ih.y, 22, 'rgba(110, 231, 183, 0.9)', ih.alpha * 0.85);
-              vfxCtx.restore();
+              drawHandMandala(ih.x, ih.y, handPower * 0.72, ih.alpha, time, false);
             }
           });
 
-          // 6. FOREGROUND STICK POWER (Pure Crystal Flare on Scepter tip — zero circular ring animation)
+          // 6. FOREGROUND HAND POWERS (Palm Mandala on casting hand while shield active + Pure Crystal Flare on Scepter tip)
           activeHands.forEach((hand) => {
             if (hand.primary && hand.label === 'scepterGem') {
               vfxCtx.save();
               vfxCtx.globalCompositeOperation = 'screen';
               vfxCtx.globalAlpha = hand.alpha;
-              const gr = 38 * (0.75 + 0.3 * handPower);
+              const gr = 34 * (0.75 + 0.3 * handPower);
               const gg = vfxCtx.createRadialGradient(hand.x, hand.y, 1, hand.x, hand.y, gr);
-              gg.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
-              gg.addColorStop(0.28, 'rgba(125, 211, 252, 0.78)');
-              gg.addColorStop(0.62, 'rgba(16, 185, 129, 0.28)');
+              gg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+              gg.addColorStop(0.28, 'rgba(125, 211, 252, 0.72)');
+              gg.addColorStop(0.62, 'rgba(56, 189, 248, 0.24)');
               gg.addColorStop(1, 'transparent');
               vfxCtx.fillStyle = gg;
               vfxCtx.beginPath();
               vfxCtx.arc(hand.x, hand.y, gr, 0, Math.PI * 2);
               vfxCtx.fill();
-              drawStarGlint(vfxCtx, hand.x, hand.y, 28 * (0.7 + 0.3 * handPower), 'rgba(125, 211, 252, 0.92)', hand.alpha * 0.92);
+              drawStarGlint(vfxCtx, hand.x, hand.y, 26 * (0.7 + 0.3 * handPower), 'rgba(125, 211, 252, 0.9)', hand.alpha * 0.9);
               vfxCtx.restore();
-            } else if (handPower > 0.2 && !hand.primary) {
+            } else if (hand.primary) {
+              if (shieldActive) {
+                drawHandMandala(hand.x, hand.y, handPower, hand.alpha, time, false);
+              } else {
+                // After shield breaks: pure emerald Seidr palm aura + soft star glint (no circular ring)
+                vfxCtx.save();
+                vfxCtx.globalCompositeOperation = 'screen';
+                vfxCtx.globalAlpha = hand.alpha * 0.88;
+                const pr = 46 * (0.7 + 0.3 * handPower);
+                const pg = vfxCtx.createRadialGradient(hand.x, hand.y, 1, hand.x, hand.y, pr);
+                pg.addColorStop(0, 'rgba(236, 253, 245, 0.92)');
+                pg.addColorStop(0.32, 'rgba(52, 211, 153, 0.56)');
+                pg.addColorStop(0.7, 'rgba(16, 185, 129, 0.16)');
+                pg.addColorStop(1, 'transparent');
+                vfxCtx.fillStyle = pg;
+                vfxCtx.beginPath();
+                vfxCtx.arc(hand.x, hand.y, pr, 0, Math.PI * 2);
+                vfxCtx.fill();
+                drawStarGlint(vfxCtx, hand.x, hand.y, 24 * (0.65 + 0.3 * handPower), 'rgba(110, 231, 183, 0.85)', hand.alpha * 0.75);
+                vfxCtx.restore();
+              }
+            } else if (handPower > 0.2) {
               vfxCtx.save();
               vfxCtx.globalCompositeOperation = 'screen';
-              vfxCtx.globalAlpha = hand.alpha * 0.45;
-              const mg = vfxCtx.createRadialGradient(hand.x, hand.y, 2, hand.x, hand.y, 28);
-              mg.addColorStop(0, 'rgba(167, 243, 208, 0.42)');
+              vfxCtx.globalAlpha = hand.alpha * 0.65;
+              const mg = vfxCtx.createRadialGradient(hand.x, hand.y, 2, hand.x, hand.y, 38);
+              mg.addColorStop(0, 'rgba(167, 243, 208, 0.58)');
+              mg.addColorStop(0.5, 'rgba(16, 185, 129, 0.24)');
               mg.addColorStop(1, 'transparent');
               vfxCtx.fillStyle = mg;
               vfxCtx.beginPath();
-              vfxCtx.arc(hand.x, hand.y, 28, 0, Math.PI * 2);
+              vfxCtx.arc(hand.x, hand.y, 38, 0, Math.PI * 2);
               vfxCtx.fill();
               vfxCtx.restore();
             }
@@ -5581,9 +5526,9 @@
 
         const startCubeX = 885;
         const startCubeY = 418;
-        // Final floating levitation position beside Loki in `loki-catch-pose.png`
-        const finalCubeX = 436;
-        const finalCubeY = 338;
+        // Exact coordinate of Loki's upturned palm (`castPalm` on flipped `loki-scepter.png` at x=292, bottomY=646, h=430)
+        const finalCubeX = 324;
+        const finalCubeY = 316;
 
         if (barrierDome) { barrierDome.style.opacity = '0'; barrierDome.style.display = 'none'; }
         if (tesseractCube) { tesseractCube.style.opacity = '0'; tesseractCube.style.display = 'none'; }
@@ -5593,7 +5538,7 @@
 
         CinematicEngine.reset();
         CinematicEngine.setCubePos(startCubeX, startCubeY, 0.88, 1.0);
-        CinematicEngine.setActorStage('stand', 278, 662, 472);
+        CinematicEngine.setActorStage('stand', 278, 648, 435);
         startCinematicVFXLoop();
 
         const conduitAlpha = document.getElementById('conduit-alpha');
@@ -5609,14 +5554,14 @@
         showDialogue("Look closely at the vault's heart... locks bow even from afar.", 3800);
 
         heistTimers.push(setTimeout(() => {
-          CinematicEngine.setActorStage('stand', 284, 662, 472);
+          CinematicEngine.setActorStage('stand', 284, 648, 435);
           CinematicEngine.setHandPower(0.68);
           CinematicEngine.setBeamConnect(0.0);
         }, 320));
 
-        // Shot 2 (2.2s - 4.8s): Mischief Duplication — Transition to `catchPose` & 4 Clones Materialize One by One!
+        // Shot 2 (2.2s - 4.8s): Mischief Duplication — 4 Astral Illusions Appear One by One with Time Gap!
         heistTimers.push(setTimeout(() => {
-          CinematicEngine.setActorStage('catchPose', 292, 646, 428);
+          CinematicEngine.setActorStage('scepter', 292, 646, 428);
           CinematicEngine.setHandPower(1.02);
           CinematicEngine.setBeamConnect(0.95);
           showDialogue("Why break a lock from one side... when I am already everywhere?", 3400);
@@ -5642,7 +5587,7 @@
 
         // Shot 3 (4.8s - 7.3s): Overwhelming Sideways Surge & Critical Fracture
         heistTimers.push(setTimeout(() => {
-          CinematicEngine.setActorStage('catchPose', 294, 646, 428);
+          CinematicEngine.setActorStage('scepter', 296, 646, 430);
           CinematicEngine.setHandPower(1.22);
           CinematicEngine.setBeamConnect(1.15);
 
@@ -5713,23 +5658,22 @@
             const arcY = Math.sin(p * Math.PI) * 32;
             const curX = pullStartX + (finalCubeX - pullStartX) * ease;
             const curY = pullStartY + (finalCubeY - pullStartY) * ease - arcY;
-            CinematicEngine.setCubePos(curX, curY, 0.94 - ease * 0.20, 1.0);
+            CinematicEngine.setCubePos(curX, curY, 0.94 - ease * 0.40, 1.0);
             if (p < 1.0) requestAnimationFrame(animateTelekineticPull);
           }
           requestAnimationFrame(animateTelekineticPull);
         }, 9600));
 
-        // Shot 6 (11.75s - 13.8s): Switch cleanly to `loki-catch-pose.png` as Tesseract floats beside Loki!
+        // Shot 6 (12.0s - 13.8s): Sovereign Attainment Hold & Victory Transition
         heistTimers.push(setTimeout(() => {
-          CinematicEngine.setActorStage('catchPose', 294, 646, 428);
           if (vaultScene) {
             vaultScene.style.transition = 'transform 1.8s cubic-bezier(0.16, 1, 0.3, 1)';
             vaultScene.style.transform = 'scale(1.02) translate(12px, 0px)';
           }
           CinematicEngine.setSpinMult(0.85);
           CinematicEngine.setHandPower(0.62);
-          CinematicEngine.setBeamConnect(0.0);
-        }, 11750));
+          CinematicEngine.setBeamConnect(0.85);
+        }, 12000));
 
         heistTimers.push(setTimeout(() => {
           setPhase(STATES.COMPLETED);
