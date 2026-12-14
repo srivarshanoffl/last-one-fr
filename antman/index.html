@@ -1258,10 +1258,91 @@ body {
   margin: 0 auto;
 }
 
-.maze-board {
-  padding: 14px 20px;
-  padding: 16px 24px;
+#phase-4.phase-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1vh 1vw;
 }
+#phase-4.phase-container:not(.active) {
+  display: none;
+}
+
+.maze-board,
+#phase-4 .maze-board {
+  width: 98vw;
+  max-width: 98vw;
+  height: 96vh;
+  max-height: 96vh;
+  overflow: hidden;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+}
+#phase-4 .puzzle-header { margin-bottom: 4px; flex-shrink: 0; }
+#phase-4 .puzzle-title { font-size: 0.95rem; }
+#phase-4 .progress-pill { padding: 2px 10px; font-size: 0.8rem; }
+#phase-4 .nano-maze-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+}
+#phase-4 .quantum-node-status-bar {
+  order: 2;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  width: auto;
+  max-width: 94vw;
+  margin: 0 auto;
+  flex-shrink: 0;
+  gap: 10px;
+  justify-content: center;
+}
+#phase-4 .node-badge {
+  width: auto;
+  min-width: 0;
+  min-height: 34px;
+  height: 34px;
+  padding: 4px 12px;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  gap: 8px;
+}
+#phase-4 .node-badge-status {
+  white-space: nowrap;
+  padding: 2px 7px;
+  font-size: 0.68rem;
+}
+#phase-4 .maze-center-viewport {
+  order: 1;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+#phase-4 .maze-dpad {
+  display: none !important;
+}
+#phase-4 .maze-control-hints { flex-shrink: 0; margin-top: 2px; }
+#phase-4 .action-footer { margin-top: 2px; min-height: 0; flex-shrink: 0; }
+#phase-4 .action-footer .btn-primary { min-height: 32px; padding: 5px 18px; font-size: 0.82rem; }
+#phase-4 .feedback-banner { min-height: 16px; margin-top: 2px; font-size: 0.76rem; flex-shrink: 0; }
 
 .timing-board {
   padding: 8px 18px;
@@ -1327,7 +1408,11 @@ body {
 }
 
 .maze-board .maze-grid {
-  max-width: 580px;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  flex-shrink: 0;
 }
 
 .timing-board .maze-grid {
@@ -1807,6 +1892,12 @@ body {
   margin: 8px 0;
 }
 
+.maze-board .maze-center-viewport {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
 .maze-center-viewport {
   display: flex;
   flex-direction: column;
@@ -2087,11 +2178,17 @@ body {
 }
 
 .dpad-center {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: rgba(30, 41, 59, 0.6);
-  border: 1px solid #475569;
+  background: rgba(0, 229, 255, 0.16);
+  border: 1.5px solid #00e5ff88;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.25);
+  transition: transform 0.12s, box-shadow 0.15s;
+}
+.dpad-center:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
 }
 
 /* Control Hints & Telemetry Bar */
@@ -3056,158 +3153,14 @@ body {
 
             <!-- Maze Telemetry & Instructions Bar -->
             <div class="maze-control-hints">
-              <span class="hint-badge"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> / Virtual D-Pad to Navigate</span>
-              <span id="p4-maze-coord-display" class="hint-badge">Ant-Man: Junction (1, 1)</span>
+              <span class="hint-badge"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> / Click to Move · <kbd>Space</kbd> / <kbd>Q</kbd> Sonar Ping</span>
+              <span id="p4-maze-coord-display" class="hint-badge">Ant-Man: Junction (1, 9)</span>
             </div>
 
             <div id="p4-status-feedback" class="feedback-banner" aria-live="polite"></div>
 
             <div class="action-footer">
               <button id="btn-phase4-continue" class="btn-primary" type="button" disabled aria-hidden="true">Continue</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== PHASE 5: Second Challenge with Timing & Maze ==================== -->
-        <section id="phase-5" class="phase-container" data-phase="5" aria-hidden="true" aria-labelledby="phase5-heading">
-          <div class="puzzle-board card-modal timing-board">
-            <div class="hud-card-corners" aria-hidden="true">
-              <span class="corner corner-tl"></span>
-              <span class="corner corner-tr"></span>
-              <span class="corner corner-bl"></span>
-              <span class="corner corner-br"></span>
-            </div>
-            <div class="puzzle-header">
-              <h2 id="phase5-heading" class="puzzle-title">HIGH-VOLTAGE TIMING SYNC</h2>
-              <div id="phase5-progress-counter" class="progress-pill" aria-live="polite">0 / 4 connected</div>
-            </div>
-
-            <!-- Moving Electrical Current Timing Gauge -->
-            <div id="timing-gauge" class="timing-gauge-container" role="region" aria-label="Current Timing Gauge">
-              <div class="gauge-header">
-                <span class="gauge-telemetry-title">LIVE OSCILLATING CURRENT</span>
-                <span id="timing-percentage-display" class="gauge-readout">50%</span>
-              </div>
-              <div id="timing-track" class="timing-track">
-                <div id="timing-safe-zone" class="timing-safe-zone">
-                  <span class="safe-window-text">SAFE TARGET WINDOW</span>
-                </div>
-                <div id="timing-needle" class="timing-needle" aria-hidden="true">
-                  <div class="needle-pip"></div>
-                  <div class="needle-glow"></div>
-                </div>
-              </div>
-            </div>
-
-            <p class="puzzle-instruction sr-only">
-              Navigate to high-voltage nodes. Synchronize connections when current sweeps into the Safe Target Window.
-            </p>
-
-            <!-- Interactive Timing Wiring Stage -->
-            <div id="wiring-stage-p5" class="wiring-stage nano-maze-stage">
-              <!-- Quantum Node Status Bar for Phase 5 -->
-              <div id="terminals-left-p5" class="terminal-column column-left quantum-node-status-bar" role="group" aria-label="Timed High-Voltage Nodes">
-                <button class="terminal node-badge node-badge-qpulse" data-wire-id="timed-1" data-side="left" role="button" tabindex="0" aria-label="Terminal 1 Q-Pulse Violet Star Safe 40 to 60 percent">
-                  <span class="node-badge-bezel bezel-star"><span class="terminal-symbol">★</span></span>
-                  <span class="node-badge-info">
-                    <span class="terminal-num">1</span>
-                    <span class="terminal-code">Q-PULSE 1</span>
-                  </span>
-                  <span class="node-badge-status">PENDING</span>
-                </button>
-
-                <button class="terminal node-badge node-badge-pflow" data-wire-id="timed-2" data-side="left" role="button" tabindex="0" aria-label="Terminal 2 P-Flow Cyan Hexagon Safe 35 to 55 percent">
-                  <span class="node-badge-bezel bezel-hexagon"><span class="terminal-symbol">⬡</span></span>
-                  <span class="node-badge-info">
-                    <span class="terminal-num">2</span>
-                    <span class="terminal-code">P-FLOW 2</span>
-                  </span>
-                  <span class="node-badge-status">PENDING</span>
-                </button>
-
-                <button class="terminal node-badge node-badge-sgrid" data-wire-id="timed-3" data-side="left" role="button" tabindex="0" aria-label="Terminal 3 S-Grid Orange Cross Safe 45 to 65 percent">
-                  <span class="node-badge-bezel bezel-cross"><span class="terminal-symbol">✚</span></span>
-                  <span class="node-badge-info">
-                    <span class="terminal-num">3</span>
-                    <span class="terminal-code">S-GRID 3</span>
-                  </span>
-                  <span class="node-badge-status">PENDING</span>
-                </button>
-
-                <button class="terminal node-badge node-badge-ncore" data-wire-id="timed-4" data-side="left" role="button" tabindex="0" aria-label="Terminal 4 N-Core Lime Shield Safe 30 to 50 percent">
-                  <span class="node-badge-bezel bezel-shield"><span class="terminal-symbol">⛉</span></span>
-                  <span class="node-badge-info">
-                    <span class="terminal-num">4</span>
-                    <span class="terminal-code">N-CORE 4</span>
-                  </span>
-                  <span class="node-badge-status">PENDING</span>
-                </button>
-              </div>
-
-              <!-- Visually Hidden Destination Terminals for Phase 5 -->
-              <div id="terminals-right-p5" class="terminal-column column-right visually-hidden-terminals" role="group" aria-label="Timed Destination Terminals" aria-hidden="true">
-                <button class="terminal" data-wire-id="timed-3" data-side="right" tabindex="-1">
-                  <span class="terminal-pip"></span>
-                  <span class="terminal-info"><span class="terminal-num">3</span><span class="terminal-code">S-GRID 3</span></span>
-                  <span class="terminal-bezel bezel-cross"><span class="terminal-symbol">✚</span></span>
-                </button>
-                <button class="terminal" data-wire-id="timed-1" data-side="right" tabindex="-1">
-                  <span class="terminal-pip"></span>
-                  <span class="terminal-info"><span class="terminal-num">1</span><span class="terminal-code">Q-PULSE 1</span></span>
-                  <span class="terminal-bezel bezel-star"><span class="terminal-symbol">★</span></span>
-                </button>
-                <button class="terminal" data-wire-id="timed-4" data-side="right" tabindex="-1">
-                  <span class="terminal-pip"></span>
-                  <span class="terminal-info"><span class="terminal-num">4</span><span class="terminal-code">N-CORE 4</span></span>
-                  <span class="terminal-bezel bezel-shield"><span class="terminal-symbol">⛉</span></span>
-                </button>
-                <button class="terminal" data-wire-id="timed-2" data-side="right" tabindex="-1">
-                  <span class="terminal-pip"></span>
-                  <span class="terminal-info"><span class="terminal-num">2</span><span class="terminal-code">P-FLOW 2</span></span>
-                  <span class="terminal-bezel bezel-hexagon"><span class="terminal-symbol">⬡</span></span>
-                </button>
-              </div>
-
-              <!-- Visually Hidden SVG Layer -->
-              <svg id="wiring-canvas-p5" class="wiring-svg-layer wire-overlay visually-hidden-canvas" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <g id="p5-cables-group"></g>
-                <path id="p5-active-cable" class="active-drag-cable" d="" stroke-linecap="round" fill="none" />
-              </svg>
-
-              <!-- Center: Silicon PCB Maze Grid & Direct D-Pad Controls for Phase 5 -->
-              <div class="maze-center-viewport">
-                <div id="p5-maze-grid" class="maze-grid" role="region" aria-label="High-Voltage Silicon Circuit Maze" tabindex="0">
-                  <!-- Generated by MazeEngine -->
-                </div>
-
-                <!-- On-Screen Virtual D-Pad for Phase 5 -->
-                <div id="maze-dpad-p5" class="maze-dpad" role="group" aria-label="Directional Controls">
-                  <button id="p5-dpad-up" class="dpad-btn dpad-up" type="button" aria-label="Move Up" data-dir="up">▲</button>
-                  <div class="dpad-horiz">
-                    <button id="p5-dpad-left" class="dpad-btn dpad-left" type="button" aria-label="Move Left" data-dir="left">◀</button>
-                    <div class="dpad-center" aria-hidden="true"></div>
-                    <button id="p5-dpad-right" class="dpad-btn dpad-right" type="button" aria-label="Move Right" data-dir="right">▶</button>
-                  </div>
-                  <button id="p5-dpad-down" class="dpad-btn dpad-down" type="button" aria-label="Move Down" data-dir="down">▼</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Precision Timing Trigger Button (Preserved for A11y & Tests, Visually Hidden in Maze) -->
-            <div class="timing-trigger-wrap visually-hidden-trigger" aria-hidden="true">
-              <button id="btn-timing-trigger" class="btn-primary timing-trigger-btn" type="button" tabindex="-1">ENGAGE CONDUIT CURRENT [SPACEBAR / TAP]</button>
-            </div>
-
-            <!-- Maze Telemetry & Instructions Bar -->
-            <div class="maze-control-hints">
-              <span class="hint-badge"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> / Virtual D-Pad to Navigate</span>
-              <span id="p5-maze-coord-display" class="hint-badge">Ant-Man: Junction (1, 1)</span>
-            </div>
-
-            <div id="p5-status-feedback" class="feedback-banner" aria-live="polite"></div>
-
-            <div class="action-footer">
-              <button id="btn-phase5-continue" class="btn-primary" type="button" disabled aria-hidden="true">Continue</button>
             </div>
           </div>
         </section>
@@ -4528,12 +4481,21 @@ body {
       }
 
       if (stateObj.connectedCount === 4) {
-        stateObj.stabilized = true;
-        handlePuzzleStabilization(isP4);
+        if (isP4) {
+          if (feedback) {
+            feedback.textContent = 'ALL 4 CHECKPOINTS RESTORED — ENTER THE QUANTUM ESCAPE PORTAL!';
+            feedback.className = 'feedback-banner success';
+          }
+        } else {
+          stateObj.stabilized = true;
+          handlePuzzleStabilization(isP4);
+        }
       }
     }
 
     function handlePuzzleStabilization(isP4) {
+      const stateObj = isP4 ? GameState.p4 : GameState.p5;
+      stateObj.stabilized = true;
       const continueBtnId = isP4 ? 'btn-phase4-continue' : 'btn-phase5-continue';
       const continueBtn = document.getElementById(continueBtnId);
       const feedbackId = isP4 ? 'p4-status-feedback' : 'p5-status-feedback';
@@ -4638,328 +4600,988 @@ body {
      7B. MazeEngine: Microscopic Integrated Circuit Labyrinth Navigator
      ========================================================================== */
   const MazeEngine = (() => {
-    // 13 columns x 9 rows
-    const MAZE_P4 = [
-      '#############',
-      '#S...#.....B#',
-      '#.#.#.#.###.#',
-      '#.A.#.#.....#',
-      '#.###.E.###.#',
-      '#.....#.#.D.#',
-      '#.###.#.#.#.#',
-      '#G.....#....#',
-      '#############'
+    const COLS = 29;
+    const ROWS = 19;
+    const PLAYER_SPEED = 5.8;
+    const PLAYER_RADIUS = 0.28;
+    const PING_COOLDOWN = 3.2;
+
+    const ANTMAN_MINI_SVG = `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="mini-core-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#ff1744"/><stop offset="100%" stop-color="#7f0000"/></radialGradient></defs><rect x="34" y="44" width="32" height="42" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/><path d="M 38 48 L 48 48 L 46 80 L 40 80 Z" fill="#ff1744"/><path d="M 62 48 L 52 48 L 54 80 L 60 80 Z" fill="#ff1744"/><circle cx="50" cy="62" r="5" fill="url(#mini-core-glow)"/><path d="M 38 86 L 36 120 L 46 120 L 46 86 Z" fill="#0f172a"/><path d="M 62 86 L 64 120 L 54 120 L 54 86 Z" fill="#0f172a"/><path d="M 34 26 C 34 10, 66 10, 66 26 C 68 34, 66 44, 50 44 C 34 44, 32 34, 34 26 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/><path d="M 40 28 L 47 28 L 46 34 L 41 34 Z" fill="#ff1744"/><path d="M 53 28 L 60 28 L 59 34 L 54 34 Z" fill="#ff1744"/><line x1="40" y1="16" x2="34" y2="4" stroke="#94a3b8" stroke-width="2"/><circle cx="34" cy="4" r="2" fill="#ff1744"/><line x1="60" y1="16" x2="66" y2="4" stroke="#94a3b8" stroke-width="2"/><circle cx="66" cy="4" r="2" fill="#ff1744"/></svg>`;
+    const antmanImg = new Image();
+    antmanImg.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(ANTMAN_MINI_SVG);
+
+    const NODES_P4 = [
+      { id: 'wire-1', code: 'A', label: 'ALPHA-1', symbol: '▲', color: '#ff2a42', name: 'Alpha' },
+      { id: 'wire-2', code: 'B', label: 'BETA-2', symbol: '■', color: '#00b0ff', name: 'Beta' },
+      { id: 'wire-3', code: 'G', label: 'GAMMA-3', symbol: '●', color: '#ffc107', name: 'Gamma' },
+      { id: 'wire-4', code: 'D', label: 'DELTA-4', symbol: '◆', color: '#00e676', name: 'Delta' }
     ];
 
-    const MAZE_P5 = [
-      '#############',
-      '#S..#...#..2#',
-      '#.#.###.#.#.#',
-      '#...#1#.#.#.#',
-      '###.#.E.###.#',
-      '#...#.#...#.#',
-      '#.###.###.#.#',
-      '#3......#..4#',
-      '#############'
+    const NODES_P5 = [
+      { id: 'timed-1', code: '1', label: 'Q-PULSE 1', symbol: '★', color: '#b026ff', name: 'Q-Pulse' },
+      { id: 'timed-2', code: '2', label: 'P-FLOW 2', symbol: '⬡', color: '#00e5ff', name: 'P-Flow' },
+      { id: 'timed-3', code: '3', label: 'S-GRID 3', symbol: '✚', color: '#ff6d00', name: 'S-Grid' },
+      { id: 'timed-4', code: '4', label: 'N-CORE 4', symbol: '⛉', color: '#76ff03', name: 'N-Core' }
     ];
 
-    const NODES_P4 = {
-      'A': { id: 'wire-1', label: 'ALPHA-1', symbol: '▲', color: '#ff2a42', name: 'Alpha' },
-      'B': { id: 'wire-2', label: 'BETA-2', symbol: '■', color: '#00b0ff', name: 'Beta' },
-      'G': { id: 'wire-3', label: 'GAMMA-3', symbol: '●', color: '#ffc107', name: 'Gamma' },
-      'D': { id: 'wire-4', label: 'DELTA-4', symbol: '◆', color: '#00e676', name: 'Delta' }
-    };
-
-    const NODES_P5 = {
-      '1': { id: 'timed-1', label: 'Q-PULSE 1', symbol: '★', color: '#b026ff', name: 'Q-Pulse' },
-      '2': { id: 'timed-2', label: 'P-FLOW 2', symbol: '⬡', color: '#00e5ff', name: 'P-Flow' },
-      '3': { id: 'timed-3', label: 'S-GRID 3', symbol: '✚', color: '#ff6d00', name: 'S-Grid' },
-      '4': { id: 'timed-4', label: 'N-CORE 4', symbol: '⛉', color: '#76ff03', name: 'N-Core' }
-    };
+    function createPhaseState() {
+      return {
+        initialized: false,
+        maze: [],
+        floorRunes: [],
+        nodes: [],
+        startCell: { gx: 1, gy: 7 },
+        regulator: { gx: Math.floor(COLS / 2), gy: Math.floor(ROWS / 2), unlocked: false, stabilized: false, angle: 0 },
+        player: { x: 1.5, y: 7.5, facing: 0, trail: [] },
+        particles: [],
+        ping: { active: false, x: 1.5, y: 7.5, radius: 0, timer: 0, cooldown: 0 },
+        collected: new Set(),
+        autoPath: [],
+        screenShake: 0,
+        lastGridCoord: '1,1'
+      };
+    }
 
     const state = {
-      p4: {
-        x: 1,
-        y: 1,
-        facing: 'right',
-        collected: new Set(),
-        stabilized: false
-      },
-      p5: {
-        x: 1,
-        y: 1,
-        facing: 'right',
-        collected: new Set(),
-        stabilized: false
-      }
+      p4: createPhaseState(),
+      p5: createPhaseState()
     };
 
     let activePhase = 4;
-    let boundKeydown = null;
-    let pathStepTimer = null;
+    let rafId = null;
+    let lastFrameTime = 0;
+    let animTime = 0;
+    let canvasEl = null;
+    let ctx = null;
+    let cellSize = 26;
+    let cellW = 26;
+    let cellH = 26;
+    let dpr = 1;
+    let resizeObs = null;
 
-    const ANTMAN_MINI_SVG = `
-      <svg class="maze-player-svg" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <defs>
-          <radialGradient id="mini-core-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="40%" stop-color="#ff1744"/>
-            <stop offset="100%" stop-color="#7f0000"/>
-          </radialGradient>
-        </defs>
-        <rect x="34" y="44" width="32" height="42" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/>
-        <path d="M 38 48 L 48 48 L 46 80 L 40 80 Z" fill="#ff1744"/>
-        <path d="M 62 48 L 52 48 L 54 80 L 60 80 Z" fill="#ff1744"/>
-        <circle cx="50" cy="62" r="5" fill="url(#mini-core-glow)"/>
-        <path d="M 38 86 L 36 120 L 46 120 L 46 86 Z" fill="#0f172a"/>
-        <path d="M 62 86 L 64 120 L 54 120 L 54 86 Z" fill="#0f172a"/>
-        <path d="M 34 26 C 34 10, 66 10, 66 26 C 68 34, 66 44, 50 44 C 34 44, 32 34, 34 26 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
-        <path d="M 40 28 L 47 28 L 46 34 L 41 34 Z" fill="#ff1744"/>
-        <path d="M 53 28 L 60 28 L 59 34 L 54 34 Z" fill="#ff1744"/>
-        <line x1="40" y1="16" x2="34" y2="4" stroke="#94a3b8" stroke-width="2"/>
-        <circle cx="34" cy="4" r="2" fill="#ff1744"/>
-        <line x1="60" y1="16" x2="66" y2="4" stroke="#94a3b8" stroke-width="2"/>
-        <circle cx="66" cy="4" r="2" fill="#ff1744"/>
-      </svg>
-    `;
+    const pressedKeys = new Set();
+    const touchDirs = { up: false, down: false, left: false, right: false };
+    let boundKeydown = null;
+    let boundKeyup = null;
+    let boundBlur = null;
+
+    function getPhaseState(phaseNum) {
+      return phaseNum === 4 ? state.p4 : state.p5;
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    function computeBfsDistances(grid, sx, sy) {
+      const dist = Array.from({ length: ROWS }, () => Array(COLS).fill(-1));
+      const queue = [{ x: sx, y: sy }];
+      dist[sy][sx] = 0;
+      let head = 0;
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      while (head < queue.length) {
+        const cur = queue[head++];
+        for (let i = 0; i < dirs.length; i++) {
+          const nx = cur.x + dirs[i][0];
+          const ny = cur.y + dirs[i][1];
+          if (nx > 0 && nx < COLS - 1 && ny > 0 && ny < ROWS - 1 && grid[ny][nx] === 0 && dist[ny][nx] === -1) {
+            dist[ny][nx] = dist[cur.y][cur.x] + 1;
+            queue.push({ x: nx, y: ny });
+          }
+        }
+      }
+      return dist;
+    }
+
+    function generateMazeForPhase(phaseNum) {
+      const pState = getPhaseState(phaseNum);
+      const nodeDefs = phaseNum === 4 ? NODES_P4 : NODES_P5;
+
+      const maze = Array.from({ length: ROWS }, () => Array(COLS).fill(1));
+      const startCell = { gx: 1, gy: Math.floor(ROWS / 2) };
+      if (startCell.gy % 2 === 0) startCell.gy -= 1;
+
+      const stack = [{ x: startCell.gx, y: startCell.gy }];
+      maze[startCell.gy][startCell.gx] = 0;
+
+      while (stack.length > 0) {
+        const current = stack[stack.length - 1];
+        const dirs = shuffle([[0, -2], [2, 0], [0, 2], [-2, 0]]);
+        let carved = false;
+        for (let i = 0; i < dirs.length; i++) {
+          const nx = current.x + dirs[i][0];
+          const ny = current.y + dirs[i][1];
+          if (nx > 0 && nx < COLS - 1 && ny > 0 && ny < ROWS - 1 && maze[ny][nx] === 1) {
+            maze[current.y + dirs[i][1] / 2][current.x + dirs[i][0] / 2] = 0;
+            maze[ny][nx] = 0;
+            stack.push({ x: nx, y: ny });
+            carved = true;
+            break;
+          }
+        }
+        if (!carved) stack.pop();
+      }
+
+      // Braid ~8% of removable interior walls for higher complexity
+      const removable = [];
+      for (let y = 1; y < ROWS - 1; y++) {
+        for (let x = 1; x < COLS - 1; x++) {
+          if (maze[y][x] === 1) {
+            const horiz = maze[y][x - 1] === 0 && maze[y][x + 1] === 0 && maze[y - 1][x] === 1 && maze[y + 1][x] === 1;
+            const vert = maze[y - 1][x] === 0 && maze[y + 1][x] === 0 && maze[y][x - 1] === 1 && maze[y][x + 1] === 1;
+            if (horiz || vert) removable.push({ x, y });
+          }
+        }
+      }
+      shuffle(removable);
+      const braidCount = Math.floor(removable.length * 0.08);
+      for (let i = 0; i < braidCount; i++) {
+        maze[removable[i].y][removable[i].x] = 0;
+      }
+
+      // Central Regulator Core
+      const regX = Math.floor(COLS / 2);
+      const regY = Math.floor(ROWS / 2);
+      maze[regY][regX] = 0;
+      if (maze[regY][regX - 1] === 1 && maze[regY][regX + 1] === 1 && maze[regY - 1][regX] === 1 && maze[regY + 1][regX] === 1) {
+        maze[regY][regX - 1] = 0;
+      }
+
+      const distFromStart = computeBfsDistances(maze, startCell.gx, startCell.gy);
+      const midX = Math.floor(COLS / 2);
+      const midY = Math.floor(ROWS / 2);
+      const quadrants = [
+        { minX: 1, maxX: midX - 1, minY: 1, maxY: midY - 1 },
+        { minX: midX + 1, maxX: COLS - 2, minY: 1, maxY: midY - 1 },
+        { minX: 1, maxX: midX - 1, minY: midY + 1, maxY: ROWS - 2 },
+        { minX: midX + 1, maxX: COLS - 2, minY: midY + 1, maxY: ROWS - 2 }
+      ];
+
+      const nodes = quadrants.map((q, idx) => {
+        const candidates = [];
+        for (let y = q.minY; y <= q.maxY; y++) {
+          for (let x = q.minX; x <= q.maxX; x++) {
+            if (maze[y][x] === 0 && distFromStart[y][x] > 3) {
+              if ((x === startCell.gx && y === startCell.gy) || (x === regX && y === regY)) continue;
+              const distToReg = Math.abs(x - regX) + Math.abs(y - regY);
+              candidates.push({ x, y, weight: distFromStart[y][x] + Math.min(distToReg, 8) + Math.random() * 4 });
+            }
+          }
+        }
+        candidates.sort((a, b) => b.weight - a.weight);
+        const chosen = candidates[0] || { x: q.minX + 1, y: q.minY + 1 };
+        const def = nodeDefs[idx];
+        return {
+          id: def.id,
+          code: def.code,
+          label: def.label,
+          symbol: def.symbol,
+          color: def.color,
+          name: def.name,
+          gx: chosen.x,
+          gy: chosen.y,
+          collected: pState.collected.has(def.id),
+          pulse: Math.random() * Math.PI * 2
+        };
+      });
+
+      const floorRunes = [];
+      for (let y = 1; y < ROWS - 1; y++) {
+        for (let x = 1; x < COLS - 1; x++) {
+          if (maze[y][x] === 0 && Math.random() < 0.14) {
+            floorRunes.push({ gx: x, gy: y, phase: Math.random() * Math.PI * 2, variant: Math.floor(Math.random() * 3) });
+          }
+        }
+      }
+
+      pState.initialized = true;
+      pState.maze = maze;
+      pState.floorRunes = floorRunes;
+      pState.nodes = nodes;
+      pState.startCell = startCell;
+      pState.regulator = {
+        gx: regX,
+        gy: regY,
+        unlocked: pState.collected.size >= 4,
+        stabilized: pState.regulator.stabilized,
+        angle: 0
+      };
+      pState.player = { x: startCell.gx + 0.5, y: startCell.gy + 0.5, facing: 0, trail: [] };
+      pState.particles = [];
+      pState.ping = { active: false, x: startCell.gx + 0.5, y: startCell.gy + 0.5, radius: 0, timer: 0, cooldown: 0 };
+      pState.autoPath = [];
+      pState.screenShake = 0;
+    }
 
     function init(phaseNum) {
       activePhase = phaseNum;
-      buildGrid(phaseNum);
+      const pState = getPhaseState(phaseNum);
+      if (!pState.initialized) {
+        generateMazeForPhase(phaseNum);
+      }
+      buildCanvas(phaseNum);
       bindControls(phaseNum);
+      updateTelemetry(phaseNum);
+      startLoop();
     }
 
-    function buildGrid(phaseNum) {
+    function buildCanvas(phaseNum) {
       const gridId = phaseNum === 4 ? 'p4-maze-grid' : 'p5-maze-grid';
       const grid = document.getElementById(gridId);
       if (!grid) return;
+
       grid.innerHTML = '';
+      grid.style.display = 'flex';
+      grid.style.alignItems = 'center';
+      grid.style.justifyContent = 'center';
 
-      const mazeMap = phaseNum === 4 ? MAZE_P4 : MAZE_P5;
-      const nodeDict = phaseNum === 4 ? NODES_P4 : NODES_P5;
-      const H = mazeMap.length;
-      const W = mazeMap[0].length;
-      const pState = phaseNum === 4 ? state.p4 : state.p5;
+      canvasEl = document.createElement('canvas');
+      canvasEl.className = 'maze-canvas';
+      canvasEl.style.display = 'block';
+      canvasEl.setAttribute('aria-label', phaseNum === 4 ? 'Quantum Bus Nano-Circuit Maze' : 'High-Voltage Silicon Circuit Maze');
+      grid.appendChild(canvasEl);
+      ctx = canvasEl.getContext('2d');
 
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
-          const ch = mazeMap[y][x];
-          const cell = document.createElement('div');
-          cell.className = 'maze-cell';
-          cell.setAttribute('data-x', x);
-          cell.setAttribute('data-y', y);
+      canvasEl.addEventListener('pointerdown', (e) => {
+        if (!canvasEl) return;
+        const rect = canvasEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const gx = Math.floor(((e.clientX - rect.left) / rect.width) * COLS);
+        const gy = Math.floor(((e.clientY - rect.top) / rect.height) * ROWS);
+        navigatePathTo(gx, gy, activePhase);
+      });
 
-          if (ch === '#') {
-            cell.classList.add('cell-wall');
-          } else {
-            cell.classList.add('cell-path');
-            if (ch === 'S') {
-              cell.classList.add('cell-start');
-            } else if (nodeDict[ch]) {
-              const nodeInfo = nodeDict[ch];
-              cell.classList.add('cell-node');
-              cell.setAttribute('data-node-id', nodeInfo.id);
-              cell.setAttribute('data-node-code', ch);
-
-              const marker = document.createElement('div');
-              marker.className = `maze-node-marker ${phaseNum === 4 ? `node-${nodeInfo.name.toLowerCase()}` : `node-p5-${ch}`}`;
-              marker.textContent = nodeInfo.symbol;
-              marker.setAttribute('title', `${nodeInfo.label} (${nodeInfo.name})`);
-              cell.appendChild(marker);
-
-              if (pState.collected.has(nodeInfo.id)) {
-                cell.classList.add('collected');
-              }
-
-              cell.addEventListener('click', () => {
-                navigatePathTo(x, y, phaseNum);
-              });
-            } else if (ch === 'E') {
-              cell.classList.add('cell-regulator');
-              cell.setAttribute('id', `maze-regulator-p${phaseNum}`);
-              const core = document.createElement('div');
-              core.className = 'maze-regulator-core';
-              core.textContent = 'CORE';
-              core.setAttribute('title', 'Quantum Central Regulator Core');
-              cell.appendChild(core);
-
-              if (pState.collected.size >= 4) {
-                cell.classList.add('ready');
-              }
-              if (pState.stabilized) {
-                cell.classList.add('stabilized');
-              }
-
-              cell.addEventListener('click', () => {
-                navigatePathTo(x, y, phaseNum);
-              });
-            } else {
-              cell.addEventListener('click', () => {
-                navigatePathTo(x, y, phaseNum);
-              });
-            }
-          }
-
-          grid.appendChild(cell);
-        }
+      const viewport = grid.parentElement;
+      resizeCanvas(grid);
+      if (resizeObs) resizeObs.disconnect();
+      if (typeof ResizeObserver !== 'undefined' && viewport) {
+        resizeObs = new ResizeObserver(() => resizeCanvas(grid));
+        resizeObs.observe(viewport);
       }
-
-      // Create Ant-Man player avatar inside the grid
-      const avatar = document.createElement('div');
-      avatar.id = `maze-avatar-p${phaseNum}`;
-      avatar.className = 'maze-player-avatar';
-      avatar.innerHTML = ANTMAN_MINI_SVG;
-      grid.appendChild(avatar);
-
-      updateAvatarPosition(phaseNum, false);
-      updateTelemetry(phaseNum);
     }
 
-    function updateAvatarPosition(phaseNum, animate = true) {
-      const pState = phaseNum === 4 ? state.p4 : state.p5;
-      const avatar = document.getElementById(`maze-avatar-p${phaseNum}`);
-      if (!avatar) return;
+    function resizeCanvas(grid) {
+      if (!grid || !canvasEl) return;
+      const viewport = grid.parentElement;
+      const vRect = viewport ? viewport.getBoundingClientRect() : grid.getBoundingClientRect();
+      const targetW = Math.floor(window.innerWidth * 0.80);
+      const targetH = Math.floor(window.innerHeight * 0.80);
+      const cssW = Math.max(320, Math.min(targetW, Math.floor(vRect.width - 4)));
+      const cssH = Math.max(220, Math.min(targetH, Math.floor(vRect.height - 4)));
 
-      const leftPercent = (pState.x / 13) * 100;
-      const topPercent = (pState.y / 9) * 100;
+      cellW = cssW / COLS;
+      cellH = cssH / ROWS;
+      cellSize = Math.min(cellW, cellH);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      avatar.style.left = `${leftPercent}%`;
-      avatar.style.top = `${topPercent}%`;
-      avatar.style.width = `${100 / 13}%`;
-      avatar.style.height = `${100 / 9}%`;
-
-      if (pState.facing === 'left') {
-        avatar.classList.add('facing-left');
-      } else {
-        avatar.classList.remove('facing-left');
-      }
-
-      if (animate) {
-        avatar.classList.add('walking');
-        setTimeout(() => avatar.classList.remove('walking'), 220);
-      }
+      grid.style.width = (cssW + 4) + 'px';
+      grid.style.height = (cssH + 4) + 'px';
+      canvasEl.style.width = cssW + 'px';
+      canvasEl.style.height = cssH + 'px';
+      canvasEl.width = Math.floor(cssW * dpr);
+      canvasEl.height = Math.floor(cssH * dpr);
     }
 
     function updateTelemetry(phaseNum) {
-      const pState = phaseNum === 4 ? state.p4 : state.p5;
+      const pState = getPhaseState(phaseNum);
+      const gx = Math.floor(pState.player.x);
+      const gy = Math.floor(pState.player.y);
+      const coord = `${gx},${gy}`;
+      if (coord === pState.lastGridCoord) return;
+      pState.lastGridCoord = coord;
       const displayId = phaseNum === 4 ? 'p4-maze-coord-display' : 'p5-maze-coord-display';
       const display = document.getElementById(displayId);
       if (display) {
-        display.textContent = `Ant-Man: Junction (${pState.x}, ${pState.y})`;
+        display.textContent = `Ant-Man: Junction (${gx}, ${gy})`;
       }
     }
 
-    function move(dir, phaseNum) {
-      const pState = phaseNum === 4 ? state.p4 : state.p5;
-      const mazeMap = phaseNum === 4 ? MAZE_P4 : MAZE_P5;
-      const H = mazeMap.length;
-      const W = mazeMap[0].length;
-
-      let nx = pState.x;
-      let ny = pState.y;
-
-      switch (dir) {
-        case 'up': ny--; break;
-        case 'down': ny++; break;
-        case 'left': nx--; pState.facing = 'left'; break;
-        case 'right': nx++; pState.facing = 'right'; break;
+    function spawnBurst(pState, x, y, color, count, speedScale) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (0.8 + Math.random() * 2.8) * (speedScale || 1);
+        pState.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.45 + Math.random() * 0.45,
+          maxLife: 0.9,
+          color,
+          size: 2 + Math.random() * 3
+        });
       }
-
-      if (nx < 0 || nx >= W || ny < 0 || ny >= H) return false;
-      if (mazeMap[ny][nx] === '#') {
-        AudioSynth.playClick();
-        return false;
-      }
-
-      pState.x = nx;
-      pState.y = ny;
-      updateAvatarPosition(phaseNum, true);
-      updateTelemetry(phaseNum);
-      AudioSynth.playFootstep();
-
-      // Check interactions at new position
-      checkCellInteraction(nx, ny, phaseNum);
-      return true;
     }
 
-    function checkCellInteraction(x, y, phaseNum) {
-      const pState = phaseNum === 4 ? state.p4 : state.p5;
-      const mazeMap = phaseNum === 4 ? MAZE_P4 : MAZE_P5;
-      const nodeDict = phaseNum === 4 ? NODES_P4 : NODES_P5;
-      const ch = mazeMap[y][x];
+    function triggerPing(phaseNum) {
+      const pState = getPhaseState(phaseNum);
+      if (!pState.initialized || pState.ping.cooldown > 0) return;
+      if (typeof AudioSynth !== 'undefined' && AudioSynth.playClick) AudioSynth.playClick();
+      pState.ping.active = true;
+      pState.ping.x = pState.player.x;
+      pState.ping.y = pState.player.y;
+      pState.ping.radius = 0.2;
+      pState.ping.timer = 2.6;
+      pState.ping.cooldown = PING_COOLDOWN;
+    }
 
-      if (nodeDict[ch]) {
-        const nodeInfo = nodeDict[ch];
-        if (!pState.collected.has(nodeInfo.id)) {
-          pState.collected.add(nodeInfo.id);
+    function isWallAt(pState, gx, gy) {
+      if (gx < 0 || gx >= COLS || gy < 0 || gy >= ROWS) return true;
+      return pState.maze[gy][gx] === 1;
+    }
 
-          const gridId = phaseNum === 4 ? 'p4-maze-grid' : 'p5-maze-grid';
-          const cell = document.querySelector(`#${gridId} [data-x="${x}"][data-y="${y}"]`);
-          if (cell) cell.classList.add('collected');
-
-          AudioSynth.playNodePickup();
-          const grid = document.getElementById(gridId);
-          if (grid) {
-            const rect = grid.getBoundingClientRect();
-            const px = rect.left + (x + 0.5) * (rect.width / 13);
-            const py = rect.top + (y + 0.5) * (rect.height / 9);
-            ParticleEngine.burst(px, py, nodeInfo.color, 24);
-          }
-
-          // Trigger connection in WirePuzzle
-          const leftElem = document.querySelector(`[data-phase="${phaseNum}"] [data-wire-id="${nodeInfo.id}"][data-side="left"]`);
-          const rightElem = document.querySelector(`[data-phase="${phaseNum}"] [data-wire-id="${nodeInfo.id}"][data-side="right"]`);
-          if (leftElem && rightElem) {
-            WirePuzzle.lockConnection(nodeInfo.id, leftElem, rightElem, phaseNum === 4);
-          }
-
-          if (pState.collected.size >= 4) {
-            const regCell = document.getElementById(`maze-regulator-p${phaseNum}`);
-            if (regCell) regCell.classList.add('ready');
-            const feedback = document.getElementById(phaseNum === 4 ? 'p4-status-feedback' : 'p5-status-feedback');
-            if (feedback) {
-              feedback.textContent = 'ALL 4 NODES RESTORED — ENTER CENTRAL REGULATOR CORE TO STABILIZE!';
-              feedback.className = 'feedback-banner success';
-            }
-            A11yManager.announce('All four quantum bus nodes secured. Enter the Central Regulator Core to stabilize the system.', true);
+    function circleHitsWall(pState, cx, cy, r) {
+      const minX = Math.floor(cx - r);
+      const maxX = Math.floor(cx + r);
+      const minY = Math.floor(cy - r);
+      const maxY = Math.floor(cy + r);
+      for (let gy = minY; gy <= maxY; gy++) {
+        for (let gx = minX; gx <= maxX; gx++) {
+          if (isWallAt(pState, gx, gy)) {
+            const closestX = Math.max(gx, Math.min(cx, gx + 1));
+            const closestY = Math.max(gy, Math.min(cy, gy + 1));
+            const dx = cx - closestX;
+            const dy = cy - closestY;
+            if (dx * dx + dy * dy < r * r) return true;
           }
         }
-      } else if (ch === 'E') {
-        // Regulator Core
-        if (pState.collected.size >= 4 && !pState.stabilized) {
+      }
+      return false;
+    }
+
+    function checkInteractions(phaseNum) {
+      const pState = getPhaseState(phaseNum);
+      const px = pState.player.x;
+      const py = pState.player.y;
+
+      for (let i = 0; i < pState.nodes.length; i++) {
+        const node = pState.nodes[i];
+        if (!node.collected && !pState.collected.has(node.id)) {
+          const dist = Math.hypot(px - (node.gx + 0.5), py - (node.gy + 0.5));
+          if (dist < 0.55) {
+            node.collected = true;
+            pState.collected.add(node.id);
+            pState.screenShake = 4;
+            spawnBurst(pState, node.gx + 0.5, node.gy + 0.5, node.color, 24, 1.2);
+            if (typeof AudioSynth !== 'undefined' && AudioSynth.playNodePickup) AudioSynth.playNodePickup();
+
+            if (canvasEl && typeof ParticleEngine !== 'undefined') {
+              const rect = canvasEl.getBoundingClientRect();
+              ParticleEngine.burst(
+                rect.left + ((node.gx + 0.5) / COLS) * rect.width,
+                rect.top + ((node.gy + 0.5) / ROWS) * rect.height,
+                node.color,
+                24
+              );
+            }
+
+            const leftElem = document.querySelector(`[data-phase="${phaseNum}"] [data-wire-id="${node.id}"][data-side="left"]`);
+            const rightElem = document.querySelector(`[data-phase="${phaseNum}"] [data-wire-id="${node.id}"][data-side="right"]`);
+            if (leftElem && rightElem && typeof WirePuzzle !== 'undefined') {
+              WirePuzzle.lockConnection(node.id, leftElem, rightElem, phaseNum === 4);
+            }
+
+            if (pState.collected.size >= 4) {
+              pState.regulator.unlocked = true;
+              spawnBurst(pState, pState.regulator.gx + 0.5, pState.regulator.gy + 0.5, '#00e5ff', 34, 1.5);
+              const feedback = document.getElementById(phaseNum === 4 ? 'p4-status-feedback' : 'p5-status-feedback');
+              if (feedback) {
+                feedback.textContent = 'ALL 4 NODES RESTORED — ENTER CENTRAL REGULATOR CORE TO STABILIZE!';
+                feedback.className = 'feedback-banner success';
+              }
+              if (typeof A11yManager !== 'undefined') {
+                A11yManager.announce('All four quantum bus nodes secured. Enter the Central Regulator Core to stabilize the system.', true);
+              }
+            }
+          }
+        }
+      }
+
+      if (pState.regulator.unlocked && !pState.regulator.stabilized) {
+        const distReg = Math.hypot(px - (pState.regulator.gx + 0.5), py - (pState.regulator.gy + 0.5));
+        if (distReg < 0.55) {
           triggerRegulatorStabilization(phaseNum);
         }
       }
     }
 
     function triggerRegulatorStabilization(phaseNum) {
-      const pState = phaseNum === 4 ? state.p4 : state.p5;
-      pState.stabilized = true;
-
-      const regCell = document.getElementById(`maze-regulator-p${phaseNum}`);
-      if (regCell) {
-        regCell.classList.remove('ready');
-        regCell.classList.add('stabilized');
-      }
+      const pState = getPhaseState(phaseNum);
+      pState.regulator.stabilized = true;
+      pState.screenShake = 6;
+      spawnBurst(pState, pState.regulator.gx + 0.5, pState.regulator.gy + 0.5, '#10b981', 42, 1.6);
 
       const grid = document.getElementById(phaseNum === 4 ? 'p4-maze-grid' : 'p5-maze-grid');
       if (grid) {
         grid.classList.add('surging');
-        const rect = grid.getBoundingClientRect();
-        ParticleEngine.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, '#10b981', 36);
+        if (typeof ParticleEngine !== 'undefined') {
+          const rect = grid.getBoundingClientRect();
+          ParticleEngine.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, '#10b981', 36);
+        }
       }
 
-      WirePuzzle.handlePuzzleStabilization(phaseNum === 4);
+      if (typeof WirePuzzle !== 'undefined') {
+        WirePuzzle.handlePuzzleStabilization(phaseNum === 4);
+      }
+    }
+
+    function move(dir, phaseNum) {
+      const pState = getPhaseState(phaseNum || activePhase);
+      if (!pState.initialized) return false;
+      pState.autoPath = [];
+      let nx = Math.floor(pState.player.x);
+      let ny = Math.floor(pState.player.y);
+      switch (dir) {
+        case 'up': ny--; pState.player.facing = -Math.PI / 2; break;
+        case 'down': ny++; pState.player.facing = Math.PI / 2; break;
+        case 'left': nx--; pState.player.facing = Math.PI; break;
+        case 'right': nx++; pState.player.facing = 0; break;
+      }
+      if (isWallAt(pState, nx, ny)) {
+        if (typeof AudioSynth !== 'undefined' && AudioSynth.playClick) AudioSynth.playClick();
+        return false;
+      }
+      pState.player.x = nx + 0.5;
+      pState.player.y = ny + 0.5;
+      pState.player.trail.push({ x: pState.player.x, y: pState.player.y, alpha: 0.7 });
+      if (typeof AudioSynth !== 'undefined' && AudioSynth.playFootstep) AudioSynth.playFootstep();
+      updateTelemetry(phaseNum || activePhase);
+      checkInteractions(phaseNum || activePhase);
+      return true;
+    }
+
+    function navigatePathTo(targetX, targetY, phaseNum) {
+      const pState = getPhaseState(phaseNum);
+      if (!pState.initialized) return;
+      const sx = Math.floor(pState.player.x);
+      const sy = Math.floor(pState.player.y);
+      if (targetX === sx && targetY === sy) return;
+      if (isWallAt(pState, targetX, targetY)) return;
+
+      const queue = [[sx, sy, []]];
+      const visited = new Set([`${sx},${sy}`]);
+      while (queue.length > 0) {
+        const [cx, cy, path] = queue.shift();
+        if (cx === targetX && cy === targetY) {
+          pState.autoPath = path.map(([gx, gy]) => ({ x: gx + 0.5, y: gy + 0.5 }));
+          return;
+        }
+        const neighbors = [[cx, cy - 1], [cx, cy + 1], [cx - 1, cy], [cx + 1, cy]];
+        for (const [nx, ny] of neighbors) {
+          if (!isWallAt(pState, nx, ny) && !visited.has(`${nx},${ny}`)) {
+            visited.add(`${nx},${ny}`);
+            queue.push([nx, ny, [...path, [nx, ny]]]);
+          }
+        }
+      }
+    }
+
+    function updatePhase(dt, phaseNum) {
+      const pState = getPhaseState(phaseNum);
+      if (!pState.initialized) return;
+
+      if (pState.screenShake > 0) {
+        pState.screenShake = Math.max(0, pState.screenShake - dt * 18);
+      }
+      for (let i = pState.particles.length - 1; i >= 0; i--) {
+        const p = pState.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.94;
+        p.vy *= 0.94;
+        p.life -= dt;
+        if (p.life <= 0) pState.particles.splice(i, 1);
+      }
+
+      pState.regulator.angle += dt * (pState.regulator.unlocked ? 2.8 : 0.7);
+
+      if (pState.ping.cooldown > 0) {
+        pState.ping.cooldown = Math.max(0, pState.ping.cooldown - dt);
+      }
+      if (pState.ping.active) {
+        pState.ping.radius += dt * 15;
+        pState.ping.timer -= dt;
+        if (pState.ping.timer <= 0) pState.ping.active = false;
+      }
+
+      let ix = 0;
+      let iy = 0;
+      if (pressedKeys.has('ArrowUp') || pressedKeys.has('KeyW') || touchDirs.up) iy -= 1;
+      if (pressedKeys.has('ArrowDown') || pressedKeys.has('KeyS') || touchDirs.down) iy += 1;
+      if (pressedKeys.has('ArrowLeft') || pressedKeys.has('KeyA') || touchDirs.left) ix -= 1;
+      if (pressedKeys.has('ArrowRight') || pressedKeys.has('KeyD') || touchDirs.right) ix += 1;
+
+      if (ix !== 0 || iy !== 0) {
+        pState.autoPath = [];
+        const len = Math.hypot(ix, iy);
+        ix /= len;
+        iy /= len;
+        pState.player.facing = Math.atan2(iy, ix);
+
+        const stepX = ix * PLAYER_SPEED * dt;
+        const stepY = iy * PLAYER_SPEED * dt;
+
+        if (stepX !== 0) {
+          const nextX = pState.player.x + stepX;
+          if (!circleHitsWall(pState, nextX, pState.player.y, PLAYER_RADIUS)) {
+            pState.player.x = nextX;
+          } else if (iy === 0) {
+            const cellCenterY = Math.floor(pState.player.y) + 0.5;
+            const diffY = cellCenterY - pState.player.y;
+            if (Math.abs(diffY) > 0.03 && Math.abs(diffY) < 0.38) {
+              const nudge = Math.sign(diffY) * Math.min(Math.abs(diffY), PLAYER_SPEED * 0.65 * dt);
+              if (!circleHitsWall(pState, pState.player.x, pState.player.y + nudge, PLAYER_RADIUS)) {
+                pState.player.y += nudge;
+              }
+            }
+          }
+        }
+
+        if (stepY !== 0) {
+          const nextY = pState.player.y + stepY;
+          if (!circleHitsWall(pState, pState.player.x, nextY, PLAYER_RADIUS)) {
+            pState.player.y = nextY;
+          } else if (ix === 0) {
+            const cellCenterX = Math.floor(pState.player.x) + 0.5;
+            const diffX = cellCenterX - pState.player.x;
+            if (Math.abs(diffX) > 0.03 && Math.abs(diffX) < 0.38) {
+              const nudge = Math.sign(diffX) * Math.min(Math.abs(diffX), PLAYER_SPEED * 0.65 * dt);
+              if (!circleHitsWall(pState, pState.player.x + nudge, pState.player.y, PLAYER_RADIUS)) {
+                pState.player.x += nudge;
+              }
+            }
+          }
+        }
+
+        pState.player.trail.push({ x: pState.player.x, y: pState.player.y, alpha: 0.65 });
+        if (pState.player.trail.length > 14) pState.player.trail.shift();
+        updateTelemetry(phaseNum);
+        checkInteractions(phaseNum);
+      } else if (pState.autoPath.length > 0) {
+        const target = pState.autoPath[0];
+        const dx = target.x - pState.player.x;
+        const dy = target.y - pState.player.y;
+        const dist = Math.hypot(dx, dy);
+        const maxStep = PLAYER_SPEED * 1.15 * dt;
+        if (dist <= maxStep) {
+          pState.player.x = target.x;
+          pState.player.y = target.y;
+          pState.autoPath.shift();
+        } else {
+          pState.player.facing = Math.atan2(dy, dx);
+          pState.player.x += (dx / dist) * maxStep;
+          pState.player.y += (dy / dist) * maxStep;
+        }
+        pState.player.trail.push({ x: pState.player.x, y: pState.player.y, alpha: 0.6 });
+        if (pState.player.trail.length > 14) pState.player.trail.shift();
+        updateTelemetry(phaseNum);
+        checkInteractions(phaseNum);
+      }
+
+      for (let i = pState.player.trail.length - 1; i >= 0; i--) {
+        pState.player.trail[i].alpha -= dt * 2.2;
+        if (pState.player.trail[i].alpha <= 0) pState.player.trail.splice(i, 1);
+      }
+    }
+
+    function renderPhase(phaseNum) {
+      if (!ctx || !canvasEl) return;
+      const pState = getPhaseState(phaseNum);
+      if (!pState.initialized) return;
+
+      const w = COLS * cellW;
+      const h = ROWS * cellH;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      if (pState.screenShake > 0.1) {
+        ctx.translate((Math.random() - 0.5) * pState.screenShake, (Math.random() - 0.5) * pState.screenShake);
+      }
+
+      // Semi-transparent PCB substrate overlay so micro_pcb_substrate.jpg shows through
+      ctx.fillStyle = pState.regulator.stabilized ? 'rgba(6, 26, 22, 0.45)' : 'rgba(3, 8, 20, 0.58)';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle Cyan PCB Trace Grid
+      ctx.strokeStyle = pState.regulator.stabilized ? 'rgba(16, 185, 129, 0.25)' : 'rgba(0, 229, 255, 0.14)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= COLS; x++) {
+        ctx.beginPath();
+        ctx.moveTo(x * cellW, 0);
+        ctx.lineTo(x * cellW, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= ROWS; y++) {
+        ctx.beginPath();
+        ctx.moveTo(0, y * cellH);
+        ctx.lineTo(w, y * cellH);
+        ctx.stroke();
+      }
+
+      // Etched Quantum Circuit Runes
+      for (let i = 0; i < pState.floorRunes.length; i++) {
+        const r = pState.floorRunes[i];
+        const cx = (r.gx + 0.5) * cellW;
+        const cy = (r.gy + 0.5) * cellH;
+        const glow = 0.08 + 0.06 * Math.sin(animTime * 1.8 + r.phase);
+        ctx.strokeStyle = `rgba(0, 229, 255, ${glow.toFixed(3)})`;
+        ctx.lineWidth = 1.1;
+        const sz = cellSize * 0.22;
+        ctx.beginPath();
+        if (r.variant === 0) {
+          ctx.moveTo(cx, cy - sz); ctx.lineTo(cx + sz, cy); ctx.lineTo(cx, cy + sz); ctx.lineTo(cx - sz, cy); ctx.closePath();
+        } else if (r.variant === 1) {
+          ctx.arc(cx, cy, sz * 0.8, 0, Math.PI * 2);
+        } else {
+          ctx.moveTo(cx - sz, cy - sz); ctx.lineTo(cx + sz, cy + sz); ctx.moveTo(cx + sz, cy - sz); ctx.lineTo(cx - sz, cy + sz);
+        }
+        ctx.stroke();
+      }
+
+      // High-Contrast Visible Silicon IC Walls
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (pState.maze[y][x] === 1) {
+            const px = x * cellW;
+            const py = y * cellH;
+            const bev = Math.max(2.5, cellSize * 0.13);
+
+            ctx.fillStyle = '#2d4366';
+            ctx.fillRect(px, py, cellW, cellH);
+
+            // Bright metallic top/left bevel
+            ctx.fillStyle = '#7ab0e8';
+            ctx.fillRect(px, py, cellW, bev);
+            ctx.fillRect(px, py, bev, cellH);
+
+            // Deep bottom/right shadow
+            ctx.fillStyle = '#090f1d';
+            ctx.fillRect(px, py + cellH - bev, cellW, bev);
+            ctx.fillRect(px + cellW - bev, py, bev, cellH);
+
+            // Inner IC plate & crisp glowing cyan rim
+            const padX = cellW * 0.20;
+            const padY = cellH * 0.20;
+            ctx.fillStyle = '#1b2b44';
+            ctx.fillRect(px + padX, py + padY, cellW - padX * 2, cellH - padY * 2);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.62)';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(px + 0.5, py + 0.5, cellW - 1, cellH - 1);
+
+            if ((x + y) % 4 === 0) {
+              ctx.fillStyle = (x % 2 === 0) ? 'rgba(0, 229, 255, 0.7)' : 'rgba(255, 23, 68, 0.55)';
+              ctx.fillRect(px + cellW * 0.43, py + padY + 2, cellW * 0.14, cellH - (padY + 2) * 2);
+            }
+          }
+        }
+      }
+
+      // Start Pad
+      const sx = (pState.startCell.gx + 0.5) * cellW;
+      const sy = (pState.startCell.gy + 0.5) * cellH;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(sx, sy, cellSize * 0.34, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 4 Quantum Bus Nodes (Large, Prominent Checkpoints)
+      for (let i = 0; i < pState.nodes.length; i++) {
+        const node = pState.nodes[i];
+        const cx = (node.gx + 0.5) * cellW;
+        const cy = (node.gy + 0.5) * cellH;
+        const pulse = 0.5 + 0.5 * Math.sin(animTime * 3.5 + node.pulse);
+        const auraR = cellSize * (node.collected ? 0.75 : 1.15);
+
+        const grad = ctx.createRadialGradient(cx, cy, cellSize * 0.1, cx, cy, auraR);
+        if (node.collected) {
+          grad.addColorStop(0, 'rgba(16, 185, 129, 0.65)');
+          grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        } else {
+          grad.addColorStop(0, node.color + 'cc');
+          grad.addColorStop(0.5, node.color + '44');
+          grad.addColorStop(1, node.color + '00');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(animTime * (node.collected ? 1.5 : 0.9) + i);
+        ctx.strokeStyle = node.collected ? '#10b981' : node.color;
+        ctx.lineWidth = 2.6;
+        const rOuter = cellSize * (0.42 + pulse * 0.06);
+        ctx.beginPath();
+        for (let s = 0; s < 6; s++) {
+          const a = (s * Math.PI) / 3;
+          const rx = Math.cos(a) * rOuter;
+          const ry = Math.sin(a) * rOuter;
+          if (s === 0) ctx.moveTo(rx, ry);
+          else ctx.lineTo(rx, ry);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = node.collected ? '#064e3b' : '#0b1526';
+        ctx.beginPath();
+        ctx.arc(cx, cy, cellSize * 0.30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = node.collected ? '#34d399' : node.color;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = node.collected ? '#34d399' : '#ffffff';
+        ctx.font = 'bold ' + Math.max(12, Math.floor(cellSize * 0.42)) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(node.collected ? '✓' : node.symbol, cx, cy + 0.5);
+      }
+
+      // Quantum Escape Portal (Large Swirling Vortex after 4 checkpoints)
+      const rx = (pState.regulator.gx + 0.5) * cellW;
+      const ry = (pState.regulator.gy + 0.5) * cellH;
+      const portalAuraR = cellSize * (pState.regulator.unlocked ? 1.75 : 0.95);
+      const regGrad = ctx.createRadialGradient(rx, ry, 2, rx, ry, portalAuraR);
+      if (pState.regulator.stabilized) {
+        regGrad.addColorStop(0, 'rgba(209, 250, 229, 0.98)');
+        regGrad.addColorStop(0.45, 'rgba(16, 185, 129, 0.85)');
+        regGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      } else if (pState.regulator.unlocked) {
+        regGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+        regGrad.addColorStop(0.28, 'rgba(168, 85, 247, 0.88)');
+        regGrad.addColorStop(0.65, 'rgba(0, 229, 255, 0.55)');
+        regGrad.addColorStop(1, 'rgba(0, 229, 255, 0)');
+      } else {
+        regGrad.addColorStop(0, 'rgba(100, 116, 139, 0.5)');
+        regGrad.addColorStop(1, 'rgba(100, 116, 139, 0)');
+      }
+      ctx.fillStyle = regGrad;
+      ctx.beginPath();
+      ctx.arc(rx, ry, portalAuraR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(pState.regulator.angle);
+      ctx.strokeStyle = pState.regulator.stabilized ? '#10b981' : (pState.regulator.unlocked ? '#c084fc' : '#64748b');
+      ctx.lineWidth = pState.regulator.unlocked ? 3.2 : 2.0;
+      ctx.setLineDash(pState.regulator.unlocked ? [8, 4] : [4, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, cellSize * (pState.regulator.unlocked ? 0.56 : 0.42), 0, Math.PI * 2);
+      ctx.stroke();
+      if (pState.regulator.unlocked) {
+        ctx.rotate(-pState.regulator.angle * 2.4);
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, cellSize * 0.38, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.fillStyle = pState.regulator.stabilized ? '#ecfdf5' : (pState.regulator.unlocked ? '#f3e8ff' : '#475569');
+      ctx.beginPath();
+      ctx.arc(rx, ry, cellSize * (pState.regulator.unlocked ? 0.22 : 0.14), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ant-Man Quantum Energy Trail
+      for (let i = 0; i < pState.player.trail.length; i++) {
+        const tr = pState.player.trail[i];
+        ctx.fillStyle = `rgba(255, 23, 68, ${(tr.alpha * 0.42).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(tr.x * cellW, tr.y * cellH, cellSize * 0.14 * tr.alpha, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ant-Man Player Avatar (Larger Full-Body SVG Sprite)
+      const plx = pState.player.x * cellW;
+      const ply = pState.player.y * cellH;
+      const pAura = ctx.createRadialGradient(plx, ply, 2, plx, ply, cellSize * 1.25);
+      pAura.addColorStop(0, 'rgba(255, 23, 68, 0.62)');
+      pAura.addColorStop(0.5, 'rgba(0, 229, 255, 0.25)');
+      pAura.addColorStop(1, 'rgba(0, 229, 255, 0)');
+      ctx.fillStyle = pAura;
+      ctx.beginPath();
+      ctx.arc(plx, ply, cellSize * 1.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      const facingLeft = Math.abs(pState.player.facing) > Math.PI * 0.5;
+      const isMoving = pState.player.trail.length > 0 && pState.player.trail[pState.player.trail.length - 1].alpha > 0.45;
+      const bobY = isMoving ? Math.sin(animTime * 18) * (cellSize * 0.06) : 0;
+
+      ctx.save();
+      ctx.translate(plx, ply + bobY);
+      if (facingLeft) ctx.scale(-1, 1);
+      if (antmanImg.complete && antmanImg.naturalWidth > 0) {
+        const sprW = cellSize * 1.25;
+        const sprH = cellSize * 1.55;
+        ctx.drawImage(antmanImg, -sprW * 0.5, -sprH * 0.54, sprW, sprH);
+      } else {
+        ctx.fillStyle = '#ff1744';
+        ctx.beginPath();
+        ctx.arc(0, 0, cellSize * PLAYER_RADIUS, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Particles
+      for (let i = 0; i < pState.particles.length; i++) {
+        const p = pState.particles[i];
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.beginPath();
+        ctx.arc(p.x * cellW, p.y * cellH, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Atmospheric Quantum Fog Vignette around Ant-Man
+      const fogGrad = ctx.createRadialGradient(plx, ply, cellSize * 2.4, plx, ply, cellSize * 9.5);
+      fogGrad.addColorStop(0, 'rgba(3, 8, 20, 0)');
+      fogGrad.addColorStop(0.55, 'rgba(3, 8, 20, 0.34)');
+      fogGrad.addColorStop(1, 'rgba(2, 6, 16, 0.68)');
+      ctx.fillStyle = fogGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Quantum Sonar Ping Wave & Objective Beacons
+      if (pState.ping.active) {
+        const waveAlpha = Math.max(0, Math.min(1, pState.ping.timer / 2.6));
+        ctx.strokeStyle = `rgba(0, 229, 255, ${(waveAlpha * 0.8).toFixed(3)})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(pState.ping.x * cellW, pState.ping.y * cellH, pState.ping.radius * cellSize, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const targets = pState.nodes.filter(n => !n.collected);
+        if (targets.length > 0) {
+          targets.forEach(n => {
+            const tx = (n.gx + 0.5) * cellW;
+            const ty = (n.gy + 0.5) * cellH;
+            const ringR = cellSize * (0.45 + ((animTime * 2) % 0.8));
+            ctx.strokeStyle = n.color;
+            ctx.globalAlpha = waveAlpha * 0.9;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(tx, ty, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          });
+        } else if (pState.regulator.unlocked && !pState.regulator.stabilized) {
+          const ringR = cellSize * (0.5 + ((animTime * 2.4) % 0.9));
+          ctx.strokeStyle = `rgba(0, 229, 255, ${(waveAlpha * 0.95).toFixed(3)})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(rx, ry, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function startLoop() {
+      if (rafId) return;
+      lastFrameTime = performance.now();
+      const tick = (now) => {
+        const dt = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+        animTime += dt;
+
+        if (typeof GameState !== 'undefined' && (GameState.currentPhase === 4 || GameState.currentPhase === 5)) {
+          updatePhase(dt, GameState.currentPhase);
+          renderPhase(GameState.currentPhase);
+        }
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function bindControls(phaseNum) {
+      destroyControls();
+
+      boundKeydown = (e) => {
+        if (typeof GameState !== 'undefined' && GameState.currentPhase !== phaseNum) return;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+          e.preventDefault();
+          pressedKeys.add(e.code);
+          return;
+        }
+        if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
+          pressedKeys.add(e.code);
+          return;
+        }
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (phaseNum === 5 && typeof WirePuzzle !== 'undefined') {
+            WirePuzzle.engageCurrentByTrigger();
+          } else if (phaseNum === 4) {
+            triggerPing(4);
+          }
+        } else if (e.code === 'KeyQ') {
+          triggerPing(phaseNum);
+        }
+      };
+
+      boundKeyup = (e) => {
+        pressedKeys.delete(e.code);
+      };
+
+      boundBlur = () => {
+        pressedKeys.clear();
+        touchDirs.up = touchDirs.down = touchDirs.left = touchDirs.right = false;
+      };
+
+      window.addEventListener('keydown', boundKeydown);
+      window.addEventListener('keyup', boundKeyup);
+      window.addEventListener('blur', boundBlur);
+
+      const prefix = phaseNum === 4 ? 'p4' : 'p5';
+      const dirs = ['up', 'down', 'left', 'right'];
+      dirs.forEach(dir => {
+        const btn = document.getElementById(`${prefix}-dpad-${dir}`);
+        if (!btn) return;
+        btn.onpointerdown = (e) => { e.preventDefault(); touchDirs[dir] = true; };
+        btn.onpointerup = () => { touchDirs[dir] = false; };
+        btn.onpointerleave = () => { touchDirs[dir] = false; };
+        btn.onpointercancel = () => { touchDirs[dir] = false; };
+      });
+
+      const dpadWrap = document.getElementById(`maze-dpad-${prefix}`);
+      const centerBtn = dpadWrap ? dpadWrap.querySelector('.dpad-center') : null;
+      if (centerBtn) {
+        centerBtn.style.cursor = 'pointer';
+        centerBtn.title = 'Quantum Sonar Ping (Space / Q)';
+        centerBtn.onclick = () => triggerPing(phaseNum);
+      }
+    }
+
+    function destroyControls() {
+      if (boundKeydown) { window.removeEventListener('keydown', boundKeydown); boundKeydown = null; }
+      if (boundKeyup) { window.removeEventListener('keyup', boundKeyup); boundKeyup = null; }
+      if (boundBlur) { window.removeEventListener('blur', boundBlur); boundBlur = null; }
+      pressedKeys.clear();
+      touchDirs.up = touchDirs.down = touchDirs.left = touchDirs.right = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (resizeObs) { resizeObs.disconnect(); resizeObs = null; }
     }
 
     function onWireConnected(wireId, isP4) {
       const phaseNum = isP4 ? 4 : 5;
-      const pState = isP4 ? state.p4 : state.p5;
+      const pState = getPhaseState(phaseNum);
       pState.collected.add(wireId);
-
-      const gridId = phaseNum === 4 ? 'p4-maze-grid' : 'p5-maze-grid';
-      const cell = document.querySelector(`#${gridId} [data-node-id="${wireId}"]`);
-      if (cell) cell.classList.add('collected');
+      const node = pState.nodes.find(n => n.id === wireId);
+      if (node) node.collected = true;
 
       const badge = document.querySelector(`[data-phase="${phaseNum}"] [data-wire-id="${wireId}"][data-side="left"]`);
       if (badge) {
@@ -4967,177 +5589,27 @@ body {
         const st = badge.querySelector('.node-badge-status');
         if (st) st.textContent = 'RESTORED ✓';
       }
-
       if (pState.collected.size >= 4) {
-        const regCell = document.getElementById(`maze-regulator-p${phaseNum}`);
-        if (regCell) regCell.classList.add('ready');
+        pState.regulator.unlocked = true;
       }
     }
 
     function onStabilized(isP4) {
       const phaseNum = isP4 ? 4 : 5;
-      const pState = isP4 ? state.p4 : state.p5;
-      pState.stabilized = true;
-
-      const regCell = document.getElementById(`maze-regulator-p${phaseNum}`);
-      if (regCell) {
-        regCell.classList.remove('ready');
-        regCell.classList.add('stabilized');
-      }
-
+      const pState = getPhaseState(phaseNum);
+      pState.regulator.stabilized = true;
       const grid = document.getElementById(phaseNum === 4 ? 'p4-maze-grid' : 'p5-maze-grid');
-      if (grid) {
-        grid.classList.add('surging');
-      }
-    }
-
-    // BFS Pathfinding for Click-to-Move
-    function navigatePathTo(targetX, targetY, phaseNum) {
-      const pState = phaseNum === 4 ? state.p4 : state.p5;
-      const mazeMap = phaseNum === 4 ? MAZE_P4 : MAZE_P5;
-      const H = mazeMap.length;
-      const W = mazeMap[0].length;
-
-      if (targetX === pState.x && targetY === pState.y) return;
-      if (mazeMap[targetY][targetX] === '#') return;
-
-      const queue = [[pState.x, pState.y, []]];
-      const visited = new Set([`${pState.x},${pState.y}`]);
-      let foundPath = null;
-
-      while (queue.length > 0) {
-        const [cx, cy, path] = queue.shift();
-        if (cx === targetX && cy === targetY) {
-          foundPath = path;
-          break;
-        }
-
-        const neighbors = [
-          [cx, cy - 1, 'up'],
-          [cx, cy + 1, 'down'],
-          [cx - 1, cy, 'left'],
-          [cx + 1, cy, 'right']
-        ];
-
-        for (const [nx, ny, dir] of neighbors) {
-          if (nx >= 0 && nx < W && ny >= 0 && ny < H && mazeMap[ny][nx] !== '#' && !visited.has(`${nx},${ny}`)) {
-            visited.add(`${nx},${ny}`);
-            queue.push([nx, ny, [...path, dir]]);
-          }
-        }
-      }
-
-      if (foundPath && foundPath.length > 0) {
-        if (pathStepTimer) clearInterval(pathStepTimer);
-        let idx = 0;
-        pathStepTimer = setInterval(() => {
-          if (idx < foundPath.length) {
-            move(foundPath[idx], phaseNum);
-            idx++;
-          } else {
-            clearInterval(pathStepTimer);
-            pathStepTimer = null;
-          }
-        }, 90);
-      }
-    }
-
-    function bindControls(phaseNum) {
-      destroyControls();
-
-      boundKeydown = (e) => {
-        if (GameState.currentPhase !== phaseNum) return;
-        const key = e.key;
-        let moved = false;
-
-        switch (key) {
-          case 'ArrowUp':
-          case 'w':
-          case 'W':
-            moved = move('up', phaseNum);
-            break;
-          case 'ArrowDown':
-          case 's':
-          case 'S':
-            moved = move('down', phaseNum);
-            break;
-          case 'ArrowLeft':
-          case 'a':
-          case 'A':
-            moved = move('left', phaseNum);
-            break;
-          case 'ArrowRight':
-          case 'd':
-          case 'D':
-            moved = move('right', phaseNum);
-            break;
-          case ' ':
-            if (phaseNum === 5) {
-              WirePuzzle.engageCurrentByTrigger();
-              moved = true;
-            }
-            break;
-        }
-
-        if (moved) {
-          e.preventDefault();
-        }
-      };
-
-      window.addEventListener('keydown', boundKeydown);
-
-      // Virtual D-Pad buttons
-      const prefix = phaseNum === 4 ? 'p4' : 'p5';
-      const dpadUp = document.getElementById(`${prefix}-dpad-up`);
-      const dpadDown = document.getElementById(`${prefix}-dpad-down`);
-      const dpadLeft = document.getElementById(`${prefix}-dpad-left`);
-      const dpadRight = document.getElementById(`${prefix}-dpad-right`);
-
-      if (dpadUp) dpadUp.onclick = () => move('up', phaseNum);
-      if (dpadDown) dpadDown.onclick = () => move('down', phaseNum);
-      if (dpadLeft) dpadLeft.onclick = () => move('left', phaseNum);
-      if (dpadRight) dpadRight.onclick = () => move('right', phaseNum);
-    }
-
-    function destroyControls() {
-      if (boundKeydown) {
-        window.removeEventListener('keydown', boundKeydown);
-        boundKeydown = null;
-      }
-      if (pathStepTimer) {
-        clearInterval(pathStepTimer);
-        pathStepTimer = null;
-      }
+      if (grid) grid.classList.add('surging');
     }
 
     function reset() {
       destroyControls();
-      state.p4 = {
-        x: 1,
-        y: 1,
-        facing: 'right',
-        collected: new Set(),
-        stabilized: false
-      };
-      state.p5 = {
-        x: 1,
-        y: 1,
-        facing: 'right',
-        collected: new Set(),
-        stabilized: false
-      };
-
+      state.p4 = createPhaseState();
+      state.p5 = createPhaseState();
       const g4 = document.getElementById('p4-maze-grid');
       const g5 = document.getElementById('p5-maze-grid');
-      if (g4) {
-        g4.innerHTML = '';
-        g4.classList.remove('surging');
-      }
-      if (g5) {
-        g5.innerHTML = '';
-        g5.classList.remove('surging');
-      }
-
+      if (g4) { g4.innerHTML = ''; g4.classList.remove('surging'); }
+      if (g5) { g5.innerHTML = ''; g5.classList.remove('surging'); }
       document.querySelectorAll('.node-badge').forEach(badge => {
         badge.classList.remove('connected', 'restored', 'selected');
         badge.disabled = false;
@@ -5352,13 +5824,12 @@ body {
           break;
 
         case GameConfig.PHASES.TIMED_WIRING:
+          MazeEngine.destroy();
           WirePuzzle.clearSelection(false);
           WirePuzzle.init(5);
-          MazeEngine.init(5);
           TimingMechanic.start();
           A11yManager.announce('Phase 5: High-voltage timing challenge. Synchronize connection when indicator enters safe window.');
-          const mazeGrid5 = document.getElementById('p5-maze-grid');
-          if (mazeGrid5) A11yManager.setFocus(mazeGrid5);
+          A11yManager.setFocus('btn-timing-trigger');
           break;
 
         case GameConfig.PHASES.DEBUG_PLACEHOLDER:
@@ -5498,7 +5969,7 @@ body {
       AudioSynth.playClick();
       if (GameState.currentPhase === GameConfig.PHASES.COLOR_WIRING) {
         if (GameState.p4.stabilized) {
-          transitionToPhase(GameConfig.PHASES.TIMED_WIRING);
+          transitionToPhase(GameConfig.PHASES.DEBUG_PLACEHOLDER);
         }
       } else if (GameState.currentPhase === GameConfig.PHASES.TIMED_WIRING) {
         if (GameState.p5.stabilized) {

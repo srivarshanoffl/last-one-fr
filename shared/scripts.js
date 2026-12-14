@@ -174,48 +174,48 @@ window.BRIEFING_SCRIPTS = {
         pose: "explain",
         badge: "PHASE 2 · PREPARATION",
         sfx: "BOOM!",
-        caption: "ASGARDIAN FRONT · DIMENSIONAL COORDINATE",
-        heading: "Rescue Citizens & Claim the Coordinate",
-        dialogue: "Phase 2 begins! Traitors have ambushed the realm, using Asgardian civilians as human shields while guarding a critical dimensional coordinate. Worse yet—Mjölnir's power is locked behind a Bifrost ward bug!"
+        caption: "ASGARDIAN FRONT · THE KEEPERS' COUNCIL",
+        heading: "An Ambush Breaks the Peace",
+        dialogue: "While the three Asgardian Keepers discuss the Dimensional Coordinate at Bifrost Plaza, Doom's winged marauders dive out of the storm to seize them—just before Thor answers from the heavens in blinding lightning!"
       },
       {
         pose: "warn",
-        badge: "CONTROLS · BIFROST DEBUG",
+        badge: "STEP 1 · BIFROST RESCUE",
         sfx: "THUNDER!",
-        caption: "STEP 1: RESTORE THE BIFROST WARD",
-        heading: "Debug First, Then Unleash Mjölnir",
-        dialogue: "You cannot strike while civilians are in the line of fire! Inspect the Bifrost Terminal (or run the diagnostic fix) to trigger Celestial Thunder—evacuating the innocent safely out of harm's way."
+        caption: "EVACUATE FIRST BEFORE THE CURSE",
+        heading: "Call Celestial Thunder to Save Them",
+        dialogue: "When the marauders land and tether the Keepers, summon Bifrost lightning first to beam all three Keepers cleanly to safety!"
       },
       {
         pose: "dramatic",
-        badge: "PRO TIP · MJÖLNIR STRIKE",
+        badge: "STEP 2 · POST-RESCUE WARD LOCK",
         sfx: "CRACK!",
-        caption: "STEP 2: PURGE THE TRAITORS",
-        heading: "Aim True With Lightning & Hammer",
-        dialogue: "Once the citizens are safe and the traitors are exposed, wield Mjölnir with your mouse/controls to smash every last invader and secure the dimensional coordinate!"
+        caption: "BREAK #BIFROSTWARD, THEN SMASH!",
+        heading: "Unseal Mjölnir & Purge the Sky",
+        dialogue: "Once the Keepers vanish into the Bifrost, Dread Warlord will jam Mjölnir with a DevTools ward lock! Shatter #bifrostWard in Elements, then strike every flying traitor down!"
       },
       {
         pose: "ready",
         badge: "MISSION 04 READY",
         sfx: "WORTHY!",
         caption: "STAGE 04 OF 10 · PHASE 2: PREPARATION",
-        heading: "Summon the Storm!",
-        dialogue: "Save the people first, then bring down the thunder. Hit Start Mission and defend the realm!"
+        heading: "Hold the Bifrost Plaza!",
+        dialogue: "Evacuate the Keepers, break the Ward Lock, and reclaim the Dimensional Coordinate. Hit Start Mission!"
       }
     ],
     bugIntro: {
       pose: "warn",
       sfx: "LOCKED!",
-      caption: "SYSTEM MALFUNCTION · BIFROST WARD",
-      heading: "Mjölnir Safety Interlock Corrupted!",
-      dialogue: "The traitors are defeated, but Doom's ward virus corrupted the Bifrost targeting interlock! Fix the civilian-safety guard so we can safely extract the dimensional coordinate."
+      caption: "POST-RESCUE MALFUNCTION · MJÖLNIR LOCKED",
+      heading: "Ward Virus Sealed Mjölnir After Rescue!",
+      dialogue: "The Keepers are safe, but Doom's ward virus corrupted the targeting interlock right after evacuation! Fix the civilian-safety guard so Mjölnir can strike!"
     },
     completion: {
       pose: "ready",
       sfx: "COORDINATE!",
       caption: "MISSION 04 COMPLETE · PREPARATION",
-      heading: "Citizens Rescued & Coordinate Secured!",
-      dialogue: "All Asgardian citizens are safe and the dimensional coordinate is ours! Next, Captain America must protect an intelligence officer carrying classified intel."
+      heading: "Keepers Rescued & Marauders Purged!",
+      dialogue: "All three Asgardian Keepers are safe and the dimensional coordinate is ours! Next, Captain America must protect an intelligence officer carrying classified intel."
     }
   },
 
