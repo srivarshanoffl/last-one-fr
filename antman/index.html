@@ -4600,11 +4600,11 @@ body {
      7B. MazeEngine: Microscopic Integrated Circuit Labyrinth Navigator
      ========================================================================== */
   const MazeEngine = (() => {
-    const COLS = 29;
-    const ROWS = 19;
-    const PLAYER_SPEED = 5.8;
-    const PLAYER_RADIUS = 0.28;
-    const PING_COOLDOWN = 3.2;
+    const COLS = 19;
+    const ROWS = 13;
+    const PLAYER_SPEED = 6.4;
+    const PLAYER_RADIUS = 0.24;
+    const PING_COOLDOWN = 2.4;
 
     const ANTMAN_MINI_SVG = `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="mini-core-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#ff1744"/><stop offset="100%" stop-color="#7f0000"/></radialGradient></defs><rect x="34" y="44" width="32" height="42" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/><path d="M 38 48 L 48 48 L 46 80 L 40 80 Z" fill="#ff1744"/><path d="M 62 48 L 52 48 L 54 80 L 60 80 Z" fill="#ff1744"/><circle cx="50" cy="62" r="5" fill="url(#mini-core-glow)"/><path d="M 38 86 L 36 120 L 46 120 L 46 86 Z" fill="#0f172a"/><path d="M 62 86 L 64 120 L 54 120 L 54 86 Z" fill="#0f172a"/><path d="M 34 26 C 34 10, 66 10, 66 26 C 68 34, 66 44, 50 44 C 34 44, 32 34, 34 26 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/><path d="M 40 28 L 47 28 L 46 34 L 41 34 Z" fill="#ff1744"/><path d="M 53 28 L 60 28 L 59 34 L 54 34 Z" fill="#ff1744"/><line x1="40" y1="16" x2="34" y2="4" stroke="#94a3b8" stroke-width="2"/><circle cx="34" cy="4" r="2" fill="#ff1744"/><line x1="60" y1="16" x2="66" y2="4" stroke="#94a3b8" stroke-width="2"/><circle cx="66" cy="4" r="2" fill="#ff1744"/></svg>`;
     const antmanImg = new Image();
@@ -4728,7 +4728,7 @@ body {
         if (!carved) stack.pop();
       }
 
-      // Braid ~8% of removable interior walls for higher complexity
+      // Braid ~38% of removable interior walls to reduce wall count & dead ends
       const removable = [];
       for (let y = 1; y < ROWS - 1; y++) {
         for (let x = 1; x < COLS - 1; x++) {
@@ -4740,7 +4740,7 @@ body {
         }
       }
       shuffle(removable);
-      const braidCount = Math.floor(removable.length * 0.08);
+      const braidCount = Math.floor(removable.length * 0.38);
       for (let i = 0; i < braidCount; i++) {
         maze[removable[i].y][removable[i].x] = 0;
       }
@@ -4963,7 +4963,7 @@ body {
         const node = pState.nodes[i];
         if (!node.collected && !pState.collected.has(node.id)) {
           const dist = Math.hypot(px - (node.gx + 0.5), py - (node.gy + 0.5));
-          if (dist < 0.55) {
+          if (dist < 0.68) {
             node.collected = true;
             pState.collected.add(node.id);
             pState.screenShake = 4;
@@ -5004,7 +5004,7 @@ body {
 
       if (pState.regulator.unlocked && !pState.regulator.stabilized) {
         const distReg = Math.hypot(px - (pState.regulator.gx + 0.5), py - (pState.regulator.gy + 0.5));
-        if (distReg < 0.55) {
+        if (distReg < 0.68) {
           triggerRegulatorStabilization(phaseNum);
         }
       }
@@ -5245,39 +5245,44 @@ body {
         ctx.stroke();
       }
 
-      // High-Contrast Visible Silicon IC Walls
+      // High-Contrast Visible Silicon IC Walls (boundaries stay full-bleed; interior walls inset for wider gaps)
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
           if (pState.maze[y][x] === 1) {
-            const px = x * cellW;
-            const py = y * cellH;
-            const bev = Math.max(2.5, cellSize * 0.13);
+            const isBorder = x === 0 || x === COLS - 1 || y === 0 || y === ROWS - 1;
+            const gapInsetX = isBorder ? 0 : cellW * 0.10;
+            const gapInsetY = isBorder ? 0 : cellH * 0.10;
+            const px = x * cellW + gapInsetX;
+            const py = y * cellH + gapInsetY;
+            const bw = cellW - gapInsetX * 2;
+            const bh = cellH - gapInsetY * 2;
+            const bev = Math.max(2.5, cellSize * 0.11);
 
             ctx.fillStyle = '#2d4366';
-            ctx.fillRect(px, py, cellW, cellH);
+            ctx.fillRect(px, py, bw, bh);
 
             // Bright metallic top/left bevel
             ctx.fillStyle = '#7ab0e8';
-            ctx.fillRect(px, py, cellW, bev);
-            ctx.fillRect(px, py, bev, cellH);
+            ctx.fillRect(px, py, bw, bev);
+            ctx.fillRect(px, py, bev, bh);
 
             // Deep bottom/right shadow
             ctx.fillStyle = '#090f1d';
-            ctx.fillRect(px, py + cellH - bev, cellW, bev);
-            ctx.fillRect(px + cellW - bev, py, bev, cellH);
+            ctx.fillRect(px, py + bh - bev, bw, bev);
+            ctx.fillRect(px + bw - bev, py, bev, bh);
 
             // Inner IC plate & crisp glowing cyan rim
-            const padX = cellW * 0.20;
-            const padY = cellH * 0.20;
+            const padX = bw * 0.20;
+            const padY = bh * 0.20;
             ctx.fillStyle = '#1b2b44';
-            ctx.fillRect(px + padX, py + padY, cellW - padX * 2, cellH - padY * 2);
+            ctx.fillRect(px + padX, py + padY, bw - padX * 2, bh - padY * 2);
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.62)';
             ctx.lineWidth = 1.2;
-            ctx.strokeRect(px + 0.5, py + 0.5, cellW - 1, cellH - 1);
+            ctx.strokeRect(px + 0.5, py + 0.5, bw - 1, bh - 1);
 
             if ((x + y) % 4 === 0) {
               ctx.fillStyle = (x % 2 === 0) ? 'rgba(0, 229, 255, 0.7)' : 'rgba(255, 23, 68, 0.55)';
-              ctx.fillRect(px + cellW * 0.43, py + padY + 2, cellW * 0.14, cellH - (padY + 2) * 2);
+              ctx.fillRect(px + bw * 0.43, py + padY + 2, bw * 0.14, bh - (padY + 2) * 2);
             }
           }
         }
@@ -5446,11 +5451,11 @@ body {
       }
       ctx.globalAlpha = 1;
 
-      // Atmospheric Quantum Fog Vignette around Ant-Man
-      const fogGrad = ctx.createRadialGradient(plx, ply, cellSize * 2.4, plx, ply, cellSize * 9.5);
+      // Gentle Quantum Fog Vignette around Ant-Man (wider clear view for reduced difficulty)
+      const fogGrad = ctx.createRadialGradient(plx, ply, cellSize * 3.8, plx, ply, cellSize * 11.5);
       fogGrad.addColorStop(0, 'rgba(3, 8, 20, 0)');
-      fogGrad.addColorStop(0.55, 'rgba(3, 8, 20, 0.34)');
-      fogGrad.addColorStop(1, 'rgba(2, 6, 16, 0.68)');
+      fogGrad.addColorStop(0.55, 'rgba(3, 8, 20, 0.20)');
+      fogGrad.addColorStop(1, 'rgba(2, 6, 16, 0.42)');
       ctx.fillStyle = fogGrad;
       ctx.fillRect(0, 0, w, h);
 
